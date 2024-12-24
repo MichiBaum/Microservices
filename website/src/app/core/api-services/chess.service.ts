@@ -35,6 +35,10 @@ export class ChessService {
     return this.http.get<Person[]>(this.environment.chessService() + '/persons')
   }
 
+  person(id: string): Observable<Person> {
+    return this.http.get<Person>(this.environment.chessService() + '/persons/' + id)
+  }
+
   events(): Observable<ChessEvent[]> {
     return this.http.get<ChessEvent[]>(this.environment.chessService() + '/events')
   }
@@ -229,4 +233,7 @@ export class ChessService {
         else
             return this.http.put<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations/${id}`, evaluation)
     }
+
+
+
 }
