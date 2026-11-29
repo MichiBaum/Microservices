@@ -1,62 +1,79 @@
-<div class="container mx-auto 4k:max-w-screen-lScreen xlScreen:max-w-screen-lScreen">
-  <p-card class="rounded-border">
+<div class="container mx-auto 4k:max-w-screen-lScreen xlScreen:max-w-screen-lScreen flex flex-col gap-6 pb-8">
+  <p-card class="rounded-border overflow-hidden">
     <ng-template #header>
-      <img alt="About me AI image" ngSrc="about-me.webp" height="887" width="1792" priority placeholder class="w-full rounded-t-border" />
+      <img alt="About me AI image" ngSrc="about-me.webp" height="887" width="1792" priority placeholder class="w-full rounded-t-border object-cover max-h-[30rem]" />
     </ng-template>
 
     <ng-template #title>
-      <div class="flex items-center gap-2">
-        <fa-icon [icon]="faUser" class="text-primary"></fa-icon>
-        <span class="text-surface-900 dark:text-surface-0">{{ 'about-me.title' | translate }}</span>
+      <div class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-primary shrink-0">
+          <fa-icon [icon]="faUser"></fa-icon>
+        </div>
+        <h1 class="text-2xl tablet:text-3xl font-bold text-surface-900 dark:text-surface-0">{{ 'about-me.title' | translate }}</h1>
       </div>
     </ng-template>
 
-    <div class="grid gap-6 text-surface-600 dark:text-surface-400">
-      <div>
-          <p>{{"about-me.introduction.s1" | translate}}</p>
+    <div class="flex flex-col gap-6 mt-2">
+      <div class="p-4 tablet:p-6 rounded-xl bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-surface-700 border-l-4 border-l-primary">
+        <p class="text-base tablet:text-lg leading-relaxed text-surface-700 dark:text-surface-200">
+          {{ "about-me.introduction.s1" | translate }}
+        </p>
       </div>
 
-      <div>
-          <p class="text-lg font-bold mb-2 text-surface-900 dark:text-surface-0">{{"about-me.passion.title" | translate}}</p>
-          <p class="mb-2">{{"about-me.passion.s1" | translate}}</p>
-          <p class="mb-2">{{"about-me.passion.s2" | translate}}</p>
-          <p class="mb-2">{{"about-me.passion.s3" | translate}}</p>
+      <div class="grid grid-cols-1 laptop:grid-cols-2 gap-6">
+        <p-card class="h-full" styleClass="h-full border border-surface-200 dark:border-surface-700 bg-surface-50/50 dark:bg-surface-900/30 shadow-none">
+          <ng-template #title>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+                <fa-icon [icon]="faCode" class="text-sm"></fa-icon>
+              </div>
+              <h2 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.passion.title" | translate }}</h2>
+            </div>
+          </ng-template>
+          <div class="flex flex-col gap-3 text-sm tablet:text-base leading-relaxed text-surface-600 dark:text-surface-300">
+            <p>{{ "about-me.passion.s1" | translate }}</p>
+            <p>{{ "about-me.passion.s2" | translate }}</p>
+            <p>{{ "about-me.passion.s3" | translate }}</p>
+          </div>
+        </p-card>
+
+        <p-card class="h-full" styleClass="h-full border border-surface-200 dark:border-surface-700 bg-surface-50/50 dark:bg-surface-900/30 shadow-none">
+          <ng-template #title>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+                <fa-icon [icon]="faBookOpen" class="text-sm"></fa-icon>
+              </div>
+              <h2 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.beyond-coding.title" | translate }}</h2>
+            </div>
+          </ng-template>
+          <div class="flex flex-col gap-3 text-sm tablet:text-base leading-relaxed text-surface-600 dark:text-surface-300">
+            <p>{{ "about-me.beyond-coding.s1" | translate }}</p>
+            <p>{{ "about-me.beyond-coding.s2" | translate }}</p>
+          </div>
+        </p-card>
       </div>
 
-      <div>
-          <p class="text-lg font-bold mb-2 text-surface-900 dark:text-surface-0">{{"about-me.beyond-coding.title" | translate}}</p>
-          <p class="mb-2">{{"about-me.beyond-coding.s1" | translate}}</p>
-          <p class="mb-2">{{"about-me.beyond-coding.s2" | translate}}</p>
-      </div>
-
-      <div>
-          <p class="text-lg font-bold mb-2 text-surface-900 dark:text-surface-0">{{"about-me.lets-contact.title" | translate}}</p>
-          <p class="mb-2">{{"about-me.lets-contact.s1" | translate}}</p>
-      </div>
-
-      <div>
-          <p class="text-lg font-bold mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.intro" | translate }}</p>
+      <div class="p-4 tablet:p-6 rounded-xl bg-primary/5 dark:bg-primary/10 border border-primary/20 flex flex-col gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/15 text-primary shrink-0">
+            <fa-icon [icon]="faComments" class="text-sm"></fa-icon>
+          </div>
+          <h2 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.lets-contact.title" | translate }}</h2>
+        </div>
+        <p class="text-sm tablet:text-base leading-relaxed text-surface-600 dark:text-surface-300">
+          {{ "about-me.lets-contact.s1" | translate }}
+        </p>
       </div>
     </div>
 
-    @defer {
-      <div class="mt-4">
-        <app-about-me-experience></app-about-me-experience>
-      </div>
-    } @placeholder {
-      <div class="mt-4">
-        <p-skeleton class="mb-2" height="150px" />
-      </div>
-    }
-
     <ng-template #footer>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-1">
-        <p-button [label]="'LinkedIn'" class="w-full" styleClass="w-full" (onClick)="openLinkedIn()" variant="outlined">
+      <div class="grid grid-cols-1 tablet:grid-cols-3 gap-4 mt-1">
+        <p-button [label]="'LinkedIn'" class="w-full" styleClass="w-full" (onClick)="openLinkedIn()" variant="outlined" icon="pi pi-external-link" iconPos="right">
           <ng-template #icon>
             <fa-icon [icon]="faLinkedin" class="mr-2"></fa-icon>
           </ng-template>
         </p-button>
-        <p-button [label]="'Github'" class="w-full" styleClass="w-full" (onClick)="openGithub()" variant="outlined">
+        <p-button [label]="'Github'" class="w-full" styleClass="w-full" (onClick)="openGithub()" variant="outlined" icon="pi pi-external-link" iconPos="right">
           <ng-template #icon>
             <fa-icon [icon]="faGithub" class="mr-2"></fa-icon>
           </ng-template>
@@ -69,4 +86,23 @@
       </div>
     </ng-template>
   </p-card>
+
+  <section aria-labelledby="experience-heading" class="flex flex-col gap-4">
+    <div class="flex items-center gap-3 p-4 rounded-xl border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900/50">
+      <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+        <fa-icon [icon]="faBriefcase"></fa-icon>
+      </div>
+      <h2 id="experience-heading" class="text-xl font-bold text-surface-900 dark:text-surface-0">
+        {{ "about-me.experience.intro" | translate }}
+      </h2>
+    </div>
+
+    @defer {
+      <app-about-me-experience></app-about-me-experience>
+    } @placeholder {
+      <p-skeleton class="mb-2" height="150px" />
+    }
+  </section>
 </div>
+
+<p-scrollTop />

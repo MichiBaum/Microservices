@@ -1,97 +1,149 @@
-<p-card class="mt-4">
-
-  <ng-template #title>
-    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.work-experience" | translate }}</p>
-  </ng-template>
-
-  <p-timeline [value]="workExperience()">
-    <ng-template #marker>
-      <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
-        <fa-icon [icon]="faBriefcase" class="text-primary"></fa-icon>
-      </div>
-    </ng-template>
-    <ng-template #content let-work>
-      <div class="flex flex-col mb-4 p-2">
-        <div class="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-          <fa-icon [icon]="faCalendarAlt" class="w-3"></fa-icon>
-          <span>{{ work.period | translate }}</span>
+<div class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 laptop:grid-cols-3 gap-6">
+    <p-card class="h-full laptop:col-span-2" styleClass="h-full">
+      <ng-template #title>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+              <fa-icon [icon]="faBriefcase"></fa-icon>
+            </div>
+            <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.experience.work-experience" | translate }}</h3>
+          </div>
+          <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full shrink-0">
+            {{ workExperience().length }}
+          </span>
         </div>
-        <span class="font-medium text-surface-900 dark:text-surface-0 leading-tight">{{ work.role | translate }}</span>
-        <span class="text-sm text-surface-600 dark:text-surface-400">{{ work.company | translate }}</span>
+      </ng-template>
+
+      <p-timeline [value]="workExperience()" class="w-full">
+        <ng-template #marker>
+          <div class="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary border border-primary/20 shadow-sm">
+            <fa-icon [icon]="faBriefcase" class="text-sm"></fa-icon>
+          </div>
+        </ng-template>
+        <ng-template #content let-work>
+          <div class="flex flex-col gap-1.5 mb-4 p-4 rounded-xl bg-surface-50 dark:bg-surface-900/50 border border-surface-200 dark:border-surface-700">
+            <div class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded-full w-fit">
+              <fa-icon [icon]="faCalendarAlt" class="w-3"></fa-icon>
+              <span>{{ work.period | translate }}</span>
+            </div>
+            <span class="text-base font-bold text-surface-900 dark:text-surface-0 leading-snug">{{ work.role | translate }}</span>
+            <div class="flex items-center gap-1.5 text-sm font-medium text-surface-600 dark:text-surface-400">
+              <fa-icon [icon]="faBuilding" class="text-xs text-surface-400 dark:text-surface-500"></fa-icon>
+              <span>{{ work.company | translate }}</span>
+            </div>
+          </div>
+        </ng-template>
+      </p-timeline>
+    </p-card>
+
+    <p-card class="h-full laptop:col-span-1" styleClass="h-full">
+      <ng-template #title>
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-3">
+            <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+              <fa-icon [icon]="faCertificate"></fa-icon>
+            </div>
+            <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.experience.certificates" | translate }}</h3>
+          </div>
+          <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full shrink-0">
+            {{ certificates().length }}
+          </span>
+        </div>
+      </ng-template>
+
+      <div class="grid grid-cols-1 gap-4">
+        @for (certificate of certificates(); track certificate) {
+          <app-about-me-experience-card
+            [title]="certificate.title | translate"
+            [subtitle]="certificate.subtitle | translate"
+            [description]="certificate.description | translate"
+            [icon]="faAward"
+          >
+          </app-about-me-experience-card>
+        }
+      </div>
+    </p-card>
+  </div>
+
+  <p-card>
+    <ng-template #title>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+            <fa-icon [icon]="faCode"></fa-icon>
+          </div>
+          <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.experience.programming-languages-and-databases" | translate }}</h3>
+        </div>
+        <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full shrink-0">
+          {{ programmingLanguages().length }}
+        </span>
       </div>
     </ng-template>
-  </p-timeline>
-</p-card>
 
+    <div class="grid grid-cols-1 mobile:grid-cols-2 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-4 lScreen:grid-cols-5 xlScreen:grid-cols-6 4k:grid-cols-7 gap-4">
+      @for (programmingLanguage of programmingLanguages(); track programmingLanguage) {
+        <app-about-me-experience-card
+          [title]="programmingLanguage.experience"
+          [subtitle]="'about-me.experience.usage-time' | translate:{years: programmingLanguage.until - programmingLanguage.from}"
+          [icon]="faCode"
+        >
+        </app-about-me-experience-card>
+      }
+    </div>
+  </p-card>
 
-<p-card class="mt-4">
+  <p-card>
+    <ng-template #title>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+            <fa-icon [icon]="faScrewdriverWrench"></fa-icon>
+          </div>
+          <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.experience.platforms-and-tools" | translate }}</h3>
+        </div>
+        <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full shrink-0">
+          {{ platforms().length }}
+        </span>
+      </div>
+    </ng-template>
 
-  <ng-template #title>
-    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.certificates" | translate }}</p>
-  </ng-template>
+    <div class="grid grid-cols-1 mobile:grid-cols-2 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-4 lScreen:grid-cols-5 xlScreen:grid-cols-6 4k:grid-cols-7 gap-4">
+      @for (platform of platforms(); track platform) {
+        <app-about-me-experience-card
+          [title]="platform.experience"
+          [subtitle]="'about-me.experience.usage-time' | translate:{years: platform.until - platform.from}"
+          [icon]="faScrewdriverWrench"
+        >
+        </app-about-me-experience-card>
+      }
+    </div>
+  </p-card>
 
-  <div class="grid grid-cols-1 4k:grid-cols-7 xlScreen:grid-cols-6 lScreen:grid-cols-5 desktop:grid-cols-4 laptop:grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1 gap-4">
-    @for (certificate of certificates(); track certificate){
-      <app-about-me-experience-card
-        [title]="certificate.title | translate"
-        [subtitle]="certificate.subtitle | translate"
-        [description]="certificate.description | translate"
-      >
-      </app-about-me-experience-card>
-    }
-  </div>
-</p-card>
+  <p-card>
+    <ng-template #title>
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center justify-center w-9 h-9 rounded-lg bg-primary/10 text-primary shrink-0">
+            <fa-icon [icon]="faUsers"></fa-icon>
+          </div>
+          <h3 class="text-lg font-bold text-surface-900 dark:text-surface-0">{{ "about-me.experience.softskills" | translate }}</h3>
+        </div>
+        <span class="bg-primary/10 text-primary text-xs font-bold px-2.5 py-1 rounded-full shrink-0">
+          {{ softskills().length }}
+        </span>
+      </div>
+    </ng-template>
 
-
-<p-card class="mt-4">
-
-  <ng-template #title>
-    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.programming-languages-and-databases" | translate }}</p>
-  </ng-template>
-
-  <div class="grid grid-cols-1 4k:grid-cols-7 xlScreen:grid-cols-6 lScreen:grid-cols-5 desktop:grid-cols-4 laptop:grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1 gap-4">
-    @for (programmingLanguage of programmingLanguages(); track programmingLanguage){
-      <app-about-me-experience-card
-        [title]="programmingLanguage.experience"
-        [subtitle]="'about-me.experience.usage-time' | translate:{years: programmingLanguage.until - programmingLanguage.from}"
-      >
-      </app-about-me-experience-card>
-    }
-  </div>
-</p-card>
-
-
-<p-card class="mt-4">
-
-  <ng-template #title>
-    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.platforms-and-tools" | translate }}</p>
-  </ng-template>
-
-  <div class="grid grid-cols-1 4k:grid-cols-7 xlScreen:grid-cols-6 lScreen:grid-cols-5 desktop:grid-cols-4 laptop:grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1 gap-4">
-    @for (platform of platforms(); track platform){
-      <app-about-me-experience-card
-        [title]="platform.experience"
-        [subtitle]="'about-me.experience.usage-time' | translate:{years: platform.until - platform.from}"
-      >
-      </app-about-me-experience-card>
-    }
-  </div>
-</p-card>
-
-
-<p-card class="mt-4">
-
-  <ng-template #title>
-    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.softskills" | translate }}</p>
-  </ng-template>
-
-  <div class="grid grid-cols-1 4k:grid-cols-7 xlScreen:grid-cols-6 lScreen:grid-cols-5 desktop:grid-cols-4 laptop:grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1 gap-4">
-    @for (softskill of softskills(); track softskill){
-      <app-about-me-experience-card
-        [title]="softskill.experience"
-        [description]="softskill.description"
-      >
-      </app-about-me-experience-card>
-    }
-  </div>
-</p-card>
+    <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-4 gap-4">
+      @for (softskill of softskills(); track softskill) {
+        <app-about-me-experience-card
+          [title]="softskill.experience"
+          [description]="softskill.description"
+          [icon]="faCheckCircle"
+        >
+        </app-about-me-experience-card>
+      }
+    </div>
+  </p-card>
+</div>

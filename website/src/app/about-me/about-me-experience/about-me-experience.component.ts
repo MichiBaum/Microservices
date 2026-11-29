@@ -1,18 +1,26 @@
 import {Component, signal} from '@angular/core';
 import {TranslatePipe} from "@ngx-translate/core";
-import {TableModule} from "primeng/table";
 import {FormsModule} from "@angular/forms";
 import {AboutMeExperienceCardComponent} from "./about-me-experience-card/about-me-experience-card.component";
 import {Card} from "primeng/card";
 import {TimelineModule} from "primeng/timeline";
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
-import {faBriefcase, faCalendarAlt} from "@fortawesome/free-solid-svg-icons";
+import {
+  faAward,
+  faBriefcase,
+  faBuilding,
+  faCalendarAlt,
+  faCertificate,
+  faCheckCircle,
+  faCode,
+  faScrewdriverWrench,
+  faUsers
+} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
   selector: 'app-about-me-experience',
   imports: [
     TranslatePipe,
-    TableModule,
     FormsModule,
     AboutMeExperienceCardComponent,
     Card,
@@ -26,6 +34,13 @@ export class AboutMeExperienceComponent {
 
   protected readonly faBriefcase = faBriefcase;
   protected readonly faCalendarAlt = faCalendarAlt;
+  protected readonly faBuilding = faBuilding;
+  protected readonly faCertificate = faCertificate;
+  protected readonly faAward = faAward;
+  protected readonly faCode = faCode;
+  protected readonly faScrewdriverWrench = faScrewdriverWrench;
+  protected readonly faUsers = faUsers;
+  protected readonly faCheckCircle = faCheckCircle;
 
   currentYear = signal(new Date().getFullYear());
 
