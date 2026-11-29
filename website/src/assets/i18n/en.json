@@ -139,6 +139,7 @@
             "news": "News",
             "openings": "Openings",
             "person": "Person",
+            "persons": "Persons",
             "player-analysis": "Player Analysis",
             "popular-openings": "Popular Openings",
             "settings": "Settings",
@@ -158,6 +159,33 @@
             "tab-title": "Openings - MichiBaum",
             "title": "Openings"
         },
+        "gender": {
+            "FEMALE": "Female",
+            "MALE": "Male",
+            "UNKNOWN": "Unknown"
+        },
+        "person": {
+            "accounts": "Accounts",
+            "accounts-count": "Linked Accounts",
+            "error-participations": "Could not load event participations.",
+            "events-count": "Events Participated",
+            "go-to-event": "Go to Event",
+            "loading-participations": "Loading event participations...",
+            "meta-description": "Discover chess player {{firstname}} {{lastname}} ({{federation}}) — profile metadata, linked chess accounts, and tournament event participations.",
+            "meta-description-no-federation": "Discover chess player {{firstname}} {{lastname}} — profile metadata, linked chess accounts, and tournament event participations.",
+            "no-participations": "No event participations recorded yet.",
+            "participations": "Event Participations",
+            "search": {
+                "meta-description": "Search for chess players by first and last name to view their profile metadata, linked platform accounts, and tournament participations.",
+                "no-results": "No players found matching your search.",
+                "prompt": "Enter a first name or last name to search for chess players.",
+                "tab-title": "Search Persons - MichiBaum",
+                "title": "Search Persons"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "View Person"
+        },
         "platform": {
             "CHESSCOM": "Chess.com",
             "FIDE": "Fide",
@@ -166,6 +194,7 @@
         },
         "player": {
             "firstname": "Firstname",
+            "gender": "Gender",
             "lastname": "Lastname",
             "search-person": "Search Person"
         },
@@ -208,6 +237,10 @@
         "title": "Fitness Settings"
     },
     "general": {
+        "firstname": "Firstname",
+        "lastname": "Lastname",
+        "search": "Search",
+        "searching": "Searching",
         "sort": "Sort",
         "filter": "Filter"
     },

@@ -139,6 +139,7 @@
             "news": "Noticias",
             "openings": "Aperturas",
             "person": "Persona",
+            "persons": "Personas",
             "player-analysis": "Análisis de jugador",
             "popular-openings": "Aperturas populares",
             "settings": "Configuración",
@@ -158,6 +159,33 @@
             "tab-title": "Aperturas - MichiBaum",
             "title": "Aperturas"
         },
+        "gender": {
+            "FEMALE": "Femenino",
+            "MALE": "Masculino",
+            "UNKNOWN": "Desconocido"
+        },
+        "person": {
+            "accounts": "Cuentas",
+            "accounts-count": "Cuentas vinculadas",
+            "error-participations": "No se pudieron cargar las participaciones en eventos.",
+            "events-count": "Eventos participados",
+            "go-to-event": "Ir al evento",
+            "loading-participations": "Cargando participaciones en eventos...",
+            "meta-description": "Descubre al jugador de ajedrez {{firstname}} {{lastname}} ({{federation}}) — metadatos del perfil, cuentas de ajedrez vinculadas y participaciones en torneos.",
+            "meta-description-no-federation": "Descubre al jugador de ajedrez {{firstname}} {{lastname}} — metadatos del perfil, cuentas de ajedrez vinculadas y participaciones en torneos.",
+            "no-participations": "Aún no hay participaciones en eventos registradas.",
+            "participations": "Participaciones en eventos",
+            "search": {
+                "meta-description": "Busca jugadores de ajedrez por nombre y apellido para ver sus metadatos de perfil, cuentas vinculadas y participaciones en torneos.",
+                "no-results": "No se encontraron personas que coincidan con tu búsqueda.",
+                "prompt": "Introduce un nombre o apellido para buscar jugadores de ajedrez.",
+                "tab-title": "Buscar Personas - MichiBaum",
+                "title": "Buscar Personas"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "Ver Persona"
+        },
         "platform": {
             "CHESSCOM": "Chess.com",
             "FIDE": "Fide",
@@ -166,6 +194,7 @@
         },
         "player": {
             "firstname": "Nombre",
+            "gender": "Género",
             "lastname": "Apellido",
             "search-person": "Buscar Persona"
         },
@@ -208,6 +237,10 @@
         "title": "Configuración de Fitness"
     },
     "general": {
+        "firstname": "Nombre",
+        "lastname": "Apellido",
+        "search": "Buscar",
+        "searching": "Buscando",
         "sort": "Ordenar",
         "filter": "Filtrar"
     },

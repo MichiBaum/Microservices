@@ -4,6 +4,9 @@ import com.michibaum.chess_service.database.Account
 import com.michibaum.chess_service.database.Person
 import com.michibaum.chess_service.database.PersonRepository
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
+import org.springframework.transaction.annotation.Propagation
+import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDate
 import java.util.*
 import kotlin.jvm.optionals.getOrNull
@@ -39,21 +42,37 @@ class PersonService(
         return personRepository.save(newPerson)
     }
 
-    fun findByIfNotEmpty(firstname: String, lastname: String): Set<Person> =
-        when{
-            firstname.isBlank() && lastname.isBlank() -> emptySet()
-            firstname.isBlank() -> personRepository.findByLastnameContainingIgnoreCase(lastname)
-            lastname.isBlank() -> personRepository.findByFirstnameContainingIgnoreCase(firstname)
-            else -> personRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(firstname, lastname)
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun search(searchDto: PersonSearchDto): List<Person> {
+        if (!searchDto.hasCriteria()) {
+            return emptyList()
         }
-
-    fun getAllEagerAccounts(): List<Person> {
-        return personRepository.findAllEagerAccounts()
+        val page = personRepository.findAll(searchDto.getSpecification(), searchDto.getPageable())
+        val orderedIds = page.content.mapNotNull { it.id }
+        if (orderedIds.isEmpty()) {
+            return emptyList()
+        }
+        val personsById = personRepository.findAllEagerAccountsByIdIn(orderedIds).associateBy { it.id }
+        return orderedIds.mapNotNull { personsById[it] }
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun getAllEagerAccounts(): List<Person> =
+        personRepository.findAllEagerAccounts()
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun exists(uuid: UUID): Boolean =
+        personRepository.existsById(uuid)
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     fun find(uuid: UUID): Person? =
         personRepository.findById(uuid).getOrNull()
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun findEagerAccounts(uuid: UUID): Person? =
+        personRepository.findByIdEagerAccounts(uuid)
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun update(person: Person, personDto: WritePersonDto): Person {
         val newPerson = Person(
             firstname = personDto.firstname,
@@ -67,6 +86,7 @@ class PersonService(
         return personRepository.save(newPerson)
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun create(personDto: WritePersonDto): Person {
         val newPerson = Person(
             firstname = personDto.firstname,
@@ -77,6 +97,12 @@ class PersonService(
             accounts = emptySet(),
         )
         return personRepository.save(newPerson)
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    fun updateById(id: UUID, personDto: WritePersonDto): Person {
+        val existing = findEagerAccounts(id) ?: throw PersonNotFoundException(id)
+        return update(existing, personDto)
     }
 
 }

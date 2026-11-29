@@ -6,7 +6,12 @@ import {titleResolver} from "./core/route-resolver/title-resolver";
 import {HeaderService} from "./core/services/header.service";
 import {TranslateService} from "@ngx-translate/core";
 import {chessEventRouteResolver} from "./core/route-resolver/chess-event.route-resolver";
-import {ChessEvent} from "./core/models/chess/chess.models";
+import {chessPersonRouteResolver} from "./core/route-resolver/chess-person.route-resolver";
+import {ChessEvent, Person} from "./core/models/chess/chess.models";
+
+function getResolvedPerson(route: ActivatedRouteSnapshot | undefined): Person | undefined {
+    return route?.parent?.data?.['person'] as Person | undefined;
+}
 
 
 /**
@@ -188,6 +193,61 @@ export const routes: Routes = [
                     "headerTitle": (headerService: HeaderService) => headerService.changeTitle("chess.openings.title"),
                     "metaDescription": (translate: TranslateService) => translate.get("chess.openings.meta-description")
                 },
+            },
+            {
+                path: "persons/search",
+                loadComponent: () => import("./chess/chess-person-search/chess-person-search.component").then((c) => c.ChessPersonSearchComponent),
+                title: titleResolver,
+                data: {
+                    "tabTitle": (translate: TranslateService) => translate.get("chess.person.search.tab-title"),
+                    "headerTitle": (headerService: HeaderService) => headerService.changeTitle("chess.person.search.title"),
+                    "metaDescription": (translate: TranslateService) => translate.get("chess.person.search.meta-description")
+                },
+                canActivate: []
+            },
+            {
+                path: "persons/:id",
+                resolve: {
+                    person: chessPersonRouteResolver
+                },
+                children: [
+                    {
+                        path: "",
+                        pathMatch: "full",
+                        loadComponent: () => import("./chess/chess-person/chess-person.component").then((c) => c.ChessPersonComponent),
+                        title: titleResolver,
+                        data: {
+                            "tabTitle": (translate: TranslateService, route: ActivatedRouteSnapshot) => {
+                                const person = getResolvedPerson(route);
+                                return translate.get("chess.person.tab-title", {
+                                    firstname: person?.firstname ?? "",
+                                    lastname: person?.lastname ?? ""
+                                });
+                            },
+                            "headerTitle": (headerService: HeaderService, route: ActivatedRouteSnapshot) => {
+                                const person = getResolvedPerson(route);
+                                return headerService.changeTitle("chess.person.title", {
+                                    firstname: person?.firstname ?? "",
+                                    lastname: person?.lastname ?? ""
+                                });
+                            },
+                            "metaDescription": (translate: TranslateService, route: ActivatedRouteSnapshot) => {
+                                const person = getResolvedPerson(route);
+                                if (person?.federation) {
+                                    return translate.get("chess.person.meta-description", {
+                                        firstname: person.firstname,
+                                        lastname: person.lastname,
+                                        federation: person.federation
+                                    });
+                                }
+                                return translate.get("chess.person.meta-description-no-federation", {
+                                    firstname: person?.firstname ?? "",
+                                    lastname: person?.lastname ?? ""
+                                });
+                            }
+                        },
+                    }
+                ]
             },
             {
                 path: "settings",

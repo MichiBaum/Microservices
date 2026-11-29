@@ -41,7 +41,12 @@ The Chess Service exposes several REST endpoints for interacting with the servic
 - Endpoints for managing chess openings and moves
 - Endpoints for managing chess games
 - Endpoints for managing chess events and categories
-- Endpoints for player information
+- Endpoints for player (`Person`) information:
+  - `GET /api/persons` (public): Returns all chess persons with their linked platform accounts.
+  - `GET /api/persons/search` (public): Searches persons by optional `firstname`, `lastname`, `federation`, `pageNumber`, and `pageSize` (capped at 50).
+  - `GET /api/persons/{id}` (public, UUID): Returns metadata and linked platform accounts for a specific person.
+  - `GET /api/persons/{id}/events` (public, UUID): Returns read-only tournament/event summaries in which the person participated, ordered newest-first.
+  - `PUT /api/persons` & `PUT /api/persons/{id}` (authenticated): Creates or updates a person record.
 
 ## Technologies
 

@@ -1,0 +1,53 @@
+@let _event = event();
+<p-card class="h-full">
+  <ng-template #title>
+    <h3 class="text-lg font-bold truncate text-surface-900 dark:text-surface-0 m-0" [title]="_event.title">
+      {{ _event.title }}
+    </h3>
+  </ng-template>
+  @if (_event.categories | eventCategories; as categoriesText) {
+    <ng-template #subtitle>
+      <span class="text-slate-500 dark:text-slate-400 text-sm">{{ categoriesText }}</span>
+    </ng-template>
+  }
+
+  <div class="flex flex-col gap-2 mt-2">
+    @if (_event.platform) {
+      <div class="flex items-center gap-2 text-sm">
+        <fa-icon [icon]="faBuilding" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+        <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.organizer' | translate }}:</span>
+        <span class="font-medium text-surface-900 dark:text-surface-0">{{ 'chess.platform.' + _event.platform | translate }}</span>
+      </div>
+    }
+    @if (_event.location) {
+      <div class="flex items-center gap-2 text-sm">
+        <fa-icon [icon]="faLocationDot" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+        <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.location' | translate }}:</span>
+        <span class="font-medium text-surface-900 dark:text-surface-0 truncate" [title]="_event.location">{{ _event.location }}</span>
+      </div>
+    }
+    @if (_event.dateFrom) {
+      <div class="flex items-center gap-2 text-sm border-t pt-2">
+        <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+        <span class="font-medium text-surface-900 dark:text-surface-0">
+          {{ _event.dateFrom }}@if (_event.dateTo && _event.dateTo !== _event.dateFrom) { - {{ _event.dateTo }}}
+        </span>
+      </div>
+    }
+  </div>
+
+  @if (_event.id) {
+    <ng-template #footer>
+      <p-button
+        [label]="'chess.person.go-to-event' | translate"
+        [routerLink]="['/chess/events', _event.id]"
+        class="w-full"
+        styleClass="w-full"
+        variant="outlined"
+        size="small"
+        icon="pi pi-arrow-right"
+        iconPos="right"
+      />
+    </ng-template>
+  }
+</p-card>

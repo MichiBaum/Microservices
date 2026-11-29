@@ -139,6 +139,7 @@
             "news": "新闻",
             "openings": "开局",
             "person": "个人",
+            "persons": "棋手",
             "player-analysis": "棋手分析",
             "popular-openings": "流行开局",
             "settings": "设置",
@@ -158,6 +159,33 @@
             "tab-title": "开局 - MichiBaum",
             "title": "开局"
         },
+        "gender": {
+            "FEMALE": "女",
+            "MALE": "男",
+            "UNKNOWN": "未知"
+        },
+        "person": {
+            "accounts": "账号",
+            "accounts-count": "关联账号",
+            "error-participations": "无法加载赛事参与记录。",
+            "events-count": "参赛次数",
+            "go-to-event": "查看赛事",
+            "loading-participations": "正在加载赛事参与记录...",
+            "meta-description": "探索国际象棋棋手 {{firstname}} {{lastname}} ({{federation}}) — 个人资料、关联棋手账号和赛事参与记录。",
+            "meta-description-no-federation": "探索国际象棋棋手 {{firstname}} {{lastname}} — 个人资料、关联棋手账号和赛事参与记录。",
+            "no-participations": "暂无赛事参与记录。",
+            "participations": "赛事参与记录",
+            "search": {
+                "meta-description": "按姓名搜索国际象棋棋手，查看其个人资料、关联平台账号和参赛记录。",
+                "no-results": "未找到匹配的棋手。",
+                "prompt": "请输入名或姓来搜索国际象棋棋手。",
+                "tab-title": "搜索棋手 - MichiBaum",
+                "title": "搜索棋手"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "查看棋手"
+        },
         "platform": {
             "CHESSCOM": "Chess.com",
             "FIDE": "国际象棋联合会",
@@ -166,6 +194,7 @@
         },
         "player": {
             "firstname": "名",
+            "gender": "性别",
             "lastname": "姓",
             "search-person": "搜索人员"
         },
@@ -208,6 +237,10 @@
         "title": "健身设置"
     },
     "general": {
+        "firstname": "名",
+        "lastname": "姓",
+        "search": "搜索",
+        "searching": "搜索中",
         "sort": "排序",
         "filter": "筛选"
     },
