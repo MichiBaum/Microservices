@@ -1,0 +1,133 @@
+<div class="flex flex-col gap-4">
+  <p-floatlabel variant="in" class="w-full">
+    <p-autoComplete
+      inputId="event-player-search"
+      [(ngModel)]="searchQuery"
+      [suggestions]="suggestions()"
+      (completeMethod)="filterPlayers($event)"
+      (onSelect)="onPlayerSelected($event)"
+      [optionLabel]="formatPersonLabel"
+      dataKey="id"
+      [dropdown]="true"
+      [completeOnFocus]="true"
+      [minQueryLength]="0"
+      [showClear]="true"
+      [focusOnHover]="false"
+      [showEmptyMessage]="true"
+      emptyMessage="No matching players found"
+      scrollHeight="18rem"
+      [disabled]="loading()"
+      [fluid]="true"
+      ariaLabel="Search players by name, federation, or FIDE ID"
+      dropdownAriaLabel="Show available players"
+    >
+      <ng-template #item let-person>
+        <div class="flex items-center justify-between gap-3 w-full py-1">
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center gap-2 font-semibold">
+              <span class="truncate" [title]="person.firstname + ' ' + person.lastname">
+                {{ person.firstname }} {{ person.lastname }}
+              </span>
+              @if (person?.gender; as gender) {
+                <fa-icon [icon]="gender | genderIcon" aria-hidden="true"></fa-icon>
+              }
+            </div>
+            @if (person.federation || getFideId(person) || person.birthday) {
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-surface-600 dark:text-surface-300">
+                @if (person.federation) {
+                  <span>Federation: {{ person.federation }}</span>
+                }
+                @if (getFideId(person); as fideId) {
+                  <span>FIDE ID: {{ fideId }}</span>
+                }
+                @if (person.birthday) {
+                  <span>Birthday: {{ person.birthday }}</span>
+                }
+              </div>
+            }
+          </div>
+          <fa-icon [icon]="faUserPlus" class="text-primary shrink-0" aria-hidden="true"></fa-icon>
+        </div>
+      </ng-template>
+    </p-autoComplete>
+    <label for="event-player-search">Search &amp; Add Player (Name, Federation, FIDE ID)</label>
+  </p-floatlabel>
+
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-2 font-semibold">
+      <fa-icon [icon]="faUsers" aria-hidden="true"></fa-icon>
+      <span>Selected Players ({{ selectedParticipants().length }})</span>
+    </div>
+    <p-button
+      type="button"
+      label="Clear All"
+      severity="secondary"
+      variant="outlined"
+      size="small"
+      [disabled]="loading() || selectedParticipants().length === 0"
+      (onClick)="clearAll()"
+    />
+  </div>
+
+  @if (loading()) {
+    <div
+      class="rounded-md border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900/50 p-4 text-sm text-surface-600 dark:text-surface-300"
+      role="status"
+      aria-live="polite"
+    >
+      Loading players...
+    </div>
+  } @else if (selectedParticipants().length === 0) {
+    <div
+      class="rounded-md border border-dashed border-surface-300 dark:border-surface-700 bg-surface-50 dark:bg-surface-900/50 p-4 text-sm text-surface-600 dark:text-surface-300"
+    >
+      No players selected yet. Use the search field above to add players to this event.
+    </div>
+  } @else {
+    <ul
+      class="grid grid-cols-1 tablet:grid-cols-2 gap-2 max-h-96 overflow-y-auto p-0 m-0 list-none"
+      aria-label="Selected event players"
+    >
+      @for (player of selectedParticipants(); track player.id) {
+        <li
+          class="flex items-center justify-between gap-2 rounded-md border border-surface-200 dark:border-surface-700 bg-surface-50 dark:bg-surface-900/50 p-3"
+        >
+          <div class="flex flex-col min-w-0 flex-1">
+            <div class="flex items-center gap-2 font-semibold">
+              <span class="truncate" [title]="player.firstname + ' ' + player.lastname">
+                {{ player.firstname }} {{ player.lastname }}
+              </span>
+              @if (player?.gender; as gender) {
+                <fa-icon [icon]="gender | genderIcon" aria-hidden="true"></fa-icon>
+              }
+            </div>
+            @if (player.federation || getFideId(player) || player.birthday) {
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-sm text-surface-600 dark:text-surface-300">
+                @if (player.federation) {
+                  <span>Federation: {{ player.federation }}</span>
+                }
+                @if (getFideId(player); as fideId) {
+                  <span>FIDE ID: {{ fideId }}</span>
+                }
+                @if (player.birthday) {
+                  <span>Birthday: {{ player.birthday }}</span>
+                }
+              </div>
+            }
+          </div>
+          <p-button
+            type="button"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            styleClass="min-w-11 min-h-11 shrink-0"
+            [ariaLabel]="'Remove ' + player.firstname + ' ' + player.lastname"
+            (onClick)="removeParticipant(player.id)"
+          >
+            <fa-icon [icon]="faTrash" aria-hidden="true"></fa-icon>
+          </p-button>
+        </li>
+      }
+    </ul>
+  }
+</div>

@@ -82,4 +82,48 @@ class PersonServiceUT{
         Assertions.assertEquals(4, result.accounts.size)
     }
 
+    @Test
+    fun `should return empty list without querying repository when search criteria are blank`() {
+        val result = personService.search(PersonSearchDto(firstname = " ", lastname = "", federation = null))
+
+        Assertions.assertTrue(result.isEmpty())
+    }
+
+    @Test
+    fun `should preserve paginated ID order when loading eager accounts in search`() {
+        val id1 = java.util.UUID.randomUUID()
+        val id2 = java.util.UUID.randomUUID()
+        val person1 = com.michibaum.chess_service.database.Person(
+            firstname = "Jane",
+            lastname = "Doe",
+            federation = "CHE",
+            birthday = null,
+            gender = com.michibaum.chess_service.database.Gender.FEMALE,
+            accounts = emptySet(),
+            id = id1,
+        )
+        val person2 = com.michibaum.chess_service.database.Person(
+            firstname = "John",
+            lastname = "Doe",
+            federation = "CHE",
+            birthday = null,
+            gender = com.michibaum.chess_service.database.Gender.MALE,
+            accounts = emptySet(),
+            id = id2,
+        )
+        val searchDto = PersonSearchDto(lastname = "Doe", pageSize = 500)
+
+        every {
+            personRepository.findAll(
+                any<org.springframework.data.jpa.domain.Specification<com.michibaum.chess_service.database.Person>>(),
+                match<org.springframework.data.domain.Pageable> { it.pageSize == PersonSearchDto.MAX_PAGE_SIZE }
+            )
+        } returns org.springframework.data.domain.PageImpl(listOf(person1, person2))
+        every { personRepository.findAllEagerAccountsByIdIn(listOf(id1, id2)) } returns listOf(person2, person1)
+
+        val result = personService.search(searchDto)
+
+        Assertions.assertEquals(listOf(id1, id2), result.map { it.id })
+    }
+
 }

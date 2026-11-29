@@ -21,11 +21,15 @@ export interface WritePerson {
 export enum Gender {
   MALE = "MALE",
   FEMALE = "FEMALE",
+  UNKNOWN = "UNKNOWN",
 }
 
 export interface SearchPerson {
-  firstname: string
-  lastname: string
+  firstname?: string;
+  lastname?: string;
+  federation?: string;
+  pageNumber?: number;
+  pageSize?: number;
 }
 
 export interface SearchAccount {
@@ -121,17 +125,20 @@ export enum PieceColor {
   BLACK = "BLACK"
 }
 
-export interface ChessEvent {
+export interface ChessEventSummary {
   id: string | undefined;
   title: string;
   location: string | undefined;
-  url: string | undefined;
-  embedUrl: string | undefined;
   dateFrom: string | undefined;
   dateTo: string | undefined;
-  internalComment: string;
   platform: ChessPlatform;
   categories: ChessEventCategory[];
+}
+
+export interface ChessEvent extends ChessEventSummary {
+  url: string | undefined;
+  embedUrl: string | undefined;
+  internalComment: string;
 }
 
 export interface WriteChessEvent {

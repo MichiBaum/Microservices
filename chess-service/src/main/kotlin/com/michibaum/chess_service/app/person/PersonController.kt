@@ -1,70 +1,56 @@
 package com.michibaum.chess_service.app.person
 
 import com.michibaum.authentication_library.public_endpoints.PublicEndpoint
+import com.michibaum.authentication_library.public_endpoints.PublicPattern
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
-import org.springframework.transaction.annotation.Isolation
-import org.springframework.transaction.annotation.Propagation
-import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
 import java.util.*
-
 
 @RestController
 class PersonController(
     private val personService: PersonService,
-    private val personConverter: PersonConverter
+    private val personConverter: PersonConverter,
+    private val personProfileFacade: PersonProfileFacade,
 ) {
 
     @PublicEndpoint
     @GetMapping(value = ["/api/persons"])
     fun persons(): ResponseEntity<List<PersonDto>> {
         val personDtos = personService.getAllEagerAccounts()
-            .map { person -> personConverter.convert(person) }
+            .map(personConverter::convert)
         return ResponseEntity.ok(personDtos)
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    @PublicEndpoint(PublicPattern.UUID)
+    @GetMapping(value = ["/api/persons/{id}"])
+    fun person(@PathVariable id: UUID): ResponseEntity<PersonDto> =
+        ResponseEntity.ok(personProfileFacade.getPerson(id))
+
+    @PublicEndpoint(PublicPattern.UUID)
+    @GetMapping(value = ["/api/persons/{id}/events"])
+    fun personEvents(@PathVariable id: UUID): ResponseEntity<List<PersonEventDto>> =
+        ResponseEntity.ok(personProfileFacade.getParticipatedEvents(id))
+
     @PutMapping(value = ["/api/persons"]) // TODO change to POST
     fun createPerson(@Valid @RequestBody personDto: WritePersonDto): ResponseEntity<PersonDto> {
-        return try {
-            val newPerson = personService.create(personDto)
-            val responsePersonDto = personConverter.convert(newPerson)
-            ResponseEntity(responsePersonDto, HttpStatus.CREATED)
-        } catch (ex: IllegalArgumentException) {
-            ResponseEntity.badRequest().build()
-        } catch (ex: Exception) {
-            ResponseEntity.internalServerError().build()
-        }
+        val newPerson = personService.create(personDto)
+        return ResponseEntity(personConverter.convert(newPerson), HttpStatus.CREATED)
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     @PutMapping(value = ["/api/persons/{id}"])
-    fun updatePerson(@PathVariable id: String, @Valid @RequestBody personDto: WritePersonDto): ResponseEntity<PersonDto> {
-        return try {
-            val uuid = UUID.fromString(id)
-            val person = personService.find(uuid)?:
-                return ResponseEntity.notFound().build()
-            val newPerson = personService.update(person, personDto)
-            val responsePersonDto = personConverter.convert(newPerson)
-            return ResponseEntity.ok(responsePersonDto)
-        } catch (ex: IllegalArgumentException) {
-            ResponseEntity.badRequest().build()
-        } catch (ex: Exception) {
-            ResponseEntity.internalServerError().build()
-        }
+    fun updatePerson(
+        @PathVariable id: UUID,
+        @Valid @RequestBody personDto: WritePersonDto
+    ): ResponseEntity<PersonDto> {
+        val updatedPerson = personService.updateById(id, personDto)
+        return ResponseEntity.ok(personConverter.convert(updatedPerson))
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    @PostMapping(value = ["/api/persons/search"]) // TODO PostMapping? GET Mapping with only Dto. No @... needed (other than @Valid)
-    fun findPerson(@Valid @RequestBody personSearchDto: PersonSearchDto): ResponseEntity<List<PersonDto>> {
-        val persons = personService.findByIfNotEmpty(
-            personSearchDto.firstname, personSearchDto.lastname
-        ).map { person -> personConverter.convert(person) }
-
-
-        return ResponseEntity(persons, HttpStatus.OK)
-    }
+    @PublicEndpoint
+    @GetMapping(value = ["/api/persons/search"])
+    fun findPerson(@ModelAttribute personSearchDto: PersonSearchDto): ResponseEntity<List<PersonDto>> =
+        ResponseEntity.ok(personProfileFacade.searchPersons(personSearchDto))
 
 }

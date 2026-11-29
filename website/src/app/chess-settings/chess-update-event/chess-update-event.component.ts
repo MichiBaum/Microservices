@@ -1,6 +1,6 @@
-import {Component, effect, inject, linkedSignal, OnInit, signal} from '@angular/core';
+import {Component, effect, inject, signal} from '@angular/core';
 import {ChessService} from "../../core/api-services/chess.service";
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators} from "@angular/forms";
+import {FormControl, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {
     ChessEvent,
     ChessEventCategory,
@@ -15,15 +15,12 @@ import {DatePicker} from "primeng/datepicker";
 import {MultiSelect} from "primeng/multiselect";
 import {Button} from "primeng/button";
 import {InputText} from "primeng/inputtext";
-import {FaIconComponent} from "@fortawesome/angular-fontawesome";
-
-import {PickList, PickListMoveToSourceEvent, PickListMoveToTargetEvent} from "primeng/picklist";
 import {rxResource} from "@angular/core/rxjs-interop";
-import {EventIconPipe} from "../../core/pipes/gender-icon.pipe";
 import {Textarea} from "primeng/textarea";
 import {of} from "rxjs";
 import {Select} from "primeng/select";
 import {UserConfirmationService} from "../../core/services/user-confirmation.service";
+import {EventPlayersComponent} from "../event-players/event-players.component";
 
 @Component({
   selector: 'app-chess-update-event',
@@ -36,12 +33,9 @@ import {UserConfirmationService} from "../../core/services/user-confirmation.ser
     MultiSelect,
     Button,
     InputText,
-    FaIconComponent,
-    PickList,
-    FormsModule,
-    EventIconPipe,
     Textarea,
-    Select
+    Select,
+    EventPlayersComponent
   ],
   templateUrl: './chess-update-event.component.html',
   styleUrl: './chess-update-event.component.css'
@@ -76,10 +70,6 @@ export class ChessUpdateEventComponent {
     defaultValue: []
   });
   selectedParticipants = signal<Person[]>([])
-  personsToSelect = linkedSignal(() => {
-    const eventParticipants = this.preselectedParticipants.value() ?? [];
-    return this.allPersons.value().filter(person => !eventParticipants?.some(participant => participant.id == person.id))
-  })
 
   platforms = Object.values(ChessPlatform)
 
@@ -138,16 +128,21 @@ export class ChessUpdateEventComponent {
       this.patchForm(selectedEvent);
     });
     effect(() => {
+      if (this.preselectedParticipants.isLoading()) {
+        return;
+      }
       const preselectedParticipants = this.preselectedParticipants.value();
-      this.selectedParticipants.set(preselectedParticipants);
-    })
+      this.selectedParticipants.set([...preselectedParticipants]);
+    });
   }
 
   patchForm(selectedEvent: ChessEvent | undefined){
     if(selectedEvent == undefined){
-      this.clear()
+      this.resetFormAndParticipants();
       return;
     }
+
+    this.selectedParticipants.set([]);
 
     let dateFrom;
     if(selectedEvent.dateFrom){
@@ -190,11 +185,11 @@ export class ChessUpdateEventComponent {
       internalComment: this.formGroup.controls['internalComment'].value,
       platform: this.formGroup.controls['platform'].value,
       categoryIds: (this.formGroup.controls['categories'].value as ChessEventCategory[]).map(value => value.id),
-      participantsIds: this.selectedParticipants().map(value => value.id)
+      participantsIds: [...new Set(this.selectedParticipants().map(value => value.id))]
     };
 
     const id = this.formGroup.controls['id'].value ?? ""
-    this.chessService.saveEvent(id, event).subscribe(newEvent => {
+    this.chessService.saveEvent(id, event).subscribe(() => {
       this.clear()
       this.events.reload()
     })
@@ -211,8 +206,13 @@ export class ChessUpdateEventComponent {
   }
 
   clear() {
-    this.formGroup.reset();
     this.selectedEvent.set(undefined);
+    this.resetFormAndParticipants();
+  }
+
+  private resetFormAndParticipants() {
+    this.formGroup.reset();
+    this.selectedParticipants.set([]);
   }
 
   delete() {
@@ -227,22 +227,7 @@ export class ChessUpdateEventComponent {
             this.events.reload();
           });
         }
-      },
-      reject: () => {
-
       }
     });
   }
-
-  protected addParticipant(event: PickListMoveToTargetEvent) {
-    const items = event.items as Person[];
-    this.selectedParticipants().push(...items)
-  }
-
-  protected removeParticipant(event: PickListMoveToSourceEvent) {
-    const items = event.items as Person[];
-    this.selectedParticipants.update(value => value.filter(person => !items.some(item => item.id == person.id)))
-  }
 }
-
-

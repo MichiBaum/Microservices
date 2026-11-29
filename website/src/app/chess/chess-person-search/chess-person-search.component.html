@@ -1,0 +1,54 @@
+<div class="flex flex-col gap-4">
+  <p-card>
+    <ng-template #title>
+      <h1 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">{{ 'general.search' | translate }}</h1>
+    </ng-template>
+
+    <form [formGroup]="searchForm" class="flex flex-col tablet:flex-row gap-4 mt-2" (ngSubmit)="search()">
+      <p-floatlabel class="w-full" variant="in">
+        <input id="firstname" formControlName="firstname" class="w-full" type="text" pInputText />
+        <label for="firstname">{{ 'general.firstname' | translate }}</label>
+      </p-floatlabel>
+      <p-floatlabel class="w-full" variant="in">
+        <input id="lastname" formControlName="lastname" class="w-full" type="text" pInputText />
+        <label for="lastname">{{ 'general.lastname' | translate }}</label>
+      </p-floatlabel>
+      <p-button
+        type="submit"
+        [label]="(isLoading() ? 'general.searching' : 'general.search') | translate"
+        [disabled]="isLoading()"
+        class="w-full tablet:w-auto shrink-0"
+        styleClass="w-full"
+        icon="pi pi-search"
+      />
+    </form>
+  </p-card>
+
+  @if (!hasSearched()) {
+    <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
+      {{ 'chess.person.search.prompt' | translate }}
+    </div>
+  } @else if (isLoading()) {
+    <div
+      class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400"
+      role="status"
+      aria-live="polite"
+    >
+      {{ 'general.searching' | translate }}...
+    </div>
+  } @else if (persons().length === 0) {
+    <div
+      class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400"
+      role="status"
+      aria-live="polite"
+    >
+      {{ 'chess.person.search.no-results' | translate }}
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-3 xlScreen:grid-cols-4 4k:grid-cols-5 gap-4">
+      @for (person of persons(); track person.id) {
+        <app-chess-player-card [player]="person" />
+      }
+    </div>
+  }
+</div>

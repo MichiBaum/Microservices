@@ -1,19 +1,45 @@
 {
     "about-me": {
         "beyond-coding": {
-            "s1": "Obwohl das Programmieren meine größte Leidenschaft ist, interessiere ich mich auch sehr für Softwarearchitektur, IT-Sicherheit und Teammanagement. Das Entwerfen robuster und skalierbarer Systeme begeistert mich ebenso wie die Implementierung von Best Practices zur Sicherheit, um Anwendungen vor Schwachstellen zu schützen. Darüber hinaus lerne ich gerne etwas über effektive Teamzusammenarbeit und wie man eine produktive und motivierende Entwicklungsumgebung schafft.",
+            "s1": "Obwohl das Programmieren meine größte Leidenschaft ist, interessiere ich mich auch sehr für Softwarearchitektur, IT-Sicherheit und Teammanagement. Das Entwerfen robuster und skalierbarer Systeme begeistert mich ebenso wie die Implementierung von Best Practices zur Sicherheit, um Anwendungen vor Schwachstellen zu schützen. Darüber hinaus lerne ich gerne etwas über effektive Teamzusammenarbeit und wie man eine produktive und motivierende Entwicklungsumgebung schafft. Seit November 2026 bin ich zudem zertifizierter Scrum Master (PSM I von Scrum.org).",
             "s2": "Ich erweitere mein Wissen ständig, indem ich Bücher über Softwareentwicklung, Architektur und Sicherheit lese. Mittlerweile besitze ich etwa 30 technische Bücher, die Themen von Designmustern über Clean-Code-Prinzipien bis hin zu verteilten Systemen abdecken. Es macht mir wirklich Spaß, über die neuesten Technologietrends auf dem Laufenden zu bleiben.",
             "title": "Über das Codieren hinaus"
         },
         "experience": {
+            "certificates": "Zertifikate",
+            "certificates-list": {
+                "scrum-master": {
+                    "description": "PSM I (Scrum.org)",
+                    "subtitle": "Seit November 2026",
+                    "title": "Scrum Master"
+                }
+            },
             "intro": "Hier ist eine Liste mit meinen Erfahrungen.",
             "platforms-and-tools": "Plattformen & Tools",
             "programming-languages-and-databases": "Programmiersprachen & Datenbanken",
             "softskills": "Soziale Kompetenzen",
-            "usage-time": "{{years}} Jahre genutzt"
+            "usage-time": "{{years}} Jahre genutzt",
+            "work": {
+                "pinnatec": {
+                    "company": "Pinnatec AG",
+                    "period": "04.2025 - Heute",
+                    "role": "Softwareentwickler"
+                },
+                "wuerth-apprentice": {
+                    "company": "Würth ITensis AG",
+                    "period": "08.2017 - 07.2021",
+                    "role": "Ausbildung als Informatiker EFZ Applikationsentwicklung"
+                },
+                "wuerth-engineer": {
+                    "company": "Würth ITensis AG",
+                    "period": "08.2021 - 04.2024",
+                    "role": "Applikationsentwickler"
+                }
+            },
+            "work-experience": "Berufserfahrung"
         },
         "introduction": {
-            "s1": "Hallo! Mein Name ist Michael Baumberger. Ich bin ein leidenschaftlicher Softwareentwickler aus der Schweiz mit einem starken Hintergrund in Webentwicklung und Backend-Engineering. Meine Reise in die Welt der IT begann mit einer Ausbildung bei Würth ITensis von 2017 bis 2021, wo ich praktische Erfahrung im Erstellen, Warten und Optimieren von Softwarelösungen sammelte. Nach Abschluss meiner Ausbildung arbeitete ich dort bis 2024 weiter, verfeinerte meine Fähigkeiten weiter und arbeitete an verschiedenen Projekten."
+            "s1": "Hallo! Mein Name ist Michael Baumberger. Ich bin ein leidenschaftlicher Softwareentwickler aus der Schweiz mit einem starken Hintergrund in Webentwicklung und Backend-Engineering. Meine Reise in die Welt der IT begann mit einer Ausbildung bei Würth ITensis von 2017 bis 2021, wo ich praktische Erfahrung im Erstellen, Warten und Optimieren von Softwarelösungen sammelte. Nach Abschluss meiner Ausbildung arbeitete ich dort bis 2024 weiter, verfeinerte meine Fähigkeiten weiter und arbeitete an verschiedenen Projekten. Seit April 2025 arbeite ich als Softwareentwickler bei der Pinnatec AG."
         },
         "lets-contact": {
             "s1": "Wenn Sie an einer Zusammenarbeit interessiert sind oder einfach nur über Softwareentwicklung, Architektur oder Sicherheit chatten möchten, können Sie sich gerne an mich wenden! Ich bin immer offen für neue Herausforderungen, Kooperationen und interessante Diskussionen.",
@@ -113,6 +139,7 @@
             "news": "News",
             "openings": "Eröffnungen",
             "person": "Person",
+            "persons": "Personen",
             "player-analysis": "Player Analysis",
             "popular-openings": "Beliebte Eröffnungen",
             "settings": "Einstellungen",
@@ -132,6 +159,33 @@
             "tab-title": "Eröffnungen - MichiBaum",
             "title": "Eröffnungen"
         },
+        "gender": {
+            "FEMALE": "Weiblich",
+            "MALE": "Männlich",
+            "UNKNOWN": "Unbekannt"
+        },
+        "person": {
+            "accounts": "Konten",
+            "accounts-count": "Verknüpfte Konten",
+            "error-participations": "Veranstaltungsteilnahmen konnten nicht geladen werden.",
+            "events-count": "Teilgenommene Veranstaltungen",
+            "go-to-event": "Zur Veranstaltung",
+            "loading-participations": "Veranstaltungsteilnahmen werden geladen...",
+            "meta-description": "Entdecken Sie Schachspieler {{firstname}} {{lastname}} ({{federation}}) — Profilmetadaten, verknüpfte Schachkonten und Turnierteilnahmen.",
+            "meta-description-no-federation": "Entdecken Sie Schachspieler {{firstname}} {{lastname}} — Profilmetadaten, verknüpfte Schachkonten und Turnierteilnahmen.",
+            "no-participations": "Noch keine Veranstaltungsteilnahmen erfasst.",
+            "participations": "Veranstaltungsteilnahmen",
+            "search": {
+                "meta-description": "Suchen Sie nach Schachspielern nach Vor- und Nachnamen, um Profilmetadaten, verknüpfte Plattformkonten und Turnierteilnahmen anzuzeigen.",
+                "no-results": "Keine passenden Personen gefunden.",
+                "prompt": "Geben Sie einen Vornamen oder Nachnamen ein, um nach Schachspielern zu suchen.",
+                "tab-title": "Personen suchen - MichiBaum",
+                "title": "Personen suchen"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "Person ansehen"
+        },
         "platform": {
             "CHESSCOM": "Chess.com",
             "FIDE": "Fide",
@@ -140,6 +194,7 @@
         },
         "player": {
             "firstname": "Vorname",
+            "gender": "Geschlecht",
             "lastname": "Nachname",
             "search-person": "Person suchen"
         },
@@ -182,6 +237,10 @@
         "title": "Fitness Einstellungen"
     },
     "general": {
+        "firstname": "Vorname",
+        "lastname": "Nachname",
+        "search": "Suche",
+        "searching": "Suchen",
         "sort": "Sortieren",
         "filter": "Filter"
     },

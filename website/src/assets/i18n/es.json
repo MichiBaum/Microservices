@@ -1,19 +1,45 @@
 {
     "about-me": {
         "beyond-coding": {
-            "s1": "Aunque la programación es mi mayor pasión, también me interesa mucho la arquitectura de software, la seguridad informática y la gestión de equipos. Me apasiona diseñar sistemas robustos y escalables, así como implementar las mejores prácticas de seguridad para proteger las aplicaciones de vulnerabilidades. También disfruto aprender sobre la colaboración efectiva en equipo y cómo crear un entorno de desarrollo productivo y motivador.",
+            "s1": "Aunque la programación es mi mayor pasión, también me interesa mucho la arquitectura de software, la seguridad informática y la gestión de equipos. Me apasiona diseñar sistemas robustos y escalables, así como implementar las mejores prácticas de seguridad para proteger las aplicaciones de vulnerabilidades. También disfruto aprender sobre la colaboración efectiva en equipo y cómo crear un entorno de desarrollo productivo y motivador. Desde noviembre de 2026, también soy Scrum Master certificado (PSM I de Scrum.org).",
             "s2": "Estoy ampliando constantemente mis conocimientos leyendo libros sobre desarrollo de software, arquitectura y seguridad. Actualmente tengo alrededor de 30 libros técnicos que cubren temas que van desde patrones de diseño hasta principios de código limpio y sistemas distribuidos. Realmente disfruto estar actualizado con las últimas tendencias tecnológicas.",
             "title": "Más allá de la codificación"
         },
         "experience": {
+            "certificates": "Certificados",
+            "certificates-list": {
+                "scrum-master": {
+                    "description": "PSM I (Scrum.org)",
+                    "subtitle": "Desde noviembre de 2026",
+                    "title": "Scrum Master"
+                }
+            },
             "intro": "Aquí hay una lista de mis experiencias.",
             "platforms-and-tools": "Plataformas y herramientas",
             "programming-languages-and-databases": "Lenguajes de programación y bases de datos",
             "softskills": "Habilidades sociales",
-            "usage-time": "{{years}} años de uso"
+            "usage-time": "{{years}} años de uso",
+            "work": {
+                "pinnatec": {
+                    "company": "Pinnatec AG",
+                    "period": "04.2025 - Presente",
+                    "role": "Desarrollador de software"
+                },
+                "wuerth-apprentice": {
+                    "company": "Würth ITensis AG",
+                    "period": "08.2017 - 07.2021",
+                    "role": "Formación en desarrollo de aplicaciones (Informatiker EFZ)"
+                },
+                "wuerth-engineer": {
+                    "company": "Würth ITensis AG",
+                    "period": "08.2021 - 04.2024",
+                    "role": "Ingeniero de aplicaciones"
+                }
+            },
+            "work-experience": "Experiencia laboral"
         },
         "introduction": {
-            "s1": "¡Hola! Mi nombre es Michael Baumberger. Soy un desarrollador de software apasionado de Suiza con una sólida experiencia en desarrollo web e ingeniería de backend. Mi viaje hacia el mundo de las TI comenzó con una formación en Würth ITensis de 2017 a 2021, donde adquirí experiencia práctica en la creación, el mantenimiento y la optimización de soluciones de software. Tras finalizar mi formación, continué trabajando allí hasta 2024, perfeccionando aún más mis habilidades y trabajando en diversos proyectos."
+            "s1": "¡Hola! Mi nombre es Michael Baumberger. Soy un desarrollador de software apasionado de Suiza con una sólida experiencia en desarrollo web e ingeniería de backend. Mi viaje hacia el mundo de las TI comenzó con una formación en Würth ITensis de 2017 a 2021, donde adquirí experiencia práctica en la creación, el mantenimiento y la optimización de soluciones de software. Tras finalizar mi formación, continué trabajando allí hasta 2024, perfeccionando aún más mis habilidades y trabajando en diversos proyectos. Desde abril de 2025, trabajo como desarrollador de software en Pinnatec AG."
         },
         "lets-contact": {
             "s1": "Si estás interesado en colaborar o simplemente quieres charlar sobre desarrollo de software, arquitectura o seguridad, ¡no dudes en contactarme! Siempre estoy abierto a nuevos desafíos, colaboraciones y discusiones interesantes.",
@@ -113,6 +139,7 @@
             "news": "Noticias",
             "openings": "Aperturas",
             "person": "Persona",
+            "persons": "Personas",
             "player-analysis": "Análisis de jugador",
             "popular-openings": "Aperturas populares",
             "settings": "Configuración",
@@ -132,6 +159,33 @@
             "tab-title": "Aperturas - MichiBaum",
             "title": "Aperturas"
         },
+        "gender": {
+            "FEMALE": "Femenino",
+            "MALE": "Masculino",
+            "UNKNOWN": "Desconocido"
+        },
+        "person": {
+            "accounts": "Cuentas",
+            "accounts-count": "Cuentas vinculadas",
+            "error-participations": "No se pudieron cargar las participaciones en eventos.",
+            "events-count": "Eventos participados",
+            "go-to-event": "Ir al evento",
+            "loading-participations": "Cargando participaciones en eventos...",
+            "meta-description": "Descubre al jugador de ajedrez {{firstname}} {{lastname}} ({{federation}}) — metadatos del perfil, cuentas de ajedrez vinculadas y participaciones en torneos.",
+            "meta-description-no-federation": "Descubre al jugador de ajedrez {{firstname}} {{lastname}} — metadatos del perfil, cuentas de ajedrez vinculadas y participaciones en torneos.",
+            "no-participations": "Aún no hay participaciones en eventos registradas.",
+            "participations": "Participaciones en eventos",
+            "search": {
+                "meta-description": "Busca jugadores de ajedrez por nombre y apellido para ver sus metadatos de perfil, cuentas vinculadas y participaciones en torneos.",
+                "no-results": "No se encontraron personas que coincidan con tu búsqueda.",
+                "prompt": "Introduce un nombre o apellido para buscar jugadores de ajedrez.",
+                "tab-title": "Buscar Personas - MichiBaum",
+                "title": "Buscar Personas"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "Ver Persona"
+        },
         "platform": {
             "CHESSCOM": "Chess.com",
             "FIDE": "Fide",
@@ -140,6 +194,7 @@
         },
         "player": {
             "firstname": "Nombre",
+            "gender": "Género",
             "lastname": "Apellido",
             "search-person": "Buscar Persona"
         },
@@ -182,6 +237,10 @@
         "title": "Configuración de Fitness"
     },
     "general": {
+        "firstname": "Nombre",
+        "lastname": "Apellido",
+        "search": "Buscar",
+        "searching": "Buscando",
         "sort": "Ordenar",
         "filter": "Filtrar"
     },

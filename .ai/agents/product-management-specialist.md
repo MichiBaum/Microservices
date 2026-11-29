@@ -8,6 +8,8 @@ skills:
   - "microservices-architecture"
   - "security-best-practices"
   - "kotlin-spring-mastery"
+  - "grill-me"
+  - "global-skills"
 ---
 
 # Product Management Specialist

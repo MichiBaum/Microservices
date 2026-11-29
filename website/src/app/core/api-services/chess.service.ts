@@ -6,12 +6,13 @@ import {
   ChessEvent,
   ChessEventCategory,
   ChessEventCategoryWithEvents,
+  ChessEventSummary,
   ChessGame,
   ChessOpening, ChessOpeningMove, OpeningEvaluation,
   Person,
   PopularChessOpening,
   SearchAccount,
-  SearchChessEvent, SearchLocation,
+  SearchChessEvent,
   SearchPerson, WriteAccount,
   WriteChessEngine,
   WriteChessEvent,
@@ -28,11 +29,35 @@ export class ChessService {
   private readonly environment = inject(EnvironmentConfig);
 
   searchPersons(searchPerson: SearchPerson): Observable<Person[]> {
-    return this.http.post<Person[]>(this.environment.chessService() + '/persons/search', searchPerson)
+    let params = new HttpParams();
+    if (searchPerson.firstname?.trim()) {
+      params = params.set('firstname', searchPerson.firstname.trim());
+    }
+    if (searchPerson.lastname?.trim()) {
+      params = params.set('lastname', searchPerson.lastname.trim());
+    }
+    if (searchPerson.federation?.trim()) {
+      params = params.set('federation', searchPerson.federation.trim());
+    }
+    if (searchPerson.pageNumber !== undefined) {
+      params = params.set('pageNumber', searchPerson.pageNumber);
+    }
+    if (searchPerson.pageSize !== undefined) {
+      params = params.set('pageSize', searchPerson.pageSize);
+    }
+    return this.http.get<Person[]>(this.environment.chessService() + '/persons/search', {params});
   }
 
   persons(): Observable<Person[]> {
     return this.http.get<Person[]>(this.environment.chessService() + '/persons')
+  }
+
+  person(id: string): Observable<Person> {
+    return this.http.get<Person>(this.environment.chessService() + '/persons/' + id)
+  }
+
+  personEvents(id: string): Observable<ChessEventSummary[]> {
+    return this.http.get<ChessEventSummary[]>(this.environment.chessService() + '/persons/' + id + '/events')
   }
 
   events(): Observable<ChessEvent[]> {
@@ -151,8 +176,8 @@ export class ChessService {
     return this.http.put<ChessEventCategory>(this.environment.chessService() + endPoint, category)
   }
 
-  sortEvents(events: ChessEvent[]){
-    return events.sort((a, b) => {
+  sortEvents<T extends ChessEventSummary>(events: T[]): T[] {
+    return [...events].sort((a, b) => {
       if (a.dateFrom == undefined && b.dateFrom == undefined) return 0;
       if (a.dateFrom == undefined) return 1;
       if (b.dateFrom == undefined) return -1;
@@ -229,4 +254,7 @@ export class ChessService {
         else
             return this.http.put<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations/${id}`, evaluation)
     }
+
+
+
 }

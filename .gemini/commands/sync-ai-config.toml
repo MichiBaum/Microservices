@@ -1,0 +1,7 @@
+# Auto-generated shim -> Single Source of Truth: .ai/commands/sync-ai-config.md
+description = "Synchronize and verify all relative AI symlinks and shims from .ai/ Single Source of Truth."
+prompt = """
+@{.ai/commands/sync-ai-config.md}
+
+{{args}}
+"""

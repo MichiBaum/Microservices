@@ -35,9 +35,11 @@ build/
 ### Env Files ###
 discord.env
 
-### Junie ###
+### AI Assistants (Local / Ephemeral State) ###
 .junie/memory/
 /.junie/mcp/
 /.junie/plans/
 /.ai/mcp/mcp.json
 /.agent-logs/
+.claude/settings.local.json
+.gemini/settings.local.json
