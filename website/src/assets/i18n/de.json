@@ -139,6 +139,7 @@
             "news": "News",
             "openings": "Eröffnungen",
             "person": "Person",
+            "persons": "Personen",
             "player-analysis": "Player Analysis",
             "popular-openings": "Beliebte Eröffnungen",
             "settings": "Einstellungen",
@@ -157,6 +158,25 @@
             "meta-description": "Entdecken Sie eine Vielzahl verschiedener Schacheröffnungen, die jeweils eigene Stärken und Strategien bieten. Verbessern Sie Ihr Spiel durch das Erlernen neuer Taktiken und den Ausbau Ihres Eröffnungsrepertoires.",
             "tab-title": "Eröffnungen - MichiBaum",
             "title": "Eröffnungen"
+        },
+        "person": {
+            "accounts": "Konten",
+            "accounts-count": "Verknüpfte Konten",
+            "events-count": "Teilgenommene Veranstaltungen",
+            "go-to-event": "Zur Veranstaltung",
+            "meta-description": "Entdecken Sie Schachspieler {{firstname}} {{lastname}} ({{federation}}) — Profilmetadaten, verknüpfte Schachkonten und Turnierteilnahmen.",
+            "no-participations": "Noch keine Veranstaltungsteilnahmen erfasst.",
+            "participations": "Veranstaltungsteilnahmen",
+            "search": {
+                "meta-description": "Suchen Sie nach Schachspielern nach Vor- und Nachnamen, um Profilmetadaten, verknüpfte Plattformkonten und Turnierteilnahmen anzuzeigen.",
+                "no-results": "Keine passenden Personen gefunden.",
+                "prompt": "Geben Sie einen Vornamen oder Nachnamen ein, um nach Schachspielern zu suchen.",
+                "tab-title": "Personen suchen - MichiBaum",
+                "title": "Personen suchen"
+            },
+            "tab-title": "{{firstname}} {{lastname}} - MichiBaum",
+            "title": "{{firstname}} {{lastname}}",
+            "view-person": "Person ansehen"
         },
         "platform": {
             "CHESSCOM": "Chess.com",

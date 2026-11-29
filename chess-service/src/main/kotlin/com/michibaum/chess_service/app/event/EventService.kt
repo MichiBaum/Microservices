@@ -41,6 +41,9 @@ class EventService(
     fun findEagerParticipants(id: UUID): Event? =
         eventRepository.findByIdEagerParticipantsAndAccounts(id)
 
+    fun findByParticipantIdEagerCategories(personId: UUID): List<Event> =
+        eventRepository.findByParticipantsIdEagerCategories(personId)
+
     fun findRecentAndUpcoming(recent: LocalDate, upcoming: LocalDate): List<Event> =
         eventRepository.findByDateToGreaterThanAndDateFromLessThan(recent, upcoming)
 

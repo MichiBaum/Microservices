@@ -13,7 +13,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.post
 
-@AutoConfigureMockMvc(addFilters = false)
+@AutoConfigureMockMvc
 @SpringBootTest
 @TestcontainersConfiguration
 class PersonSearchIT {
@@ -63,6 +63,27 @@ class PersonSearchIT {
                 jsonPath("$.length()") { value(2) }
                 jsonPath("$[?(@.firstname == 'John')].lastname") { value("Doe") }
                 jsonPath("$[?(@.firstname == 'Jane')].lastname") { value("Doe") }
+            }
+        }
+    }
+
+    @Test
+    fun findPersonShouldMatchBothFirstnameAndLastnameWhenBothProvided() {
+        personRepository.save(Person(firstname = "Magnus", lastname = "Carlsen", federation = "NOR", birthday = null, gender = Gender.MALE, accounts = emptySet()))
+        personRepository.save(Person(firstname = "Magnus", lastname = "Andersson", federation = "SWE", birthday = null, gender = Gender.MALE, accounts = emptySet()))
+        personRepository.save(Person(firstname = "Ellen", lastname = "Carlsen", federation = "NOR", birthday = null, gender = Gender.FEMALE, accounts = emptySet()))
+
+        val searchDto = PersonSearchDto(firstname = "mag", lastname = "carl")
+
+        mockMvc.post("/api/persons/search") {
+            contentType = MediaType.APPLICATION_JSON
+            content = objectMapper.writeValueAsString(searchDto)
+        }.andExpect {
+            status { isOk() }
+            content {
+                jsonPath("$.length()") { value(1) }
+                jsonPath("$[0].firstname") { value("Magnus") }
+                jsonPath("$[0].lastname") { value("Carlsen") }
             }
         }
     }

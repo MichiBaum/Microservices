@@ -1,4 +1,5 @@
 import {Component, inject, input} from '@angular/core';
+import {RouterLink} from "@angular/router";
 import {Card} from "primeng/card";
 import {Button} from "primeng/button";
 import {Account, Person} from "../../../core/models/chess/chess.models";
@@ -15,6 +16,7 @@ import {faBirthdayCake, faGlobe} from "@fortawesome/free-solid-svg-icons";
   imports: [
     Card,
     Button,
+    RouterLink,
     TranslatePipe,
     EventIconPipe,
     FaIconComponent

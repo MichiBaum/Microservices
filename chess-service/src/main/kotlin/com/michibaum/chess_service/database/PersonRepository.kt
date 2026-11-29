@@ -9,7 +9,7 @@ import java.util.*
 @Repository
 interface PersonRepository: JpaRepository<Person, UUID> {
     @EntityGraph(value = "with-accounts")
-    fun findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(firstname: String, lastname: String): Set<Person>
+    fun findByFirstnameContainingIgnoreCaseAndLastnameContainingIgnoreCase(firstname: String, lastname: String): Set<Person>
 
     @EntityGraph(value = "with-accounts")
     fun findByFirstnameContainingIgnoreCase(firstname: String): Set<Person>
@@ -17,6 +17,13 @@ interface PersonRepository: JpaRepository<Person, UUID> {
     @EntityGraph(value = "with-accounts")
     fun findByLastnameContainingIgnoreCase(lastname: String): Set<Person>
 
+    @EntityGraph(value = "with-accounts")
+    @Query("SELECT p FROM Person p LEFT JOIN FETCH p.accounts WHERE p.id = :id")
+    fun findByIdEagerAccounts(id: UUID): Person?
+
     @Query("SELECT p FROM Person p LEFT JOIN FETCH p.accounts")
     fun findAllEagerAccounts(): List<Person>
+
+    @Query("select p.id from Person p")
+    fun findAllIds(): List<UUID>
 }

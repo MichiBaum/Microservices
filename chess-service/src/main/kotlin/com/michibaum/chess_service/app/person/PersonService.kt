@@ -44,7 +44,7 @@ class PersonService(
             firstname.isBlank() && lastname.isBlank() -> emptySet()
             firstname.isBlank() -> personRepository.findByLastnameContainingIgnoreCase(lastname)
             lastname.isBlank() -> personRepository.findByFirstnameContainingIgnoreCase(firstname)
-            else -> personRepository.findByFirstnameContainingIgnoreCaseOrLastnameContainingIgnoreCase(firstname, lastname)
+            else -> personRepository.findByFirstnameContainingIgnoreCaseAndLastnameContainingIgnoreCase(firstname, lastname)
         }
 
     fun getAllEagerAccounts(): List<Person> {
@@ -53,6 +53,9 @@ class PersonService(
 
     fun find(uuid: UUID): Person? =
         personRepository.findById(uuid).getOrNull()
+
+    fun findEagerAccounts(uuid: UUID): Person? =
+        personRepository.findByIdEagerAccounts(uuid)
 
     fun update(person: Person, personDto: WritePersonDto): Person {
         val newPerson = Person(

@@ -1,54 +1,83 @@
-<p-card>
-    <ng-template #title>{{'general.search' | translate}}</ng-template>
+<div class="flex flex-col gap-4">
+  <p-card>
+    <ng-template #title>
+      <h1 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">{{ 'general.search' | translate }}</h1>
+    </ng-template>
 
-    <form [formGroup]="searchForm" class="*:mb-6" (ngSubmit)="search()">
-        <p-floatlabel class="w-full" variant="in">
-            <input id="firstname" formControlName="firstname" class="w-full" type="text" pInputText />
-            <label for="firstname">{{ "general.firstname" | translate }}</label>
-        </p-floatlabel>
-        <p-floatlabel class="w-full" variant="in">
-            <input id="lastname" formControlName="lastname" class="w-full" type="text" pInputText />
-            <label for="lastname">{{ "general.lastname" | translate }}</label>
-        </p-floatlabel>
+    <form [formGroup]="searchForm" class="flex flex-col tablet:flex-row gap-4 mt-2" (ngSubmit)="search()">
+      <p-floatlabel class="w-full" variant="in">
+        <input id="firstname" formControlName="firstname" class="w-full" type="text" pInputText />
+        <label for="firstname">{{ 'general.firstname' | translate }}</label>
+      </p-floatlabel>
+      <p-floatlabel class="w-full" variant="in">
+        <input id="lastname" formControlName="lastname" class="w-full" type="text" pInputText />
+        <label for="lastname">{{ 'general.lastname' | translate }}</label>
+      </p-floatlabel>
+      <p-button
+        type="submit"
+        [label]="(isLoading() ? 'general.searching' : 'general.search') | translate"
+        [disabled]="isLoading()"
+        class="w-full tablet:w-auto shrink-0"
+        styleClass="w-full"
+        icon="pi pi-search"
+      />
     </form>
+  </p-card>
 
-    <ng-template #footer>
-        <div class="flex gap-6 mt-1">
-            <p-button label='{{ "general.searching" | translate }}' class="w-full" styleClass="w-full" (onClick)="search()"></p-button>
-        </div>
-    </ng-template>
+  @if (!hasSearched()) {
+    <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
+      {{ 'chess.person.search.prompt' | translate }}
+    </div>
+  } @else if (!isLoading() && persons().length === 0) {
+    <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
+      {{ 'chess.person.search.no-results' | translate }}
+    </div>
+  } @else {
+    <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-3 xlScreen:grid-cols-4 4k:grid-cols-5 gap-4">
+      @for (person of persons(); track person.id) {
+        <p-card class="h-full">
+          <ng-template #title>
+            <div class="flex items-center justify-between gap-2">
+              <span class="truncate text-surface-900 dark:text-surface-0" [title]="person.firstname + ' ' + person.lastname">
+                {{ person.firstname }} {{ person.lastname }}
+              </span>
+              @if (person.gender) {
+                <fa-icon [icon]="person.gender | genderIcon" class="text-slate-400 dark:text-slate-500 shrink-0" [attr.aria-label]="person.gender"></fa-icon>
+              }
+            </div>
+          </ng-template>
 
-</p-card>
+          <div class="flex flex-col gap-2 mt-2">
+            @if (person.federation; as federation) {
+              <div class="flex items-center gap-2 text-sm">
+                <fa-icon [icon]="faGlobe" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.federation' | translate }}:</span>
+                <span class="font-medium text-surface-900 dark:text-surface-0">{{ federation }}</span>
+              </div>
+            }
+            @if (person.birthday; as birthday) {
+              <div class="flex items-center gap-2 text-sm">
+                <fa-icon [icon]="faBirthdayCake" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.birthday' | translate }}:</span>
+                <span class="font-medium text-surface-900 dark:text-surface-0">{{ birthday }}</span>
+              </div>
+            }
+          </div>
 
-<p-table
-    styleClass="mt-4"
-    stripedRows
-    [value]="persons()"
-    selectionMode="single"
-    [paginator]="true"
-    [rows]="5"
-    [rowsPerPageOptions]="[5, 10, 20]"
->
-    <ng-template #header>
-        <tr>
-            <th>{{ "chess.player.firstname" | translate }}</th>
-            <th>{{ "chess.player.lastname" | translate }}</th>
-            <th>{{ "chess.event.federation" | translate }}</th>
-            <th>{{ "chess.event.birthday" | translate }}</th>
-            <th>{{ "chess.player.gender" | translate }}</th>
-        </tr>
-    </ng-template>
-    <ng-template #body let-person let-rowIndex="rowIndex">
-        <tr [pSelectableRow]="person" [pSelectableRowIndex]="rowIndex" [routerLink]="['/chess/persons', person.id]">
-            <td>{{ person.firstname }}</td>
-            <td>{{ person.lastname }}</td>
-            <td>{{ person.federation }}</td>
-            <td>{{ person.birthday }}</td>
-            <td>
-                @if (person?.gender; as gender) {
-                    <fa-icon [icon]="gender | genderIcon"></fa-icon>
-                }
-            </td>
-        </tr>
-    </ng-template>
-</p-table>
+          <ng-template #footer>
+            <p-button
+              [label]="'chess.person.view-person' | translate"
+              [routerLink]="['/chess/persons', person.id]"
+              class="w-full"
+              styleClass="w-full"
+              variant="outlined"
+              size="small"
+              icon="pi pi-arrow-right"
+              iconPos="right"
+            />
+          </ng-template>
+        </p-card>
+      }
+    </div>
+  }
+</div>

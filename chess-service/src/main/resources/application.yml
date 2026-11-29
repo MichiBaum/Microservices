@@ -152,3 +152,4 @@ gateway:
         - "/chess"
         - "/chess/news"
         - "/chess/events"
+        - "/chess/persons/search"

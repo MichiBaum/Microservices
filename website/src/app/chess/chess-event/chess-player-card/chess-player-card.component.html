@@ -28,10 +28,22 @@
     }
   </div>
 
-  @if (accounts(); as _accounts) {
+  @if (player()?.id || (accounts()?.length ?? 0) > 0) {
     <ng-template #footer>
-      @if (_accounts.length > 0) {
-        <div class="flex flex-col gap-2 mt-1">
+      <div class="flex flex-col gap-2 mt-1">
+        @if (player()?.id; as playerId) {
+          <p-button
+            [routerLink]="['/chess/persons', playerId]"
+            class="w-full"
+            styleClass="w-full"
+            variant="outlined"
+            size="small"
+            icon="pi pi-user"
+            iconPos="right"
+            [label]="'chess.person.view-person' | translate"
+          />
+        }
+        @if (accounts(); as _accounts) {
           @for (account of _accounts; track account) {
             <p-button
               (onClick)="openAccount(account)"
@@ -44,8 +56,8 @@
               label="{{'chess.platform.'+account.platform | translate}}"
             />
           }
-        </div>
-      }
+        }
+      </div>
     </ng-template>
   }
 

@@ -39,6 +39,10 @@ export class ChessService {
     return this.http.get<Person>(this.environment.chessService() + '/persons/' + id)
   }
 
+  personEvents(id: string): Observable<ChessEvent[]> {
+    return this.http.get<ChessEvent[]>(this.environment.chessService() + '/persons/' + id + '/events')
+  }
+
   events(): Observable<ChessEvent[]> {
     return this.http.get<ChessEvent[]>(this.environment.chessService() + '/events')
   }
