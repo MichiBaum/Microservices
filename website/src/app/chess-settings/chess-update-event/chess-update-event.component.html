@@ -65,42 +65,12 @@
       </form>
     </p-fieldset>
 
-    <p-fieldset legend="Event Players" styleClass="h-full">
-      <p-pickList
-        [source]="personsToSelect()"
-        [target]="selectedParticipants()"
-        (onMoveToTarget)="addParticipant($event)"
-        (onMoveToSource)="removeParticipant($event)"
-        [dragdrop]="true"
-        [responsive]="true"
-        filterBy="firstname,lastname,fideId"
-        [filterMatchMode]="'contains'"
-        [sourceStyle]="{ height: '30rem' }"
-        [targetStyle]="{ height: '30rem' }"
-        scrollHeight="30rem"
-        showSourceControls="false"
-        showTargetControls="false"
-        >
-        <ng-template let-person #item>
-          <div class="flex flex-wrap p-1 items-center gap-4 w-full">
-            <div class="flex-1 flex flex-col">
-              <span class="font-bold">{{ person.firstname }} {{person.lastname}} @if (person?.gender; as gender) {
-                <fa-icon [icon]="gender | genderIcon"></fa-icon>
-              }</span>
-              @if (person.fideId || person.birthday) {
-                <div class="contents gap-2">
-                  @if (person.fideId) {
-                    <span>Fide ID: {{ person.fideId }}</span>
-                  }
-                  @if (person.birthday) {
-                    <span>Birthday: {{ person.birthday }}</span>
-                  }
-                </div>
-              }
-            </div>
-          </div>
-        </ng-template>
-      </p-pickList>
+    <p-fieldset legend="Event Players">
+      <app-event-players
+        [allPersons]="allPersons.value()"
+        [(selectedParticipants)]="selectedParticipants"
+        [loading]="preselectedParticipants.isLoading() || allPersons.isLoading()"
+      />
     </p-fieldset>
   </div>
 
