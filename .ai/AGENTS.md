@@ -70,6 +70,7 @@ The `.ai/` directory is the **Single Source of Truth** for all AI assistant conf
 - [Quality & Documentation Guardian](agents/quality-documentation-guardian.md)
 - [Testing & Code Review Expert](agents/testing-code-review-expert.md)
 - [Product Management Specialist](agents/product-management-specialist.md)
+- [Release & CI/CD Engineer](agents/release-cicd-engineer.md)
 - [Conversation Evaluator & Performance Optimizer](agents/conversation-evaluator.md)
 
 ### Core & Domain Skills
@@ -95,3 +96,6 @@ The `.ai/` directory is the **Single Source of Truth** for all AI assistant conf
 - [ArchUnit Expert](skills/archunit-expert/SKILL.md)
 - [Documentation Standards](skills/documentation-standards/SKILL.md)
 - [Design Tree & Plan Stress-Testing (Grill Me)](skills/grill-me/SKILL.md)
+- [Discord Integration](skills/discord-integration/SKILL.md)
+- [CI/CD Pipelines & Static Analysis](skills/ci-cd-pipelines/SKILL.md)
+- [Spring Cloud Gateway & Service Discovery](skills/spring-cloud-gateway/SKILL.md)
