@@ -1,0 +1,7 @@
+# Auto-generated shim -> Single Source of Truth: .ai/commands/test-service.md
+description = "Run tests for a specific service."
+prompt = """
+@{.ai/commands/test-service.md}
+
+{{args}}
+"""
