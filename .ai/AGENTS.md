@@ -1,6 +1,6 @@
 # AI Guidelines & Project Context
 
-This file provides critical context and rules for AI assistants (Junie, Claude Code, Cursor, GitHub Copilot, etc.) to follow when working on this microservices project.
+This file is the **Single Source of Truth** providing critical context and rules for all AI assistants (JetBrains Junie, Claude Code, Gemini CLI, Google Antigravity, OpenAI Codex, Cursor, GitHub Copilot, OpenCode, etc.) working on this microservices project.
 
 ## 🚀 Quick-start Checklist
 - [ ] Read this file and `README.md` before acting.
@@ -52,8 +52,15 @@ This file provides critical context and rules for AI assistants (Junie, Claude C
 - **Proactive Architectural Completeness**: For infrastructure, ingress, or cross-cutting features, provide complete end-to-end manifests and configurations upfront rather than fragmented, incremental pieces that prolong dialogue.
 - **Read-Only Projections Over Entity Mutation**: For data extraction and query views, create interface or DTO projections rather than mutating underlying entity schemas.
 
-## 🤖 Specialized Configuration
-This project uses specialized **Subagents** and **Skills** to assist development.
+## 🤖 Specialized Configuration (Single Source of Truth)
+The `.ai/` directory is the **Single Source of Truth** for all AI assistant configurations in this repository, exposed to **JetBrains Junie** (`.junie/`), **Claude Code** (`.claude/`, `CLAUDE.md`), **Gemini CLI** (`.gemini/`, `GEMINI.md`), **Google Antigravity** (`.agents/`, `.agent/`), **OpenAI Codex** (`AGENTS.md`, `.agents/`), **Cursor** (`.cursor/`, `.cursorrules`), **GitHub Copilot** (`.github/`), and **OpenCode** (`.opencode/`) via relative symlinks and format-specific shims.
+
+- **Canonical Guidelines**: `.ai/AGENTS.md`
+- **Canonical Subagents**: `.ai/agents/`
+- **Canonical Commands / Workflows**: `.ai/commands/`
+- **Canonical Skills**: `.ai/skills/`
+- **Canonical AI Ignore Rules**: `.ai/.aiignore`
+- **Sync Symlinks & Shims**: Run `.\scripts\sync-ai-config.ps1` (Windows/PowerShell) or `./scripts/sync-ai-config.sh` (Linux/macOS/WSL) after adding or renaming files in `.ai/agents/` or `.ai/commands/`.
 
 ### Specialized Subagents
 - [Spring Microservices Architect](agents/spring-microservices-architect.md)

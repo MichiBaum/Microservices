@@ -1,0 +1,1 @@
+../../.ai/commands/build-all.md

@@ -1,0 +1,1 @@
+../../.ai/agents/spring-microservices-architect.md
