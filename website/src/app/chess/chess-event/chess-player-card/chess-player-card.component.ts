@@ -1,14 +1,12 @@
-import {Component, inject, input} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, input} from '@angular/core';
 import {RouterLink} from "@angular/router";
 import {Card} from "primeng/card";
 import {Button} from "primeng/button";
-import {Account, Person} from "../../../core/models/chess/chess.models";
+import {Account, Gender, Person} from "../../../core/models/chess/chess.models";
 import {TranslatePipe} from "@ngx-translate/core";
-
 import {RouterNavigationService} from "../../../core/services/router-navigation.service";
-import {EventIconPipe} from "../../../core/pipes/gender-icon.pipe";
+import {GenderIconPipe} from "../../../core/pipes/gender-icon.pipe";
 import {FaIconComponent} from "@fortawesome/angular-fontawesome";
-
 import {faBirthdayCake, faGlobe} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
@@ -18,23 +16,25 @@ import {faBirthdayCake, faGlobe} from "@fortawesome/free-solid-svg-icons";
     Button,
     RouterLink,
     TranslatePipe,
-    EventIconPipe,
+    GenderIconPipe,
     FaIconComponent
-],
+  ],
   templateUrl: './chess-player-card.component.html',
-  styleUrl: './chess-player-card.component.css'
+  styleUrl: './chess-player-card.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChessPlayerCardComponent {
   protected readonly faGlobe = faGlobe;
   protected readonly faBirthdayCake = faBirthdayCake;
+  protected readonly Gender = Gender;
 
   private readonly navigationService = inject(RouterNavigationService);
 
-  player = input<Person>()
-  accounts = input<Account[]>();
+  readonly player = input<Person>();
+  readonly accounts = input<Account[]>();
 
   openAccount(account: Account) {
-    this.navigationService.open(account.url)
+    this.navigationService.open(account.url);
   }
 
 }

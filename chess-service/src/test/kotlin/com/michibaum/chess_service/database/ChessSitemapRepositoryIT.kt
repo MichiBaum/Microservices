@@ -37,10 +37,12 @@ class ChessSitemapRepositoryIT {
         val eventIds = eventRepository.findAllIds()
         val openingIds = openingRepository.findAllIds()
         val personIds = personRepository.findAllIds()
+        val limitedPersonIds = personRepository.findTopIds(1)
 
         assertThat(eventIds).contains(savedEvent.id)
         assertThat(openingIds).contains(activeOpening.id)
         assertThat(openingIds).doesNotContain(deletedOpening.id)
         assertThat(personIds).contains(savedPerson.id)
+        assertThat(limitedPersonIds).hasSize(1)
     }
 }

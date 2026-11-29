@@ -1,25 +1,27 @@
 import {
   ActivatedRouteSnapshot,
+  RedirectCommand,
   ResolveFn,
   Router,
-  RouterStateSnapshot
 } from "@angular/router";
 import { ChessService } from "../api-services/chess.service";
-import { catchError, EMPTY } from "rxjs";
+import { catchError, of } from "rxjs";
 import { inject } from "@angular/core";
 import { Person } from "../models/chess/chess.models";
 
-export const chessPersonRouteResolver: ResolveFn<Person | boolean> = (
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const chessPersonRouteResolver: ResolveFn<Person> = (
   route: ActivatedRouteSnapshot,
-  state: RouterStateSnapshot,
 ) => {
   const chessService = inject(ChessService);
   const router = inject(Router);
+  const fallbackRedirect = () => new RedirectCommand(router.parseUrl('/chess/persons/search'));
 
   const id = route.paramMap.get('id');
-  if (id == undefined) {
-    return EMPTY;
+  if (!id || !UUID_PATTERN.test(id)) {
+    return of(fallbackRedirect());
   }
   return chessService.person(id)
-    .pipe(catchError(() => router.navigate(['/chess/persons/search'])));
+    .pipe(catchError(() => of(fallbackRedirect())));
 };

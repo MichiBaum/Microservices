@@ -25,7 +25,7 @@ class ChessSitemapUrlProviderUT {
 
         every { eventRepository.findAllIds() } returns listOf(eventId1, eventId2)
         every { openingRepository.findAllIds() } returns listOf(openingId1)
-        every { personRepository.findAllIds() } returns listOf(personId1)
+        every { personRepository.findTopIds(ChessSitemapUrlProvider.MAX_PERSON_URLS) } returns listOf(personId1)
 
         val provider = ChessSitemapUrlProvider(eventRepository, openingRepository, personRepository)
         val urls = provider.provideUrls()
@@ -38,6 +38,6 @@ class ChessSitemapUrlProviderUT {
         )
         verify(exactly = 1) { eventRepository.findAllIds() }
         verify(exactly = 1) { openingRepository.findAllIds() }
-        verify(exactly = 1) { personRepository.findAllIds() }
+        verify(exactly = 1) { personRepository.findTopIds(ChessSitemapUrlProvider.MAX_PERSON_URLS) }
     }
 }

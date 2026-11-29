@@ -9,6 +9,10 @@ import {chessEventRouteResolver} from "./core/route-resolver/chess-event.route-r
 import {chessPersonRouteResolver} from "./core/route-resolver/chess-person.route-resolver";
 import {ChessEvent, Person} from "./core/models/chess/chess.models";
 
+function getResolvedPerson(route: ActivatedRouteSnapshot | undefined): Person | undefined {
+    return route?.parent?.data?.['person'] as Person | undefined;
+}
+
 
 /**
  * Defines the application routes and their respective components, guards, and additional configuration.
@@ -214,25 +218,31 @@ export const routes: Routes = [
                         title: titleResolver,
                         data: {
                             "tabTitle": (translate: TranslateService, route: ActivatedRouteSnapshot) => {
-                                const person = route?.parent?.data?.['person'] as Person | undefined;
+                                const person = getResolvedPerson(route);
                                 return translate.get("chess.person.tab-title", {
                                     firstname: person?.firstname ?? "",
                                     lastname: person?.lastname ?? ""
                                 });
                             },
                             "headerTitle": (headerService: HeaderService, route: ActivatedRouteSnapshot) => {
-                                const person = route?.parent?.data?.['person'] as Person | undefined;
+                                const person = getResolvedPerson(route);
                                 return headerService.changeTitle("chess.person.title", {
                                     firstname: person?.firstname ?? "",
                                     lastname: person?.lastname ?? ""
                                 });
                             },
                             "metaDescription": (translate: TranslateService, route: ActivatedRouteSnapshot) => {
-                                const person = route?.parent?.data?.['person'] as Person | undefined;
-                                return translate.get("chess.person.meta-description", {
+                                const person = getResolvedPerson(route);
+                                if (person?.federation) {
+                                    return translate.get("chess.person.meta-description", {
+                                        firstname: person.firstname,
+                                        lastname: person.lastname,
+                                        federation: person.federation
+                                    });
+                                }
+                                return translate.get("chess.person.meta-description-no-federation", {
                                     firstname: person?.firstname ?? "",
-                                    lastname: person?.lastname ?? "",
-                                    federation: person?.federation ?? ""
+                                    lastname: person?.lastname ?? ""
                                 });
                             }
                         },

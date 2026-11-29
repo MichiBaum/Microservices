@@ -1,17 +1,16 @@
-import {ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, signal} from '@angular/core';
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import {ChangeDetectionStrategy, Component, computed, effect, inject} from '@angular/core';
+import {rxResource, toSignal} from "@angular/core/rxjs-interop";
 import {Card} from "primeng/card";
 import {Button} from "primeng/button";
 import {FloatLabel} from "primeng/floatlabel";
-import {FormControl, FormGroup, FormsModule, ReactiveFormsModule} from "@angular/forms";
+import {FormControl, FormGroup, ReactiveFormsModule} from "@angular/forms";
 import {InputText} from "primeng/inputtext";
 import {TranslatePipe} from "@ngx-translate/core";
-import {EventIconPipe} from "../../core/pipes/gender-icon.pipe";
-import {FaIconComponent} from "@fortawesome/angular-fontawesome";
-import {faBirthdayCake, faGlobe} from "@fortawesome/free-solid-svg-icons";
-import {Person, SearchPerson} from "../../core/models/chess/chess.models";
+import {Person} from "../../core/models/chess/chess.models";
 import {ChessService} from "../../core/api-services/chess.service";
-import {ActivatedRoute, Router, RouterLink} from "@angular/router";
+import {ActivatedRoute, Params, Router} from "@angular/router";
+import {catchError, of} from "rxjs";
+import {ChessPlayerCardComponent} from "../chess-event/chess-player-card/chess-player-card.component";
 
 @Component({
   selector: 'app-chess-person-search',
@@ -19,65 +18,77 @@ import {ActivatedRoute, Router, RouterLink} from "@angular/router";
     Card,
     Button,
     FloatLabel,
-    FormsModule,
     InputText,
     ReactiveFormsModule,
     TranslatePipe,
-    EventIconPipe,
-    FaIconComponent,
-    RouterLink
+    ChessPlayerCardComponent
   ],
   templateUrl: './chess-person-search.component.html',
-  styleUrl: './chess-person-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ChessPersonSearchComponent implements OnInit {
-  protected readonly faGlobe = faGlobe;
-  protected readonly faBirthdayCake = faBirthdayCake;
-
+export class ChessPersonSearchComponent {
   private readonly chessService = inject(ChessService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
 
-  persons = signal<Person[]>([]);
-  hasSearched = signal(false);
-  isLoading = signal(false);
+  private readonly queryParams = toSignal(this.route.queryParams, {initialValue: {} as Params});
 
-  searchForm: FormGroup = new FormGroup({
-    firstname: new FormControl<string>({
-      value: '',
-      disabled: false
-    }, []),
-    lastname: new FormControl<string>({
-      value: '',
-      disabled: false
-    }, [])
+  readonly searchCriteria = computed(() => {
+    const params = this.queryParams();
+    return {
+      firstname: String(params['firstname'] ?? '').trim(),
+      lastname: String(params['lastname'] ?? '').trim()
+    };
   });
 
-  ngOnInit(): void {
-    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
-      const firstname = params['firstname'] ?? '';
-      const lastname = params['lastname'] ?? '';
-      this.searchForm.controls['firstname'].setValue(firstname);
-      this.searchForm.controls['lastname'].setValue(lastname);
-      if (firstname || lastname) {
-        this.executeSearch(firstname, lastname);
-      } else {
-        this.persons.set([]);
-        this.hasSearched.set(false);
+  readonly hasSearched = computed(() => {
+    const {firstname, lastname} = this.searchCriteria();
+    return firstname.length > 0 || lastname.length > 0;
+  });
+
+  readonly searchResource = rxResource({
+    params: () => this.searchCriteria(),
+    stream: ({params}) => {
+      if (!params.firstname && !params.lastname) {
+        return of([] as Person[]);
       }
+      return this.chessService.searchPersons(params)
+        .pipe(catchError(() => of([] as Person[])));
+    },
+    defaultValue: [] as Person[]
+  });
+
+  readonly persons = computed(() => this.searchResource.hasValue() ? this.searchResource.value() : []);
+  readonly isLoading = computed(() => this.searchResource.isLoading());
+
+  readonly searchForm = new FormGroup({
+    firstname: new FormControl<string>('', {nonNullable: true}),
+    lastname: new FormControl<string>('', {nonNullable: true})
+  });
+
+  constructor() {
+    effect(() => {
+      const {firstname, lastname} = this.searchCriteria();
+      this.searchForm.patchValue({firstname, lastname}, {emitEvent: false});
     });
   }
 
-  search() {
+  search(): void {
     if (!this.searchForm.valid) {
       return;
     }
-    const firstname: string = (this.searchForm.controls['firstname'].value ?? '').trim();
-    const lastname: string = (this.searchForm.controls['lastname'].value ?? '').trim();
+    const firstname = this.searchForm.controls.firstname.value.trim();
+    const lastname = this.searchForm.controls.lastname.value.trim();
+    const current = this.searchCriteria();
 
-    this.router.navigate([], {
+    if (firstname === current.firstname && lastname === current.lastname) {
+      if (firstname || lastname) {
+        this.searchResource.reload();
+      }
+      return;
+    }
+
+    void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
         ...(firstname && {firstname}),
@@ -85,31 +96,5 @@ export class ChessPersonSearchComponent implements OnInit {
       },
       queryParamsHandling: 'replace'
     });
-
-    if (!firstname && !lastname) {
-      this.persons.set([]);
-      this.hasSearched.set(false);
-      return;
-    }
-
-    this.executeSearch(firstname, lastname);
-  }
-
-  private executeSearch(firstname: string, lastname: string) {
-    const searchPerson: SearchPerson = {firstname, lastname};
-    this.isLoading.set(true);
-    this.hasSearched.set(true);
-    this.chessService.searchPersons(searchPerson)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: persons => {
-          this.persons.set(persons);
-          this.isLoading.set(false);
-        },
-        error: () => {
-          this.persons.set([]);
-          this.isLoading.set(false);
-        }
-      });
   }
 }

@@ -1,5 +1,7 @@
 @if (person(); as _person) {
   @let _events = sortedEvents();
+  @let _eventsLoading = eventsResource.isLoading();
+  @let _eventsError = eventsResource.error();
   <div class="grid grid-cols-1 4k:grid-cols-4 xlScreen:grid-cols-3 lScreen:grid-cols-3 desktop:grid-cols-3 laptop:grid-cols-2 tablet:grid-cols-1 mobile:grid-cols-1 gap-4">
 
     <section class="4k:col-span-1 xlScreen:col-span-1 lScreen:col-span-1 desktop:col-span-1 laptop:col-span-1 tablet:col-span-1 mobile:col-span-1">
@@ -9,8 +11,12 @@
             <h1 class="text-xl font-bold truncate text-surface-900 dark:text-surface-0 m-0" [title]="_person.firstname + ' ' + _person.lastname">
               {{ _person.firstname }} {{ _person.lastname }}
             </h1>
-            @if (_person.gender) {
-              <fa-icon [icon]="_person.gender | genderIcon" class="text-slate-400 dark:text-slate-500 shrink-0" [attr.aria-label]="_person.gender"></fa-icon>
+            @if (_person.gender && _person.gender !== Gender.UNKNOWN) {
+              <fa-icon
+                [icon]="_person.gender | genderIcon"
+                class="text-slate-400 dark:text-slate-500 shrink-0"
+                [attr.aria-label]="'chess.gender.' + _person.gender | translate"
+              ></fa-icon>
             }
           </div>
         </ng-template>
@@ -35,7 +41,9 @@
           <div class="flex flex-col gap-2 border-t pt-3">
             <div class="flex items-center justify-between text-sm">
               <span class="text-slate-500 dark:text-slate-400">{{ 'chess.person.events-count' | translate }}</span>
-              <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ _events.length }}</span>
+              <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">
+                {{ _eventsLoading ? '…' : (_eventsError ? '–' : _events.length) }}
+              </span>
             </div>
             <div class="flex items-center justify-between text-sm">
               <span class="text-slate-500 dark:text-slate-400">{{ 'chess.person.accounts-count' | translate }}</span>
@@ -71,66 +79,34 @@
     <section class="4k:col-span-3 xlScreen:col-span-2 lScreen:col-span-2 desktop:col-span-2 laptop:col-span-1 tablet:col-span-1 mobile:col-span-1 flex flex-col gap-4">
       <div class="flex items-center gap-2 p-4 rounded-xl border bg-surface-50 dark:bg-surface-900/50">
         <h2 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">{{ 'chess.person.participations' | translate }}</h2>
-        <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ _events.length }}</span>
+        @if (!_eventsLoading && !_eventsError) {
+          <span class="bg-primary/10 text-primary text-xs font-bold px-2 py-0.5 rounded-full">{{ _events.length }}</span>
+        }
       </div>
 
-      @if (_events.length === 0) {
+      @if (_eventsLoading) {
+        <div
+          class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400"
+          role="status"
+          aria-live="polite"
+        >
+          {{ 'chess.person.loading-participations' | translate }}
+        </div>
+      } @else if (_eventsError) {
+        <div
+          class="p-6 rounded-xl border border-red-200 dark:border-red-900/50 bg-surface-50 dark:bg-surface-900/50 text-red-600 dark:text-red-400"
+          role="alert"
+        >
+          {{ 'chess.person.error-participations' | translate }}
+        </div>
+      } @else if (_events.length === 0) {
         <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
           {{ 'chess.person.no-participations' | translate }}
         </div>
       } @else {
         <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-1 desktop:grid-cols-2 xlScreen:grid-cols-3 4k:grid-cols-4 gap-4">
           @for (event of _events; track event.id) {
-            <p-card class="h-full">
-              <ng-template #title>
-                <h3 class="text-lg font-bold truncate text-surface-900 dark:text-surface-0 m-0" [title]="event.title">
-                  {{ event.title }}
-                </h3>
-              </ng-template>
-              @if (categoriesLabel(event); as cats) {
-                <ng-template #subtitle>
-                  <span class="text-slate-500 dark:text-slate-400 text-sm">{{ cats }}</span>
-                </ng-template>
-              }
-
-              <div class="flex flex-col gap-2 mt-2">
-                @if (event.platform) {
-                  <div class="flex items-center gap-2 text-sm">
-                    <fa-icon [icon]="faBuilding" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.organizer' | translate }}:</span>
-                    <span class="font-medium text-surface-900 dark:text-surface-0">{{ 'chess.platform.' + event.platform | translate }}</span>
-                  </div>
-                }
-                @if (event.location) {
-                  <div class="flex items-center gap-2 text-sm">
-                    <fa-icon [icon]="faLocationDot" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.location' | translate }}:</span>
-                    <span class="font-medium text-surface-900 dark:text-surface-0 truncate" [title]="event.location">{{ event.location }}</span>
-                  </div>
-                }
-                @if (event.dateFrom) {
-                  <div class="flex items-center gap-2 text-sm border-t pt-2">
-                    <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                    <span class="font-medium text-surface-900 dark:text-surface-0">
-                      {{ event.dateFrom }}@if (event.dateTo && event.dateTo !== event.dateFrom) { - {{ event.dateTo }}}
-                    </span>
-                  </div>
-                }
-              </div>
-
-              <ng-template #footer>
-                <p-button
-                  [label]="'chess.person.go-to-event' | translate"
-                  [routerLink]="['/chess/events', event.id]"
-                  class="w-full"
-                  styleClass="w-full"
-                  variant="outlined"
-                  size="small"
-                  icon="pi pi-arrow-right"
-                  iconPos="right"
-                />
-              </ng-template>
-            </p-card>
+            <app-chess-event-card [event]="event" />
           }
         </div>
       }

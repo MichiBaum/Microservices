@@ -2,10 +2,10 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { ChessPersonComponent } from './chess-person.component';
 import { ChessService } from '../../core/api-services/chess.service';
-import { ChessEvent, ChessPlatform, Gender, Person } from '../../core/models/chess/chess.models';
+import { ChessEventSummary, ChessPlatform, Gender, Person } from '../../core/models/chess/chess.models';
 import { RouterNavigationService } from '../../core/services/router-navigation.service';
 
 describe('ChessPersonComponent', () => {
@@ -14,7 +14,7 @@ describe('ChessPersonComponent', () => {
   let routeData$: BehaviorSubject<{ person?: Person }>;
   let chessServiceMock: {
     personEvents: ReturnType<typeof vi.fn>;
-    sortEvents: (events: ChessEvent[]) => ChessEvent[];
+    sortEvents: <T extends ChessEventSummary>(events: T[]) => T[];
   };
   let navigationServiceMock: { open: ReturnType<typeof vi.fn> };
 
@@ -37,16 +37,13 @@ describe('ChessPersonComponent', () => {
     ]
   };
 
-  const events: ChessEvent[] = [
+  const events: ChessEventSummary[] = [
     {
       id: 'event-old',
       title: 'Tata Steel 2023',
       location: 'Wijk aan Zee',
-      url: undefined,
-      embedUrl: undefined,
       dateFrom: '2023-01-14',
       dateTo: '2023-01-29',
-      internalComment: '',
       platform: ChessPlatform.FIDE,
       categories: [{ id: 'cat-1', title: 'Classical', description: '' }]
     },
@@ -54,11 +51,8 @@ describe('ChessPersonComponent', () => {
       id: 'event-new',
       title: 'World Rapid 2024',
       location: 'New York',
-      url: undefined,
-      embedUrl: undefined,
       dateFrom: '2024-12-26',
       dateTo: '2024-12-28',
-      internalComment: '',
       platform: ChessPlatform.FIDE,
       categories: [{ id: 'cat-2', title: 'Rapid', description: '' }]
     }
@@ -68,7 +62,7 @@ describe('ChessPersonComponent', () => {
     routeData$ = new BehaviorSubject<{ person?: Person }>({ person: magnus });
     chessServiceMock = {
       personEvents: vi.fn().mockReturnValue(of(events)),
-      sortEvents: (list: ChessEvent[]) =>
+      sortEvents: <T extends ChessEventSummary>(list: T[]) =>
         [...list].sort((a, b) => {
           if (a.dateFrom == undefined && b.dateFrom == undefined) return 0;
           if (a.dateFrom == undefined) return 1;
@@ -92,6 +86,7 @@ describe('ChessPersonComponent', () => {
     const translate = TestBed.inject(TranslateService);
     translate.setTranslation('en', {
       chess: {
+        gender: { MALE: 'Male', FEMALE: 'Female', UNKNOWN: 'Unknown' },
         event: {
           federation: 'Federation',
           birthday: 'Birthday',
@@ -102,8 +97,10 @@ describe('ChessPersonComponent', () => {
         person: {
           accounts: 'Accounts',
           'accounts-count': 'Linked Accounts',
+          'error-participations': 'Could not load event participations.',
           'events-count': 'Events Participated',
           'go-to-event': 'Go to Event',
+          'loading-participations': 'Loading event participations...',
           'no-participations': 'No event participations recorded yet.',
           participations: 'Event Participations'
         }
@@ -138,6 +135,35 @@ describe('ChessPersonComponent', () => {
     expect(text).toContain('World Rapid 2024');
     expect(text).toContain('New York');
     expect(text).toContain('Tata Steel 2023');
+  });
+
+  it('should display loading state while participations are in flight without flashing empty message', () => {
+    const pendingEvents$ = new Subject<ChessEventSummary[]>();
+    chessServiceMock.personEvents.mockReturnValue(pendingEvents$.asObservable());
+
+    routeData$.next({
+      person: { ...magnus, id: 'person-loading' }
+    });
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Loading event participations...');
+    expect(text).not.toContain('No event participations recorded yet.');
+  });
+
+  it('should display error message when participations request fails', async () => {
+    chessServiceMock.personEvents.mockReturnValue(throwError(() => new Error('Backend error')));
+
+    routeData$.next({
+      person: { ...magnus, id: 'person-error' }
+    });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('Could not load event participations.');
+    expect(text).not.toContain('No event participations recorded yet.');
   });
 
   it('should display empty state when person has no event participations', async () => {

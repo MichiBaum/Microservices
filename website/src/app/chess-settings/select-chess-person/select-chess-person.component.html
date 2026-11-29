@@ -58,7 +58,7 @@
             <td>{{ person.federation }}</td>
             <td>{{ person.birthday }}</td>
             <td>@if (person?.gender; as gender) {
-              <fa-icon [icon]="gender | genderIcon"></fa-icon>
+              <fa-icon [icon]="gender | genderIcon" [attr.aria-label]="'chess.gender.' + gender | translate"></fa-icon>
             }</td>
           </tr>
         </ng-template>

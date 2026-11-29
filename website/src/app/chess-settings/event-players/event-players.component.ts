@@ -6,14 +6,14 @@ import {AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent} from '
 import {Button} from 'primeng/button';
 import {FloatLabel} from 'primeng/floatlabel';
 import {ChessPlatform, Person} from '../../core/models/chess/chess.models';
-import {EventIconPipe} from '../../core/pipes/gender-icon.pipe';
+import {GenderIconPipe} from '../../core/pipes/gender-icon.pipe';
 
 @Component({
   selector: 'app-event-players',
   imports: [
     AutoComplete,
     Button,
-    EventIconPipe,
+    GenderIconPipe,
     FaIconComponent,
     FloatLabel,
     FormsModule

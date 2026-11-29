@@ -31,8 +31,15 @@ interface EventRepository: JpaRepository<Event, UUID>, JpaSpecificationExecutor<
     @EntityGraph(value = "with-categories")
     override fun findAll(spec: Specification<Event>, pageable: Pageable): Page<Event>
 
-    @EntityGraph(value = "with-categories")
-    @Query(value = "select distinct e from Event e join e.participants participant left join fetch e.categories categories where participant.id = :personId")
+    @Query(
+        value = """
+            select distinct e from Event e
+            join e.participants participant
+            left join fetch e.categories categories
+            where participant.id = :personId
+            order by e.dateFrom desc, e.title asc
+        """
+    )
     fun findByParticipantsIdEagerCategories(personId: UUID): List<Event>
 
     @Query("select e.id from Event e")

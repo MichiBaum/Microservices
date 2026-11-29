@@ -6,13 +6,15 @@ import {faMars, faVenus, faVenusMars} from "@fortawesome/free-solid-svg-icons";
 @Pipe({
   name: 'genderIcon',
 })
-export class EventIconPipe implements PipeTransform {
+export class GenderIconPipe implements PipeTransform {
 
   transform(gender: Gender): IconDefinition {
-    if(gender == Gender.MALE)
-      return faMars
-    if (gender == Gender.FEMALE)
-      return faVenus
+    if (gender === Gender.MALE) {
+      return faMars;
+    }
+    if (gender === Gender.FEMALE) {
+      return faVenus;
+    }
     return faVenusMars;
   }
 }

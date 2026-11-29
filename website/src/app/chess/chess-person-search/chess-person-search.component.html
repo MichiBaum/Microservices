@@ -28,55 +28,26 @@
     <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
       {{ 'chess.person.search.prompt' | translate }}
     </div>
-  } @else if (!isLoading() && persons().length === 0) {
-    <div class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400">
+  } @else if (isLoading()) {
+    <div
+      class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400"
+      role="status"
+      aria-live="polite"
+    >
+      {{ 'general.searching' | translate }}...
+    </div>
+  } @else if (persons().length === 0) {
+    <div
+      class="p-6 rounded-xl border bg-surface-50 dark:bg-surface-900/50 text-slate-500 dark:text-slate-400"
+      role="status"
+      aria-live="polite"
+    >
       {{ 'chess.person.search.no-results' | translate }}
     </div>
   } @else {
     <div class="grid grid-cols-1 tablet:grid-cols-2 laptop:grid-cols-3 desktop:grid-cols-3 xlScreen:grid-cols-4 4k:grid-cols-5 gap-4">
       @for (person of persons(); track person.id) {
-        <p-card class="h-full">
-          <ng-template #title>
-            <div class="flex items-center justify-between gap-2">
-              <span class="truncate text-surface-900 dark:text-surface-0" [title]="person.firstname + ' ' + person.lastname">
-                {{ person.firstname }} {{ person.lastname }}
-              </span>
-              @if (person.gender) {
-                <fa-icon [icon]="person.gender | genderIcon" class="text-slate-400 dark:text-slate-500 shrink-0" [attr.aria-label]="person.gender"></fa-icon>
-              }
-            </div>
-          </ng-template>
-
-          <div class="flex flex-col gap-2 mt-2">
-            @if (person.federation; as federation) {
-              <div class="flex items-center gap-2 text-sm">
-                <fa-icon [icon]="faGlobe" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.federation' | translate }}:</span>
-                <span class="font-medium text-surface-900 dark:text-surface-0">{{ federation }}</span>
-              </div>
-            }
-            @if (person.birthday; as birthday) {
-              <div class="flex items-center gap-2 text-sm">
-                <fa-icon [icon]="faBirthdayCake" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.birthday' | translate }}:</span>
-                <span class="font-medium text-surface-900 dark:text-surface-0">{{ birthday }}</span>
-              </div>
-            }
-          </div>
-
-          <ng-template #footer>
-            <p-button
-              [label]="'chess.person.view-person' | translate"
-              [routerLink]="['/chess/persons', person.id]"
-              class="w-full"
-              styleClass="w-full"
-              variant="outlined"
-              size="small"
-              icon="pi pi-arrow-right"
-              iconPos="right"
-            />
-          </ng-template>
-        </p-card>
+        <app-chess-player-card [player]="person" />
       }
     </div>
   }

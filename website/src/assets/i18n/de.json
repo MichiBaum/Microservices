@@ -159,12 +159,20 @@
             "tab-title": "Eröffnungen - MichiBaum",
             "title": "Eröffnungen"
         },
+        "gender": {
+            "FEMALE": "Weiblich",
+            "MALE": "Männlich",
+            "UNKNOWN": "Unbekannt"
+        },
         "person": {
             "accounts": "Konten",
             "accounts-count": "Verknüpfte Konten",
+            "error-participations": "Veranstaltungsteilnahmen konnten nicht geladen werden.",
             "events-count": "Teilgenommene Veranstaltungen",
             "go-to-event": "Zur Veranstaltung",
+            "loading-participations": "Veranstaltungsteilnahmen werden geladen...",
             "meta-description": "Entdecken Sie Schachspieler {{firstname}} {{lastname}} ({{federation}}) — Profilmetadaten, verknüpfte Schachkonten und Turnierteilnahmen.",
+            "meta-description-no-federation": "Entdecken Sie Schachspieler {{firstname}} {{lastname}} — Profilmetadaten, verknüpfte Schachkonten und Turnierteilnahmen.",
             "no-participations": "Noch keine Veranstaltungsteilnahmen erfasst.",
             "participations": "Veranstaltungsteilnahmen",
             "search": {

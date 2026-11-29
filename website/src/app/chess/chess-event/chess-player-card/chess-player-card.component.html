@@ -1,12 +1,18 @@
 <p-card class="h-full">
 
   <ng-template #title>
-    <div class="flex items-center justify-between">
-      <span class="truncate pr-2 text-surface-900 dark:text-surface-0" title="{{player()?.firstname}} {{player()?.lastname}}">
+    <div class="flex items-center justify-between gap-2">
+      <span class="truncate pr-2 text-surface-900 dark:text-surface-0" [title]="(player()?.firstname ?? '') + ' ' + (player()?.lastname ?? '')">
         {{player()?.firstname}} {{player()?.lastname}}
       </span>
       @if (player()?.gender; as gender) {
-        <fa-icon [icon]="gender | genderIcon" class="text-slate-400 dark:text-slate-500"></fa-icon>
+        @if (gender !== Gender.UNKNOWN) {
+          <fa-icon
+            [icon]="gender | genderIcon"
+            class="text-slate-400 dark:text-slate-500 shrink-0"
+            [attr.aria-label]="'chess.gender.' + gender | translate"
+          ></fa-icon>
+        }
       }
     </div>
   </ng-template>
@@ -44,7 +50,7 @@
           />
         }
         @if (accounts(); as _accounts) {
-          @for (account of _accounts; track account) {
+          @for (account of _accounts; track account.id ?? account.platformId) {
             <p-button
               (onClick)="openAccount(account)"
               class="w-full"
@@ -53,7 +59,7 @@
               size="small"
               icon="pi pi-external-link"
               iconPos="right"
-              label="{{'chess.platform.'+account.platform | translate}}"
+              [label]="'chess.platform.' + account.platform | translate"
             />
           }
         }

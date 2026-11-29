@@ -159,12 +159,20 @@
             "tab-title": "Openings - MichiBaum",
             "title": "Openings"
         },
+        "gender": {
+            "FEMALE": "Female",
+            "MALE": "Male",
+            "UNKNOWN": "Unknown"
+        },
         "person": {
             "accounts": "Accounts",
             "accounts-count": "Linked Accounts",
+            "error-participations": "Could not load event participations.",
             "events-count": "Events Participated",
             "go-to-event": "Go to Event",
+            "loading-participations": "Loading event participations...",
             "meta-description": "Discover chess player {{firstname}} {{lastname}} ({{federation}}) — profile metadata, linked chess accounts, and tournament event participations.",
+            "meta-description-no-federation": "Discover chess player {{firstname}} {{lastname}} — profile metadata, linked chess accounts, and tournament event participations.",
             "no-participations": "No event participations recorded yet.",
             "participations": "Event Participations",
             "search": {

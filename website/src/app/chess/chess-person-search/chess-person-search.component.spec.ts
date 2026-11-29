@@ -67,18 +67,25 @@ describe('ChessPersonSearchComponent', () => {
 
   it('should show prompt before any search is performed', () => {
     expect(component.hasSearched()).toBe(false);
+    expect(chessServiceMock.searchPersons).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain('Enter a first name or last name to search for chess players.');
   });
 
-  it('should search persons on submit and display result card linking to person page', () => {
+  it('should update queryParams on submit and execute searchPersons exactly once', async () => {
     const router = TestBed.inject(Router);
-    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const navigateSpy = vi.spyOn(router, 'navigate').mockImplementation(async (_commands, extras) => {
+      queryParams$.next((extras?.queryParams ?? {}) as Record<string, string>);
+      return true;
+    });
 
     component.searchForm.setValue({ firstname: 'Magnus', lastname: 'Carlsen' });
     component.search();
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
-    expect(navigateSpy).toHaveBeenCalled();
+    expect(navigateSpy).toHaveBeenCalledTimes(1);
+    expect(chessServiceMock.searchPersons).toHaveBeenCalledTimes(1);
     expect(chessServiceMock.searchPersons).toHaveBeenCalledWith({
       firstname: 'Magnus',
       lastname: 'Carlsen'
@@ -87,12 +94,21 @@ describe('ChessPersonSearchComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('View Person');
   });
 
-  it('should show no-results message when search returns empty', () => {
+  it('should show no-results message when search returns empty', async () => {
+    const router = TestBed.inject(Router);
+    vi.spyOn(router, 'navigate').mockImplementation(async (_commands, extras) => {
+      queryParams$.next((extras?.queryParams ?? {}) as Record<string, string>);
+      return true;
+    });
     chessServiceMock.searchPersons.mockReturnValue(of([]));
+
     component.searchForm.setValue({ firstname: 'Unknown', lastname: '' });
     component.search();
     fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
 
+    expect(chessServiceMock.searchPersons).toHaveBeenCalledTimes(1);
     expect(fixture.nativeElement.textContent).toContain('No players found matching your search.');
   });
 });
