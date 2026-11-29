@@ -1,6 +1,51 @@
 <p-card class="mt-4">
 
   <ng-template #title>
+    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.work-experience" | translate }}</p>
+  </ng-template>
+
+  <p-timeline [value]="workExperience()">
+    <ng-template #marker>
+      <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <fa-icon [icon]="faBriefcase" class="text-primary"></fa-icon>
+      </div>
+    </ng-template>
+    <ng-template #content let-work>
+      <div class="flex flex-col mb-4 p-2">
+        <div class="flex items-center gap-1 text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+          <fa-icon [icon]="faCalendarAlt" class="w-3"></fa-icon>
+          <span>{{ work.period | translate }}</span>
+        </div>
+        <span class="font-medium text-surface-900 dark:text-surface-0 leading-tight">{{ work.role | translate }}</span>
+        <span class="text-sm text-surface-600 dark:text-surface-400">{{ work.company | translate }}</span>
+      </div>
+    </ng-template>
+  </p-timeline>
+</p-card>
+
+
+<p-card class="mt-4">
+
+  <ng-template #title>
+    <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.certificates" | translate }}</p>
+  </ng-template>
+
+  <div class="grid grid-cols-1 4k:grid-cols-7 xlScreen:grid-cols-6 lScreen:grid-cols-5 desktop:grid-cols-4 laptop:grid-cols-3 tablet:grid-cols-2 mobile:grid-cols-1 gap-4">
+    @for (certificate of certificates(); track certificate){
+      <app-about-me-experience-card
+        [title]="certificate.title | translate"
+        [subtitle]="certificate.subtitle | translate"
+        [description]="certificate.description | translate"
+      >
+      </app-about-me-experience-card>
+    }
+  </div>
+</p-card>
+
+
+<p-card class="mt-4">
+
+  <ng-template #title>
     <p class="text-base mb-2 text-surface-900 dark:text-surface-0">{{ "about-me.experience.programming-languages-and-databases" | translate }}</p>
   </ng-template>
 
