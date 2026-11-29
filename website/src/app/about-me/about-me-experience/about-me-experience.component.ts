@@ -1,27 +1,74 @@
 import {Component, signal} from '@angular/core';
-import {Accordion, AccordionContent, AccordionHeader, AccordionPanel} from "primeng/accordion";
 import {TranslatePipe} from "@ngx-translate/core";
-import {TableModule} from "primeng/table";
-import {Rating} from "primeng/rating";
 import {FormsModule} from "@angular/forms";
 import {AboutMeExperienceCardComponent} from "./about-me-experience-card/about-me-experience-card.component";
 import {Card} from "primeng/card";
+import {TimelineModule} from "primeng/timeline";
+import {FaIconComponent} from "@fortawesome/angular-fontawesome";
+import {
+  faAward,
+  faBriefcase,
+  faBuilding,
+  faCalendarAlt,
+  faCertificate,
+  faCheckCircle,
+  faCode,
+  faScrewdriverWrench,
+  faUsers
+} from "@fortawesome/free-solid-svg-icons";
 
 @Component({
   selector: 'app-about-me-experience',
   imports: [
     TranslatePipe,
-    TableModule,
     FormsModule,
     AboutMeExperienceCardComponent,
-    Card
+    Card,
+    TimelineModule,
+    FaIconComponent
   ],
   templateUrl: './about-me-experience.component.html',
   styleUrl: './about-me-experience.component.css'
 })
 export class AboutMeExperienceComponent {
 
+  protected readonly faBriefcase = faBriefcase;
+  protected readonly faCalendarAlt = faCalendarAlt;
+  protected readonly faBuilding = faBuilding;
+  protected readonly faCertificate = faCertificate;
+  protected readonly faAward = faAward;
+  protected readonly faCode = faCode;
+  protected readonly faScrewdriverWrench = faScrewdriverWrench;
+  protected readonly faUsers = faUsers;
+  protected readonly faCheckCircle = faCheckCircle;
+
   currentYear = signal(new Date().getFullYear());
+
+  workExperience = signal([
+    {
+      "role": "about-me.experience.work.pinnatec.role",
+      "company": "about-me.experience.work.pinnatec.company",
+      "period": "about-me.experience.work.pinnatec.period"
+    },
+    {
+      "role": "about-me.experience.work.wuerth-engineer.role",
+      "company": "about-me.experience.work.wuerth-engineer.company",
+      "period": "about-me.experience.work.wuerth-engineer.period"
+    },
+    {
+      "role": "about-me.experience.work.wuerth-apprentice.role",
+      "company": "about-me.experience.work.wuerth-apprentice.company",
+      "period": "about-me.experience.work.wuerth-apprentice.period"
+    }
+  ]);
+
+  certificates = signal([
+    {
+      "title": "about-me.experience.certificates-list.scrum-master.title",
+      "subtitle": "about-me.experience.certificates-list.scrum-master.subtitle",
+      "description": "about-me.experience.certificates-list.scrum-master.description"
+    }
+  ]);
 
   programmingLanguages = signal([
     {"experience": "Java",              "from": 2018, "until": this.currentYear()},
