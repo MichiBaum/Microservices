@@ -1,12 +1,14 @@
 ---
-description: Project architecture, conventions, and AI guidelines
+description: Project architecture, conventions, and AI guidelines (Single Source of Truth shim)
 globs: *
 alwaysApply: true
 ---
 
-Please review and adhere strictly to the project architecture, conventions, and guidelines defined in `.ai/AGENTS.md`.
+# Cursor Project Rules (Shim -> `.ai/AGENTS.md`)
 
-- **Guidelines & Architecture**: `.ai/AGENTS.md`
-- **Domain Skills**: `.ai/skills/`
-- **Specialized Agents**: `.ai/agents/`
-- **Workflow Commands**: `.ai/commands/`
+`.ai/` is the Single Source of Truth for AI assistant configuration in this repository. Always read and adhere strictly to `.ai/AGENTS.md` (also linked at root `AGENTS.md`).
+
+- **Canonical Guidelines & Architecture**: [`.ai/AGENTS.md`](../../.ai/AGENTS.md)
+- **Domain Skills**: `.cursor/skills/` (symlinked to `.ai/skills/`)
+- **Specialized Subagents**: `.cursor/agents/` (symlinked to `.ai/agents/`)
+- **Workflow Commands**: `.cursor/commands/` (symlinked to `.ai/commands/`)

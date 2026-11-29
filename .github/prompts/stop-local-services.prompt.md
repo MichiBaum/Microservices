@@ -1,0 +1,1 @@
+../../.ai/commands/stop-local-services.md

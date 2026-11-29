@@ -1,0 +1,14 @@
+# Single Source of Truth AI ignore rules (.aiignore / .geminiignore / .cursorignore)
+# Follows .gitignore syntax: https://git-scm.com/docs/gitignore
+
+# OS & temporary files
+.DS_Store
+*.log
+*.tmp
+
+# Build outputs & local artifacts
+dist/
+build/
+out/
+target/
+.agent-logs/

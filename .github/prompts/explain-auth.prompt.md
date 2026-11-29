@@ -1,0 +1,1 @@
+../../.ai/commands/explain-auth.md

@@ -1,0 +1,1 @@
+../../.ai/commands/test-service.md

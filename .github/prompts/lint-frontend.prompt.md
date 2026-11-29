@@ -1,0 +1,1 @@
+../../.ai/commands/lint-frontend.md
