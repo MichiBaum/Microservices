@@ -14,6 +14,9 @@ class JwtAuthenticationConverter: AuthenticationConverter {
     override fun convert(request: HttpServletRequest): Authentication? {
         val token = getToken(request) ?: return null
         return try {
+            if (JwsWrapper(token).getTokenTypeOrNull() == "refresh") {
+                throw InvalidJwtException("Refresh token cannot be used for authentication")
+            }
             JwtAuthentication(token, createUserDetails(token))
         } catch (ex: AuthenticationException) {
             throw ex

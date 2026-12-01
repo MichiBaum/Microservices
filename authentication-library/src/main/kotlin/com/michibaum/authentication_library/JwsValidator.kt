@@ -15,6 +15,10 @@ open class JwsValidator {
                 .withIssuer("authentication-service")
                 .build()
             val verifiedJwt = verifier.verify(token)
+            val tokenType = verifiedJwt.getClaim("token_type").asString()
+            if (tokenType == "refresh") {
+                return JwsValidationFailed(JWTVerificationException("Refresh token cannot be used as an access token"))
+            }
             return JwsValidationSuccess(verifiedJwt)
         } catch (ex: AlgorithmMismatchException) {
             return JwsValidationAlgorithmMismatch(ex)

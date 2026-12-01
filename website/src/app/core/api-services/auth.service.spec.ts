@@ -1,17 +1,19 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { AUTH_JWT_KEY, AuthService } from './auth.service';
+import { ADMIN_COOKIE_ENABLED_KEY, AUTH_JWT_KEY, AuthService, REFRESH_TOKEN_KEY } from './auth.service';
 import { RouterNavigationService } from '../services/router-navigation.service';
 import { EnvironmentConfig } from '../config/environment.config';
 import { HttpErrorHandler } from '../config/http-error-handler.service';
 import { UserInfoService } from '../services/user-info.service';
 
-function createJwt(expiresInSeconds = 3600): string {
-  const encode = (value: object) => btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
-  const exp = Math.floor(Date.now() / 1000) + expiresInSeconds;
-  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: 'user', exp })}.signature`;
+function createJwt(expiresInSeconds = 900, tokenType = 'access'): string {
+  const encode = (value: object) =>
+    btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+  const now = Math.floor(Date.now() / 1000);
+  const exp = now + expiresInSeconds;
+  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: 'user', iat: now, exp, token_type: tokenType })}.signature`;
 }
 
 describe('AuthService', () => {
@@ -19,7 +21,10 @@ describe('AuthService', () => {
   let httpMock: HttpTestingController;
   let routerMock: { home: ReturnType<typeof vi.fn>; login: ReturnType<typeof vi.fn> };
 
-  const authCookiePresent = () => document.cookie.split(';').some(c => c.trim().startsWith(`${AUTH_JWT_KEY}=`) && c.trim() !== `${AUTH_JWT_KEY}=`);
+  const authCookiePresent = () =>
+    document.cookie
+      .split(';')
+      .some(c => c.trim().startsWith(`${AUTH_JWT_KEY}=`) && c.trim() !== `${AUTH_JWT_KEY}=`);
 
   beforeEach(() => {
     localStorage.clear();
@@ -46,6 +51,31 @@ describe('AuthService', () => {
     localStorage.clear();
   });
 
+  describe('login', () => {
+    it('should store both accessToken and refreshToken, emit successLoginEmitter, and navigate home', () => {
+      const accessToken = createJwt(900, 'access');
+      const refreshToken = createJwt(86400, 'refresh');
+      const loginEmitted = vi.fn();
+      service.successLoginEmitter.subscribe(loginEmitted);
+
+      service.login('alice', 'SecretPass123!', {
+        matcher: () => false,
+        summary: 'err',
+        details: 'err'
+      });
+
+      const req = httpMock.expectOne('http://auth.test/api/basic-authentication/authenticate');
+      expect(req.request.method).toBe('POST');
+      req.flush({ username: 'alice', accessToken, refreshToken });
+
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBe(accessToken);
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(refreshToken);
+      expect(service.isAuthenticated()).toBe(true);
+      expect(loginEmitted).toHaveBeenCalledTimes(1);
+      expect(routerMock.home).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('changePassword', () => {
     it('should POST current and new password to the change-password endpoint', () => {
       let completed = false;
@@ -60,6 +90,108 @@ describe('AuthService', () => {
     });
   });
 
+  describe('refreshTokens', () => {
+    it('should deduplicate concurrent refresh calls into a single HTTP request and rotate stored tokens', () => {
+      const initialRefresh = createJwt(86400, 'refresh');
+      const rotatedAccess = createJwt(900, 'access');
+      const rotatedRefresh = createJwt(86400, 'refresh');
+      localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
+
+      const results: string[] = [];
+      service.refreshTokens().subscribe(res => results.push(res.accessToken));
+      service.refreshTokens().subscribe(res => results.push(res.accessToken));
+
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ refreshToken: initialRefresh });
+      req.flush({ username: 'user', accessToken: rotatedAccess, refreshToken: rotatedRefresh });
+
+      expect(results).toEqual([rotatedAccess, rotatedAccess]);
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBe(rotatedAccess);
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(rotatedRefresh);
+    });
+
+    it('should update the admin Authentication cookie automatically when admin cookie mode was enabled', () => {
+      const initialAccess = createJwt(900, 'access');
+      const initialRefresh = createJwt(86400, 'refresh');
+      const rotatedAccess = createJwt(900, 'access');
+      const rotatedRefresh = createJwt(86400, 'refresh');
+
+      localStorage.setItem(AUTH_JWT_KEY, initialAccess);
+      localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
+      service.setJwtAsCookie();
+      expect(localStorage.getItem(ADMIN_COOKIE_ENABLED_KEY)).toBe('true');
+
+      service.refreshTokens().subscribe();
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      req.flush({ username: 'user', accessToken: rotatedAccess, refreshToken: rotatedRefresh });
+
+      expect(document.cookie).toContain(`${AUTH_JWT_KEY}=${rotatedAccess}`);
+    });
+
+    it('should clear local tokens on 401 response from refresh endpoint', () => {
+      localStorage.setItem(AUTH_JWT_KEY, createJwt(-60, 'access'));
+      localStorage.setItem(REFRESH_TOKEN_KEY, createJwt(86400, 'refresh'));
+
+      let receivedError: HttpErrorResponse | undefined;
+      service.refreshTokens().subscribe({
+        error: err => (receivedError = err)
+      });
+
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      req.flush(null, { status: 401, statusText: 'Unauthorized' });
+
+      expect(receivedError?.status).toBe(401);
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBeNull();
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull();
+      expect(service.isAuthenticated()).toBe(false);
+    });
+
+    it('should preserve refreshToken in localStorage on transient 503 failure', () => {
+      const validRefresh = createJwt(86400, 'refresh');
+      localStorage.setItem(REFRESH_TOKEN_KEY, validRefresh);
+
+      let receivedError: HttpErrorResponse | undefined;
+      service.refreshTokens().subscribe({
+        error: err => (receivedError = err)
+      });
+
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      req.flush(null, { status: 503, statusText: 'Service Unavailable' });
+
+      expect(receivedError?.status).toBe(503);
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(validRefresh);
+    });
+  });
+
+  describe('logoutIfTokenExpired', () => {
+    it('should silently refresh tokens instead of logging out when access token is expired and refresh token is valid', () => {
+      const validRefresh = createJwt(86400, 'refresh');
+      const freshAccess = createJwt(900, 'access');
+      const freshRefresh = createJwt(86400, 'refresh');
+
+      localStorage.setItem(AUTH_JWT_KEY, createJwt(-30, 'access'));
+      localStorage.setItem(REFRESH_TOKEN_KEY, validRefresh);
+
+      service.logoutIfTokenExpired();
+
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      req.flush({ username: 'user', accessToken: freshAccess, refreshToken: freshRefresh });
+
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBe(freshAccess);
+      expect(routerMock.home).not.toHaveBeenCalled();
+    });
+
+    it('should clear expired session when access token is expired and no valid refresh token exists', () => {
+      localStorage.setItem(AUTH_JWT_KEY, createJwt(-30, 'access'));
+
+      service.logoutIfTokenExpired();
+
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBeNull();
+      expect(service.isAuthenticated()).toBe(false);
+    });
+  });
+
   describe('logout', () => {
     beforeEach(() => {
       localStorage.setItem(AUTH_JWT_KEY, createJwt());
@@ -71,23 +203,33 @@ describe('AuthService', () => {
       expect(authCookiePresent()).toBe(true);
     });
 
-    it('should remove the stored JWT and the auth cookie, emit logoutEmitter and not redirect home when navigate=false', () => {
+    it('should remove stored tokens and the auth cookie, emit logoutEmitter and not redirect home when navigate=false', () => {
       const emitted = vi.fn();
       service.logoutEmitter.subscribe(emitted);
 
       service.logout(false);
 
       expect(localStorage.getItem(AUTH_JWT_KEY)).toBeNull();
+      expect(localStorage.getItem(ADMIN_COOKIE_ENABLED_KEY)).toBeNull();
       expect(service.isAuthenticated()).toBe(false);
       expect(authCookiePresent()).toBe(false);
       expect(emitted).toHaveBeenCalledTimes(1);
       expect(routerMock.home).not.toHaveBeenCalled();
     });
 
-    it('should redirect home by default', () => {
+    it('should POST refreshToken to /auth/logout when a refresh token is present and redirect home by default', () => {
+      const refreshToken = createJwt(86400, 'refresh');
+      localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+
       service.logout();
 
+      const req = httpMock.expectOne('http://auth.test/api/auth/logout');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({ refreshToken });
+      req.flush(null, { status: 204, statusText: 'No Content' });
+
       expect(localStorage.getItem(AUTH_JWT_KEY)).toBeNull();
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBeNull();
       expect(authCookiePresent()).toBe(false);
       expect(routerMock.home).toHaveBeenCalledTimes(1);
     });

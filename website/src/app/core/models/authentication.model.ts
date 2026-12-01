@@ -4,8 +4,17 @@ export interface Authentication {
 }
 
 export interface AuthenticationResponse {
-  username: string
-  jwt: string;
+  username: string;
+  accessToken: string;
+  refreshToken: string;
+}
+
+export interface RefreshTokenRequest {
+  refreshToken: string;
+}
+
+export interface LogoutRequest {
+  refreshToken: string;
 }
 
 export interface Register {

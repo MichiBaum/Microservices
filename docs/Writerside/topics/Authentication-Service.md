@@ -21,22 +21,42 @@ The Authentication Service integrates with other microservices through:
 ## Credential Verification & Token Issuance
 
 - **Local Authority**: User credentials (`username` and `password_hash`) are stored and verified exclusively within `authentication-service` (`user_credentials` table).
-- **Decoupled Permissions**: Upon successful local password verification, user permissions are fetched from `usermanagement-service` via `UsermanagementClient.getUserDetailsById`. If the user profile is missing in `usermanagement-service`, authentication safely returns HTTP 401 Unauthorized.
+- **Decoupled Permissions**: Upon successful local password verification or refresh token rotation, user permissions are fetched from `usermanagement-service` via `UsermanagementClient.getUserDetailsById`. If the user profile is missing in `usermanagement-service`, authentication safely returns HTTP 401 Unauthorized.
 - **Timing Attack Mitigation**: When no user credentials exist for a requested username, a dummy BCrypt comparison is executed against a constant precomputed hash to prevent username enumeration timing oracles.
-- **Token Signing**: Signed JWS tokens are issued with the local credential username as subject and the resolved permissions as claims. No fallback RPC calls are made on invalid or missing credentials.
+- **Dual-Token Issuance**:
+  - `POST /api/basic-authentication/authenticate` issues a short-lived **access token** (`token_type = "access"`, default `15m`) containing resolved permissions, and a long-lived **refresh token** (`token_type = "refresh"`, default `30d`) identified by `jti` without embedded permissions.
+  - Only the SHA-256 hash (`token_hash`) of each refresh token is stored in the `refresh_token` table (`authentication-db`); raw JWT strings are never persisted in the database.
+- **Refresh Rotation & Reuse Detection**:
+  - `POST /api/auth/refresh` validates the refresh token signature, expiration, `token_type`, and database hash, rotates the refresh token within its `family_id`, and returns a fresh `{ username, accessToken, refreshToken }` pair.
+  - Replay of an already-rotated refresh token outside the `10s` multi-tab grace window (`authentication.jwt.reuse-grace-period`) revokes the entire token family immediately.
+- **Session Revocation**:
+  - `POST /api/auth/logout` revokes the token family associated with the submitted `refreshToken` (`204 No Content`).
+  - `POST /api/basic-authentication/change-password` revokes all active refresh tokens belonging to the user upon password update.
+  - A scheduled cleanup job (`RefreshTokenService.purgeExpiredTokens`) purges expired `refresh_token` rows daily.
+
+## Configuration (`authentication.jwt.*`)
+
+| Property | Default | Description |
+|----------|---------|-------------|
+| `authentication.jwt.access-token-expiration` | `15m` | Lifetime of user access tokens |
+| `authentication.jwt.refresh-token-expiration` | `30d` | Lifetime of rotating refresh tokens |
+| `authentication.jwt.internal-token-expiration` | `5m` | Lifetime of internal service tokens |
+| `authentication.jwt.reuse-grace-period` | `10s` | Multi-tab rotation grace period before reuse triggers family revocation |
+| `authentication.jwt.public-key-base64` | *(empty)* | Optional Base64 X.509 RSA public key (generates 4096-bit keypair on startup when omitted) |
+| `authentication.jwt.private-key-base64` | *(empty)* | Optional Base64 PKCS#8 RSA private key |
 
 ## Security Measures
 
-- Secure password storage using bcrypt or similar hashing algorithms
-- Protection against common security threats (CSRF, XSS, etc.)
-- Rate limiting to prevent brute force attacks
-- Audit logging for security events
+- Secure password storage using BCrypt hashing and SHA-256 hashing for persisted refresh tokens
+- Token-type confusion prevention (`token_type` claim enforcement across all services)
+- Refresh token rotation with family-wide compromise revocation
+- Protection against common security threats (CSRF, XSS, timing attacks)
 
 ## Technologies
 
 - Kotlin
 - Spring Boot
 - Spring Security
-- JWT for token-based authentication
-- RESTful APIs
+- MariaDB & Flyway (`user_credentials`, `refresh_token`, `authentication_attempt`)
+- RSA256 JWT (`java-jwt`) for token-based authentication
 - Docker for containerization

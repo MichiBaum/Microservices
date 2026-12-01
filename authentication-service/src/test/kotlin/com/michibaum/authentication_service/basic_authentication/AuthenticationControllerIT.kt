@@ -79,7 +79,8 @@ class AuthenticationControllerIT {
             .andExpectAll(
                 status().isOk,
                 jsonPath("$.username").value(username),
-                jsonPath("$.jwt").isNotEmpty
+                jsonPath("$.accessToken").isNotEmpty,
+                jsonPath("$.refreshToken").isNotEmpty
             )
     }
 

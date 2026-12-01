@@ -4,6 +4,7 @@ import com.michibaum.authentication_library.AuthenticationEndpoints
 import com.michibaum.authentication_library.PublicKeyDto
 import com.michibaum.authentication_library.public_endpoints.PublicEndpoint
 import com.michibaum.authentication_service.app.authentication.AuthenticationService
+import com.michibaum.authentication_service.app.token.RefreshTokenService
 import com.michibaum.authentication_service.database.UserCredentialsRepository
 import com.michibaum.usermanagement_library.UserDetailsDto
 import com.michibaum.usermanagement_library.UsermanagementClient
@@ -19,8 +20,9 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RestController
 
 @RestController
-class AuthenticationController (
+class AuthenticationController(
     private val authenticationService: AuthenticationService,
+    private val refreshTokenService: RefreshTokenService,
     @Lazy private val usermanagementClient: UsermanagementClient,
     private val authenticationAttemptService: AuthenticationAttemptService,
     private val userCredentialsRepository: UserCredentialsRepository,
@@ -29,6 +31,7 @@ class AuthenticationController (
 
     companion object {
         private val logger = LoggerFactory.getLogger(AuthenticationController::class.java)
+        const val DUMMY_PASSWORD_HASH = "\$2a\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
     }
 
     @Observed(name = "basic-authentication")
@@ -43,6 +46,7 @@ class AuthenticationController (
 
         val credentials = userCredentialsRepository.findByUsername(authenticationDto.username)
         if (credentials == null) {
+            passwordEncoder.matches(authenticationDto.password, DUMMY_PASSWORD_HASH)
             authenticationAttemptService.attemptFailed(authenticationAttempt)
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
         }
@@ -73,10 +77,11 @@ class AuthenticationController (
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
         }
 
-        val jws = authenticationService.generateJWS(userDetailsDto, credentials.username)
+        val accessToken = authenticationService.generateAccessToken(userDetailsDto, credentials.username)
+        val refreshToken = refreshTokenService.issueRefreshToken(userDetailsDto.id, credentials.username)
 
-        authenticationAttemptService.attemptSuccessful(authenticationAttempt, userDetailsDto.id, jws)
-        val responseBody = AuthenticationResponse(credentials.username, jws)
+        authenticationAttemptService.attemptSuccessful(authenticationAttempt, userDetailsDto.id)
+        val responseBody = AuthenticationResponse(credentials.username, accessToken, refreshToken)
         return ResponseEntity.ok()
             .body(responseBody)
     }

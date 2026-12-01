@@ -26,8 +26,18 @@ class JwsWrapper(payload: String) {
         return jws
             .getClaim("permissions")
             .asArray(String::class.java)
-            ?.mapNotNull { runCatching { Permissions.valueOf(it) }.getOrNull() }
+            ?.map { Permissions.valueOf(it) }
             ?: emptyList()
+    }
+
+    fun getTokenTypeOrNull(): String? {
+        return jws
+            .getClaim("token_type")
+            .asString()
+    }
+
+    fun getJwtIdOrNull(): String? {
+        return jws.id
     }
 
 }
