@@ -72,8 +72,17 @@
             "details": "Detalles",
             "federation": "Federación",
             "games": "Partidas",
+            "loading-participants": "Cargando participantes...",
             "location": "Ubicación",
             "meta-description": "Sumérgete en los emocionantes detalles de {{title}} que se desarrolla desde {{from}} hasta {{to}} en {{location}}, un evento de ajedrez que muestra partidas y competiciones de primer nivel. Consulta horarios, participantes y aspectos destacados para una experiencia verdaderamente cautivadora.",
+            "meta-description-no-location": "Sumérgete en los emocionantes detalles de {{title}} que se desarrolla desde {{from}} hasta {{to}}, un evento de ajedrez que muestra partidas y competiciones de primer nivel. Consulta horarios, participantes y aspectos destacados para una experiencia verdaderamente cautivadora.",
+            "mode": {
+                "HYBRID": "Híbrido",
+                "ONLINE": "En línea",
+                "OTB": "Presencial (OTB)"
+            },
+            "mode-label": "Modalidad",
+            "no-participants": "Aún no hay participantes registrados.",
             "open-account": "Abrir cuenta",
             "open-official-website": "Abrir sitio web oficial",
             "organizer": "Organizador",
@@ -82,6 +91,7 @@
                 "lastname": "Apellido"
             },
             "participants": "Participantes",
+            "platforms": "Plataformas",
             "sort": {
                 "birthday": "Fecha de nacimiento",
                 "federation": "Federación",
@@ -89,13 +99,17 @@
                 "lastname": "Apellido"
             },
             "tab-title": "{{title}} - MichiBaum",
-            "title": "{{title}}"
+            "time-controls": "Controles de tiempo",
+            "title": "{{title}}",
+            "variants": "Variantes"
         },
         "events": {
             "meta-description": "Explora próximos torneos de ajedrez, encuentros de clubes y exhibiciones abiertas a aficionados de todos los niveles. Conéctate con otros entusiastas, aprende nuevas estrategias y sumérgete en el juego competitivo.",
+            "select-mode": "Seleccionar modalidad",
+            "select-time-control": "Seleccionar control de tiempo",
+            "select-year": "Seleccionar año",
             "tab-title": "Eventos de Ajedrez",
-            "title": "Eventos de Ajedrez",
-            "select-year": "Seleccionar año"
+            "title": "Eventos de Ajedrez"
         },
         "game": {
           "opening": "Apertura",
@@ -143,6 +157,15 @@
             "player-analysis": "Análisis de jugador",
             "popular-openings": "Aperturas populares",
             "settings": "Configuración",
+            "settings-accounts": "Cuentas",
+            "settings-engines": "Motores",
+            "settings-event-categories": "Categorías de eventos",
+            "settings-event-organizers": "Organizadores de eventos",
+            "settings-events": "Eventos",
+            "settings-fide-import": "Importación FIDE",
+            "settings-games": "Partidas",
+            "settings-openings": "Aperturas",
+            "settings-persons": "Personas",
             "start-openings": "Aperturas iniciales"
         },
         "news": {
@@ -198,8 +221,46 @@
             "lastname": "Apellido",
             "search-person": "Buscar Persona"
         },
+        "settings": {
+            "actions": "Acciones",
+            "clear": "Limpiar",
+            "event": {
+                "categories": "Categorías",
+                "data-legend": "Datos del evento",
+                "date-range-error": "La fecha de finalización debe ser igual o posterior a la fecha de inicio.",
+                "embed-url": "URL incrustada",
+                "internal-comment": "Comentario interno",
+                "players-legend": "Participantes",
+                "select-legend": "Seleccionar evento",
+                "title": "Título",
+                "url": "URL del sitio web oficial"
+            },
+            "organizer": {
+                "data-legend": "Datos del organizador",
+                "name": "Nombre",
+                "select-legend": "Seleccionar organizador",
+                "url": "URL del sitio web"
+            }
+        },
         "tab-title": "Ajedrez - MichiBaum",
-        "title": "Ajedrez"
+        "timeControlCategory": {
+            "BLITZ": "Blitz",
+            "BULLET": "Bullet",
+            "CLASSICAL": "Clásico",
+            "CORRESPONDENCE": "Correspondencia",
+            "RAPID": "Rápido"
+        },
+        "title": "Ajedrez",
+        "variant": {
+            "ATOMIC": "Atómico",
+            "CHESS960": "Chess960 (Freestyle)",
+            "CRAZYHOUSE": "Crazyhouse",
+            "HORDE": "Horda",
+            "KING_OF_THE_HILL": "Rey de la colina",
+            "RACING_KINGS": "Carrera de reyes",
+            "STANDARD": "Estándar",
+            "THREE_CHECK": "Tres jaques"
+        }
     },
     "chess-settings": {
         "title": "Configuración de Ajedrez"
@@ -237,12 +298,14 @@
         "title": "Configuración de Fitness"
     },
     "general": {
+        "delete": "Eliminar",
+        "filter": "Filtrar",
         "firstname": "Nombre",
         "lastname": "Apellido",
+        "save": "Guardar",
         "search": "Buscar",
         "searching": "Buscando",
-        "sort": "Ordenar",
-        "filter": "Filtrar"
+        "sort": "Ordenar"
     },
     "home": {
         "about-me": {

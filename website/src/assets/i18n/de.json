@@ -72,8 +72,17 @@
             "details": "Details",
             "federation": "Verband",
             "games": "Partien",
+            "loading-participants": "Teilnehmer werden geladen...",
             "location": "Standort",
-            "meta-description": "Tauchen Sie in die spannenden Details von {eventName} ein, welches vom {{from}} bis am {{to}} in {{location}} stattfindet, bei dem erstklassige Partien und Wettkämpfe präsentiert werden. Informieren Sie sich über Zeitpläne, Teilnehmer und Highlights für ein fesselndes Schacherlebnis.",
+            "meta-description": "Tauchen Sie in die spannenden Details von {{title}} ein, welches vom {{from}} bis am {{to}} in {{location}} stattfindet, bei dem erstklassige Partien und Wettkämpfe präsentiert werden. Informieren Sie sich über Zeitpläne, Teilnehmer und Highlights für ein fesselndes Schacherlebnis.",
+            "meta-description-no-location": "Tauchen Sie in die spannenden Details von {{title}} ein, welches vom {{from}} bis am {{to}} stattfindet, bei dem erstklassige Partien und Wettkämpfe präsentiert werden. Informieren Sie sich über Zeitpläne, Teilnehmer und Highlights für ein fesselndes Schacherlebnis.",
+            "mode": {
+                "HYBRID": "Hybrid",
+                "ONLINE": "Online",
+                "OTB": "Am Brett (OTB)"
+            },
+            "mode-label": "Modus",
+            "no-participants": "Noch keine Teilnehmer erfasst.",
             "open-account": "Account öffnen",
             "open-official-website": "Offizielle Webseite öffnen",
             "organizer": "Veranstalter",
@@ -82,6 +91,7 @@
                 "lastname": "Nachname"
             },
             "participants": "Teilnehmer",
+            "platforms": "Plattformen",
             "sort": {
                 "birthday": "Geburtstag",
                 "federation": "Verband",
@@ -89,13 +99,17 @@
                 "lastname": "Nachname"
             },
             "tab-title": "{{title}} - MichiBaum",
-            "title": "{{title}}"
+            "time-controls": "Zeitkontrollen",
+            "title": "{{title}}",
+            "variants": "Varianten"
         },
         "events": {
             "meta-description": "Informieren Sie sich über bevorstehende Schachturniere, Klubtreffen und Ausstellungen für Spieler aller Spielstärken. Knüpfen Sie Kontakte, lernen Sie neue Strategien und tauchen Sie in den Wettkampfaspekt des Schachs ein.",
+            "select-mode": "Modus auswählen",
+            "select-time-control": "Zeitkontrolle auswählen",
+            "select-year": "Jahr auswählen",
             "tab-title": "Schach Veranstaltungen",
-            "title": "Schach Veranstaltungen",
-            "select-year": "Jahr auswählen"
+            "title": "Schach Veranstaltungen"
         },
         "game": {
             "opening": "Eröffnung",
@@ -143,6 +157,15 @@
             "player-analysis": "Player Analysis",
             "popular-openings": "Beliebte Eröffnungen",
             "settings": "Einstellungen",
+            "settings-accounts": "Konten",
+            "settings-engines": "Engines",
+            "settings-event-categories": "Veranstaltungskategorien",
+            "settings-event-organizers": "Veranstalter",
+            "settings-events": "Veranstaltungen",
+            "settings-fide-import": "FIDE-Import",
+            "settings-games": "Partien",
+            "settings-openings": "Eröffnungen",
+            "settings-persons": "Personen",
             "start-openings": "Start Eröffnungen"
         },
         "news": {
@@ -198,8 +221,46 @@
             "lastname": "Nachname",
             "search-person": "Person suchen"
         },
+        "settings": {
+            "actions": "Aktionen",
+            "clear": "Zurücksetzen",
+            "event": {
+                "categories": "Kategorien",
+                "data-legend": "Veranstaltungsdaten",
+                "date-range-error": "Das Enddatum darf nicht vor dem Startdatum liegen.",
+                "embed-url": "Embed-URL",
+                "internal-comment": "Interner Kommentar",
+                "players-legend": "Teilnehmer",
+                "select-legend": "Veranstaltung auswählen",
+                "title": "Titel",
+                "url": "Offizielle Webseite (URL)"
+            },
+            "organizer": {
+                "data-legend": "Veranstalterdaten",
+                "name": "Name",
+                "select-legend": "Veranstalter auswählen",
+                "url": "Webseite (URL)"
+            }
+        },
         "tab-title": "Schach - MichiBaum",
-        "title": "Schach"
+        "timeControlCategory": {
+            "BLITZ": "Blitz",
+            "BULLET": "Bullet",
+            "CLASSICAL": "Klassisch",
+            "CORRESPONDENCE": "Fernschach",
+            "RAPID": "Schnellschach"
+        },
+        "title": "Schach",
+        "variant": {
+            "ATOMIC": "Atom-Schach",
+            "CHESS960": "Chess960 (Freestyle)",
+            "CRAZYHOUSE": "Einsetzschach",
+            "HORDE": "Horde",
+            "KING_OF_THE_HILL": "König auf dem Hügel",
+            "RACING_KINGS": "Rennkönige",
+            "STANDARD": "Standard",
+            "THREE_CHECK": "Dreimal Schach"
+        }
     },
     "chess-settings": {
         "title": "Schach Einstellungen"
@@ -237,12 +298,14 @@
         "title": "Fitness Einstellungen"
     },
     "general": {
+        "delete": "Löschen",
+        "filter": "Filter",
         "firstname": "Vorname",
         "lastname": "Nachname",
+        "save": "Speichern",
         "search": "Suche",
         "searching": "Suchen",
-        "sort": "Sortieren",
-        "filter": "Filter"
+        "sort": "Sortieren"
     },
     "home": {
         "about-me": {

@@ -1,12 +1,19 @@
 <p-timeline [value]="eventsSorted()">
   <ng-template #marker let-event>
-    <fa-icon [icon]="event | eventIcon" [style]="event | eventIconColor"></fa-icon>
+    <fa-icon [icon]="event | eventIcon" [style]="event | eventIconColor" aria-hidden="true"></fa-icon>
   </ng-template>
   <ng-template #content let-event>
-    <div class="cursor-pointer" [routerLink]="['/chess/events', event.id]">
-      <p class="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider mb-1">{{ event.dateFrom }} - {{event.dateTo}}</p>
-      <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ joinEventCategories(event) }}</p>
+    <a
+      [routerLink]="['/chess/events', event.id]"
+      class="block p-1.5 rounded-lg no-underline focus:outline-none focus:ring-2 focus:ring-primary active:bg-slate-100 dark:active:bg-slate-800 transition-colors"
+    >
+      <p class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
+        {{ event.dateFrom }}@if (event.dateTo && event.dateTo !== event.dateFrom) { - {{ event.dateTo }}}
+      </p>
+      @if (event.categories | eventCategories; as categoriesText) {
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-1">{{ categoriesText }}</p>
+      }
       <p class="font-medium text-surface-700 dark:text-surface-200 leading-tight">{{ event.title }}</p>
-    </div>
+    </a>
   </ng-template>
 </p-timeline>

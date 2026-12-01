@@ -42,8 +42,10 @@ spring:
   jpa:
     open-in-view: false
     show-sql: true
+    hibernate:
+      ddl-auto: validate
     properties:
-      hibernate.hibernate.generate_statistics: true
+      hibernate.generate_statistics: true
       hibernate.session.events.log.LOG_QUERIES_SLOWER_THAN_MS: 1
       hibernate:
         format_sql: true

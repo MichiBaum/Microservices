@@ -3,16 +3,15 @@ package com.michibaum.chess_service.app.event
 import com.michibaum.authentication_library.Security
 import com.michibaum.authentication_library.anyOf
 import com.michibaum.chess_service.app.eventcategory.EventCategoryService
-import com.michibaum.chess_service.database.PersonRepository
+import com.michibaum.chess_service.app.eventorganizer.EventOrganizerService
 import com.michibaum.chess_service.database.Event
 import com.michibaum.chess_service.database.EventCategory
+import com.michibaum.chess_service.database.EventOrganizer
 import com.michibaum.chess_service.database.EventRepository
 import com.michibaum.chess_service.database.GameRepository
 import com.michibaum.chess_service.database.Person
+import com.michibaum.chess_service.database.PersonRepository
 import com.michibaum.permission_library.Permissions
-import org.springframework.data.domain.Page
-import org.springframework.data.domain.PageRequest
-import org.springframework.data.jpa.domain.Specification
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Propagation
@@ -25,29 +24,51 @@ import kotlin.jvm.optionals.getOrNull
 class EventService(
     private val eventRepository: EventRepository,
     private val eventCategoryService: EventCategoryService,
+    private val eventOrganizerService: EventOrganizerService,
     private val personRepository: PersonRepository,
-    private val gameRepository: GameRepository
+    private val gameRepository: GameRepository,
 ) {
 
-    fun findAllEagerCategories(): List<Event> =
-        eventRepository.findAllEagerCategories()
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun findAllEagerDetails(): List<Event> =
+        eventRepository.findAllEagerDetails()
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     fun find(id: UUID): Event? =
         eventRepository.findById(id).getOrNull()
 
-    fun findEagerCategories(id: UUID): Event? =
-        eventRepository.findByIdEagerCategories(id)
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun findEagerDetails(id: UUID): Event? =
+        eventRepository.findByIdEagerDetails(id)
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     fun findEagerParticipants(id: UUID): Event? =
         eventRepository.findByIdEagerParticipantsAndAccounts(id)
 
-    fun findByParticipantIdEagerCategories(personId: UUID): List<Event> =
-        eventRepository.findByParticipantsIdEagerCategories(personId)
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
+    fun findByParticipantIdEagerDetails(personId: UUID): List<Event> =
+        eventRepository.findByParticipantsIdEagerDetails(personId)
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true)
     fun findRecentAndUpcoming(recent: LocalDate, upcoming: LocalDate): List<Event> =
-        eventRepository.findByDateToGreaterThanAndDateFromLessThan(recent, upcoming)
+        eventRepository.findByDateToGreaterThanEqualAndDateFromLessThanEqualOrderByDateFromAscTitleAsc(recent, upcoming)
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun search(param: SearchEventDto): List<Event> {
+        val page = eventRepository.findAll(param.getSpecification(), param.getPageable())
+        val orderedIds = page.content.mapNotNull { it.id }
+        if (orderedIds.isEmpty()) {
+            return emptyList()
+        }
+        val eventsById = eventRepository.findAllEagerDetailsByIdIn(orderedIds)
+            .associateBy { it.idOrThrow() }
+        return orderedIds.mapNotNull { eventsById[it] }
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun create(dto: WriteEventDto): Event {
+        val (parsedDateFrom, parsedDateTo) = parseAndValidateDates(dto.dateFrom, dto.dateTo)
+        val organizer = resolveOrganizer(dto.organizerId)
         val categories = getCategories(dto.categoryIds)
         val participants = getPersons(dto.participantsIds)
 
@@ -58,21 +79,28 @@ class EventService(
             ""
 
         val event = Event(
-            title = dto.title,
-            location = dto.location,
-            url = dto.url,
-            embedUrl = dto.embedUrl,
-            dateFrom = LocalDate.parse(dto.dateFrom),
-            dateTo = LocalDate.parse(dto.dateTo),
+            title = dto.title.trim(),
+            location = dto.location?.trim()?.takeIf { it.isNotEmpty() },
+            url = dto.url?.trim()?.takeIf { it.isNotEmpty() },
+            embedUrl = dto.embedUrl?.trim()?.takeIf { it.isNotEmpty() },
+            dateFrom = parsedDateFrom,
+            dateTo = parsedDateTo,
             internalComment = internalComment,
-            platform = dto.platform,
+            eventMode = dto.eventMode,
+            organizer = organizer,
+            platforms = dto.platforms,
+            timeControlCategories = dto.timeControlCategories,
+            variants = dto.variants,
             categories = categories,
-            participants = participants
+            participants = participants,
         )
         return eventRepository.save(event)
     }
 
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun update(event: Event, dto: WriteEventDto): Event {
+        val (parsedDateFrom, parsedDateTo) = parseAndValidateDates(dto.dateFrom, dto.dateTo)
+        val organizer = resolveOrganizer(dto.organizerId)
         val categories = getCategories(dto.categoryIds)
         val participants = getPersons(dto.participantsIds)
 
@@ -83,20 +111,58 @@ class EventService(
             event.internalComment
 
         val newEvent = Event(
-            title = dto.title,
-            location = dto.location,
-            url = dto.url,
-            embedUrl = dto.embedUrl,
-            dateFrom = LocalDate.parse(dto.dateFrom),
-            dateTo = LocalDate.parse(dto.dateTo),
+            title = dto.title.trim(),
+            location = dto.location?.trim()?.takeIf { it.isNotEmpty() },
+            url = dto.url?.trim()?.takeIf { it.isNotEmpty() },
+            embedUrl = dto.embedUrl?.trim()?.takeIf { it.isNotEmpty() },
+            dateFrom = parsedDateFrom,
+            dateTo = parsedDateTo,
             internalComment = internalComment,
-            platform = dto.platform,
+            eventMode = dto.eventMode,
+            organizer = organizer,
+            platforms = dto.platforms,
+            timeControlCategories = dto.timeControlCategories,
+            variants = dto.variants,
             categories = categories,
             participants = participants,
-            id = event.id
+            id = event.id,
         )
 
         return eventRepository.save(newEvent)
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    fun updateById(id: UUID, dto: WriteEventDto): Event {
+        val existing = find(id) ?: throw EventNotFoundException(id)
+        return update(existing, dto)
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    fun delete(event: Event) {
+        gameRepository.nullifyEvent(event)
+        eventRepository.delete(event)
+    }
+
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    fun deleteById(id: UUID) {
+        val event = find(id) ?: throw EventNotFoundException(id)
+        delete(event)
+    }
+
+    private fun parseAndValidateDates(dateFromStr: String, dateToStr: String): Pair<LocalDate, LocalDate> {
+        val parsedDateFrom = LocalDate.parse(dateFromStr)
+        val parsedDateTo = LocalDate.parse(dateToStr)
+        if (parsedDateTo.isBefore(parsedDateFrom)) {
+            throw IllegalArgumentException("Event end date ($parsedDateTo) must not be before start date ($parsedDateFrom)")
+        }
+        return parsedDateFrom to parsedDateTo
+    }
+
+    private fun resolveOrganizer(organizerId: String?): EventOrganizer? {
+        val trimmed = organizerId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val uuid = UUID.fromString(trimmed)
+        return eventOrganizerService.find(uuid)
+            ?: throw IllegalArgumentException("Event organizer not found: $uuid")
     }
 
     private fun getPersons(ids: List<String>): MutableSet<Person> {
@@ -108,15 +174,4 @@ class EventService(
         val categoryIds = ids.map { UUID.fromString(it) }
         return eventCategoryService.findAllById(categoryIds).toSet()
     }
-
-    fun findAllBy(specification: Specification<Event>, pageable: PageRequest): Page<Event> {
-        return eventRepository.findAll(specification, pageable)
-    }
-
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
-    fun delete(event: Event) {
-        gameRepository.nullifyEvent(event)
-        eventRepository.delete(event)
-    }
-
 }

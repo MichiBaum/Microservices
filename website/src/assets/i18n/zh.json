@@ -72,8 +72,17 @@
             "details": "详情",
             "federation": "联盟",
             "games": "对局",
+            "loading-participants": "正在加载参与者...",
             "location": "地点",
             "meta-description": "深入了解{{title}}的精彩细节，该活动从{{from}}持续到{{to}}，在{{location}}举行，展示顶级比赛和竞赛。查看日程安排、参与者和亮点，获得真正引人入胜的体验。",
+            "meta-description-no-location": "深入了解{{title}}的精彩细节，该活动从{{from}}持续到{{to}}，展示顶级比赛和竞赛。查看日程安排、参与者和亮点，获得真正引人入胜的体验。",
+            "mode": {
+                "HYBRID": "线上线下混合",
+                "ONLINE": "线上",
+                "OTB": "线下棋盘 (OTB)"
+            },
+            "mode-label": "模式",
+            "no-participants": "暂无参赛者记录。",
             "open-account": "打开账户",
             "open-official-website": "打开官方网站",
             "organizer": "组织者",
@@ -82,6 +91,7 @@
                 "lastname": "姓"
             },
             "participants": "参与者",
+            "platforms": "平台",
             "sort": {
                 "birthday": "生日",
                 "federation": "联盟",
@@ -89,13 +99,17 @@
                 "lastname": "姓"
             },
             "tab-title": "{{title}} - MichiBaum",
-            "title": "{{title}}"
+            "time-controls": "时限类别",
+            "title": "{{title}}",
+            "variants": "变体"
         },
         "events": {
-            "meta-description": "探索即将到来的国际象棋锦标赛、俱乐部聚会¹和向各级爱好者开放的展览。与志同道合的爱好者交流，学习新策略，沉浸在竞技游戏中。",
+            "meta-description": "探索即将到来的国际象棋锦标赛、俱乐部聚会和向各级爱好者开放的展览。与志同道合的爱好者交流，学习新策略，沉浸在竞技游戏中。",
+            "select-mode": "选择模式",
+            "select-time-control": "选择时限",
+            "select-year": "选择年份",
             "tab-title": "国际象棋赛事",
-            "title": "国际象棋赛事",
-            "select-year": "选择年份"
+            "title": "国际象棋赛事"
         },
         "game": {
           "opening": "开局",
@@ -143,6 +157,15 @@
             "player-analysis": "棋手分析",
             "popular-openings": "流行开局",
             "settings": "设置",
+            "settings-accounts": "账户",
+            "settings-engines": "引擎",
+            "settings-event-categories": "赛事分类",
+            "settings-event-organizers": "赛事组织者",
+            "settings-events": "赛事",
+            "settings-fide-import": "FIDE 导入",
+            "settings-games": "对局",
+            "settings-openings": "开局",
+            "settings-persons": "人员",
             "start-openings": "开始开局"
         },
         "news": {
@@ -198,8 +221,46 @@
             "lastname": "姓",
             "search-person": "搜索人员"
         },
+        "settings": {
+            "actions": "操作",
+            "clear": "清空",
+            "event": {
+                "categories": "分类",
+                "data-legend": "赛事数据",
+                "date-range-error": "结束日期不能早于开始日期。",
+                "embed-url": "嵌入链接",
+                "internal-comment": "内部备注",
+                "players-legend": "参与者",
+                "select-legend": "选择赛事",
+                "title": "标题",
+                "url": "官方网站链接"
+            },
+            "organizer": {
+                "data-legend": "组织者数据",
+                "name": "名称",
+                "select-legend": "选择组织者",
+                "url": "网站链接"
+            }
+        },
         "tab-title": "国际象棋 - MichiBaum",
-        "title": "国际象棋"
+        "timeControlCategory": {
+            "BLITZ": "超快棋 (Blitz)",
+            "BULLET": "子弹棋 (Bullet)",
+            "CLASSICAL": "慢棋 (Classical)",
+            "CORRESPONDENCE": "通信棋",
+            "RAPID": "快棋 (Rapid)"
+        },
+        "title": "国际象棋",
+        "variant": {
+            "ATOMIC": "原子象棋",
+            "CHESS960": "Chess960 (自由式)",
+            "CRAZYHOUSE": "双狂象棋",
+            "HORDE": "部落象棋",
+            "KING_OF_THE_HILL": "山丘之王",
+            "RACING_KINGS": "竞速之王",
+            "STANDARD": "标准",
+            "THREE_CHECK": "三次将军"
+        }
     },
     "chess-settings": {
         "title": "国际象棋设置"
@@ -237,12 +298,14 @@
         "title": "健身设置"
     },
     "general": {
+        "delete": "删除",
+        "filter": "筛选",
         "firstname": "名",
         "lastname": "姓",
+        "save": "保存",
         "search": "搜索",
         "searching": "搜索中",
-        "sort": "排序",
-        "filter": "筛选"
+        "sort": "排序"
     },
     "home": {
         "about-me": {

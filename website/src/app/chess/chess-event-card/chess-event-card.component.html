@@ -1,9 +1,18 @@
 @let _event = event();
 <p-card class="h-full">
   <ng-template #title>
-    <h3 class="text-lg font-bold truncate text-surface-900 dark:text-surface-0 m-0" [title]="_event.title">
-      {{ _event.title }}
-    </h3>
+    <div class="flex items-start justify-between gap-2">
+      <h3 class="text-lg font-bold truncate text-surface-900 dark:text-surface-0 m-0" [title]="_event.title">
+        {{ _event.title }}
+      </h3>
+      @if (_event.eventMode) {
+        <p-tag
+          [value]="'chess.event.mode.' + _event.eventMode | translate"
+          severity="info"
+          class="shrink-0"
+        />
+      }
+    </div>
   </ng-template>
   @if (_event.categories | eventCategories; as categoriesText) {
     <ng-template #subtitle>
@@ -12,11 +21,11 @@
   }
 
   <div class="flex flex-col gap-2 mt-2">
-    @if (_event.platform) {
+    @if (_event.organizer; as organizer) {
       <div class="flex items-center gap-2 text-sm">
         <fa-icon [icon]="faBuilding" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
         <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.organizer' | translate }}:</span>
-        <span class="font-medium text-surface-900 dark:text-surface-0">{{ 'chess.platform.' + _event.platform | translate }}</span>
+        <span class="font-medium text-surface-900 dark:text-surface-0 truncate" [title]="organizer.name">{{ organizer.name }}</span>
       </div>
     }
     @if (_event.location) {
@@ -24,6 +33,25 @@
         <fa-icon [icon]="faLocationDot" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
         <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.location' | translate }}:</span>
         <span class="font-medium text-surface-900 dark:text-surface-0 truncate" [title]="_event.location">{{ _event.location }}</span>
+      </div>
+    }
+    @if (_event.platforms && _event.platforms.length > 0) {
+      <div class="flex items-center flex-wrap gap-1 text-sm">
+        <fa-icon [icon]="faGlobe" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+        @for (platform of _event.platforms; track platform) {
+          <span class="bg-surface-100 dark:bg-surface-800 text-surface-800 dark:text-surface-100 text-xs font-medium px-1.5 py-0.5 rounded">
+            {{ 'chess.platform.' + platform | translate }}
+          </span>
+        }
+      </div>
+    }
+    @if (_event.timeControlCategories && _event.timeControlCategories.length > 0) {
+      <div class="flex flex-wrap gap-1">
+        @for (tc of _event.timeControlCategories; track tc) {
+          <span class="bg-primary/10 text-primary text-xs font-semibold px-1.5 py-0.5 rounded">
+            {{ 'chess.timeControlCategory.' + tc | translate }}
+          </span>
+        }
       </div>
     }
     @if (_event.dateFrom) {

@@ -4,13 +4,17 @@ import com.michibaum.authentication_library.Security
 import com.michibaum.authentication_library.anyOf
 import com.michibaum.chess_service.app.eventcategory.EventCategoryConverter
 import com.michibaum.chess_service.app.eventcategory.EventCategoryWithEventDto
+import com.michibaum.chess_service.app.eventorganizer.EventOrganizerConverter
 import com.michibaum.chess_service.database.Event
+import com.michibaum.chess_service.database.EventCategory
 import com.michibaum.permission_library.Permissions
 import org.springframework.stereotype.Component
+import java.util.*
 
 @Component
 class EventConverter(
-    private val eventCategoryConverter: EventCategoryConverter
+    private val eventCategoryConverter: EventCategoryConverter,
+    private val eventOrganizerConverter: EventOrganizerConverter,
 ) {
 
     fun toDto(event: Event): EventDto {
@@ -23,8 +27,12 @@ class EventConverter(
             dateFrom = event.dateFrom.toString(),
             dateTo = event.dateTo.toString(),
             internalComment = getInternalComment(event.internalComment),
-            platform = event.platform,
-            categories = event.categories.map { eventCategoryConverter.toDto(it) },
+            eventMode = event.eventMode,
+            organizer = event.organizer?.let(eventOrganizerConverter::toDto),
+            platforms = event.platforms.sortedBy { it.ordinal },
+            timeControlCategories = event.timeControlCategories.sortedBy { it.ordinal },
+            variants = event.variants.sortedBy { it.ordinal },
+            categories = event.categories.sortedBy { it.name }.map(eventCategoryConverter::toDto),
         )
     }
 
@@ -33,22 +41,22 @@ class EventConverter(
         return if (authentication != null && authentication.anyOf(Permissions.CHESS_SERVICE_ADMIN)) comment else ""
     }
 
-    fun toDto(events: List<Event>): List<EventCategoryWithEventDto> {
-        val categories = events.flatMap { x -> x.categories }
-            .distinct()
-            .toList()
-
-        val dtos = ArrayList<EventCategoryWithEventDto>()
-        for(category in categories){
-            val eventsForCategory = events.filter { event -> event.categories.contains(category) }
-                .toList()
-            val eventDtos = eventsForCategory.map { event -> toDto(event) }
-            eventCategoryConverter.toDto(category, eventDtos).let {
-                dtos.add(it)
+    fun toCategoriesWithEventsDto(
+        categories: List<EventCategory>,
+        events: List<Event>,
+    ): List<EventCategoryWithEventDto> {
+        val eventsByCategoryId = HashMap<UUID, MutableList<EventDto>>()
+        for (event in events) {
+            val eventDto = toDto(event)
+            for (category in event.categories) {
+                val categoryId = category.idOrThrow()
+                eventsByCategoryId.getOrPut(categoryId) { mutableListOf() }.add(eventDto)
             }
         }
 
-        return dtos
+        return categories.map { category ->
+            val categoryEvents = eventsByCategoryId[category.idOrThrow()] ?: emptyList()
+            eventCategoryConverter.toDto(category, categoryEvents)
+        }
     }
-
 }

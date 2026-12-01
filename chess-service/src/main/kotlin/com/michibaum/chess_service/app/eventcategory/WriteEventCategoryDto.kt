@@ -1,13 +1,13 @@
 package com.michibaum.chess_service.app.eventcategory
 
 import jakarta.validation.constraints.NotBlank
-import jakarta.validation.constraints.NotNull
+import jakarta.validation.constraints.Size
 
 data class WriteEventCategoryDto(
-    @field:NotNull
     @field:NotBlank
+    @field:Size(max = 255)
     val title: String,
-    @field:NotNull
     @field:NotBlank
-    val description: String
+    @field:Size(max = 255)
+    val description: String,
 )

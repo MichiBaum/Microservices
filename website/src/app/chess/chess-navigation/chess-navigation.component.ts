@@ -68,7 +68,7 @@ export class ChessNavigationComponent {
     const openings = this.popularOpenings.value()
     if(openings == undefined)
       return []
-    return openings.sort((a, b) => a.ranking - b.ranking)
+    return [...openings].sort((a, b) => a.ranking - b.ranking)
   })
   menuItems = computed(() => {
     const sorted = this.sortedEvents()
@@ -123,35 +123,39 @@ export class ChessNavigationComponent {
         visible: this.permissionService.hasAnyOf([Permissions.CHESS_SERVICE_ADMIN]),
         items: [
           {
-            label: "Update Persons",
+            label: "chess.navigation.settings-persons",
             routerLink: "/chess/settings/persons"
           },
           {
-            label: "Update Accounts",
+            label: "chess.navigation.settings-accounts",
             routerLink: "/chess/settings/accounts"
           },
           {
-            label: "Update Event Categories",
+            label: "chess.navigation.settings-event-categories",
             routerLink: "/chess/settings/event-categories"
           },
           {
-            label: "Update Events",
+            label: "chess.navigation.settings-event-organizers",
+            routerLink: "/chess/settings/event-organizers"
+          },
+          {
+            label: "chess.navigation.settings-events",
             routerLink: "/chess/settings/events"
           },
           {
-            label: "Update Games",
+            label: "chess.navigation.settings-games",
             routerLink: "/chess/settings/games"
           },
           {
-            label: "Update Engine",
+            label: "chess.navigation.settings-engines",
             routerLink: "/chess/settings/engines"
           },
           {
-            label: "Update Openings",
+            label: "chess.navigation.settings-openings",
             routerLink: "/chess/settings/openings"
           },
           {
-            label: "Fide import",
+            label: "chess.navigation.settings-fide-import",
             routerLink: "/chess/settings/fide-import"
           }
         ]

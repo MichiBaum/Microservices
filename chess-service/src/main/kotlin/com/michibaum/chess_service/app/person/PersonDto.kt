@@ -2,9 +2,13 @@ package com.michibaum.chess_service.app.person
 
 import com.michibaum.chess_service.app.account.GetAccountDto
 import com.michibaum.chess_service.app.eventcategory.EventCategoryDto
+import com.michibaum.chess_service.app.eventorganizer.EventOrganizerDto
 import com.michibaum.chess_service.database.ChessPlatform
+import com.michibaum.chess_service.database.EventMode
+import com.michibaum.chess_service.database.GameVariant
 import com.michibaum.chess_service.database.Gender
 import com.michibaum.chess_service.database.Person
+import com.michibaum.chess_service.database.TimeControlCategory
 import jakarta.persistence.criteria.Predicate
 import jakarta.validation.constraints.NotBlank
 import jakarta.validation.constraints.Pattern
@@ -103,6 +107,10 @@ data class PersonEventDto(
     val location: String?,
     val dateFrom: String,
     val dateTo: String,
-    val platform: ChessPlatform,
+    val eventMode: EventMode = EventMode.OTB,
+    val organizer: EventOrganizerDto? = null,
+    val platforms: List<ChessPlatform> = emptyList(),
+    val timeControlCategories: List<TimeControlCategory> = emptyList(),
+    val variants: List<GameVariant> = emptyList(),
     val categories: List<EventCategoryDto> = emptyList(),
 )

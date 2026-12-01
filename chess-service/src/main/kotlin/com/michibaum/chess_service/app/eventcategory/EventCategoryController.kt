@@ -6,6 +6,7 @@ import com.michibaum.chess_service.app.event.EventService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.access.prepost.PreAuthorize
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Propagation
 import org.springframework.transaction.annotation.Transactional
@@ -17,7 +18,7 @@ class EventCategoryController(
     private val service: EventCategoryService,
     private val converter: EventCategoryConverter,
     private val eventService: EventService,
-    private val eventConverter: EventConverter
+    private val eventConverter: EventConverter,
 ) {
 
     @PublicEndpoint
@@ -25,47 +26,40 @@ class EventCategoryController(
     fun getEventCategories(): ResponseEntity<List<EventCategoryDto>> {
         val categoryDtos = service.getAll()
             .map(converter::toDto)
-        return ResponseEntity.ok().body(categoryDtos)
+        return ResponseEntity.ok(categoryDtos)
     }
 
     @PublicEndpoint
     @Transactional(propagation = Propagation.REQUIRED, readOnly = true, isolation = Isolation.REPEATABLE_READ)
     @GetMapping("/api/event-categories/with-events")
-    fun getEventCategoriesWithEvents(): ResponseEntity<List<EventCategoryWithEventDto>> { // TODO custom sql query to fetch all in one
-        val events = eventService.findAllEagerCategories()
-        val result = eventConverter.toDto(events)
-        return ResponseEntity.ok().body(result)
+    fun getEventCategoriesWithEvents(): ResponseEntity<List<EventCategoryWithEventDto>> {
+        val categories = service.getAll()
+        val events = eventService.findAllEagerDetails()
+        val result = eventConverter.toCategoriesWithEventsDto(categories, events)
+        return ResponseEntity.ok(result)
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
-    @PutMapping("/api/event-categories") // TODO change to post
+    @PreAuthorize("hasAuthority('CHESS_SERVICE_ADMIN')")
+    @PostMapping("/api/event-categories")
     fun createCategory(@Valid @RequestBody categoryDto: WriteEventCategoryDto): ResponseEntity<EventCategoryDto> {
-        return try {
-            val category = service.create(categoryDto)
-            val dto = converter.toDto(category)
-            ResponseEntity(dto, HttpStatus.CREATED)
-        } catch (ex: IllegalArgumentException) {
-            ResponseEntity.badRequest().build()
-        } catch (ex: Exception) {
-            ResponseEntity.internalServerError().build()
-        }
+        val category = service.create(categoryDto)
+        return ResponseEntity(converter.toDto(category), HttpStatus.CREATED)
     }
 
-    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
+    @PreAuthorize("hasAuthority('CHESS_SERVICE_ADMIN')")
     @PutMapping("/api/event-categories/{id}")
-    fun updateCategory(@PathVariable id: String, @Valid @RequestBody categoryDto: WriteEventCategoryDto): ResponseEntity<EventCategoryDto> {
-        return try {
-            val uuid = UUID.fromString(id)
-            val category = service.find(uuid) ?:
-                return ResponseEntity.notFound().build()
-            val newCategory = service.update(category, categoryDto)
-            val dto = converter.toDto(newCategory)
-            ResponseEntity.ok(dto)
-        } catch (ex: IllegalArgumentException) {
-            ResponseEntity.badRequest().build()
-        } catch (ex: Exception) {
-            ResponseEntity.internalServerError().build()
-        }
+    fun updateCategory(
+        @PathVariable id: UUID,
+        @Valid @RequestBody categoryDto: WriteEventCategoryDto,
+    ): ResponseEntity<EventCategoryDto> {
+        val updated = service.updateById(id, categoryDto)
+        return ResponseEntity.ok(converter.toDto(updated))
     }
 
+    @PreAuthorize("hasAuthority('CHESS_SERVICE_ADMIN')")
+    @DeleteMapping("/api/event-categories/{id}")
+    fun deleteCategory(@PathVariable id: UUID): ResponseEntity<Void> {
+        service.delete(id)
+        return ResponseEntity.noContent().build()
+    }
 }

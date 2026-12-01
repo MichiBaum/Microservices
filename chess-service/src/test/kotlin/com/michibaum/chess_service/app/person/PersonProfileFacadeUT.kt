@@ -3,11 +3,17 @@ package com.michibaum.chess_service.app.person
 import com.michibaum.chess_service.app.event.EventService
 import com.michibaum.chess_service.app.eventcategory.EventCategoryConverter
 import com.michibaum.chess_service.app.eventcategory.EventCategoryDto
+import com.michibaum.chess_service.app.eventorganizer.EventOrganizerConverter
+import com.michibaum.chess_service.app.eventorganizer.EventOrganizerDto
 import com.michibaum.chess_service.database.ChessPlatform
+import com.michibaum.chess_service.database.Event
 import com.michibaum.chess_service.database.EventCategory
+import com.michibaum.chess_service.database.EventMode
+import com.michibaum.chess_service.database.EventOrganizer
+import com.michibaum.chess_service.database.GameVariant
 import com.michibaum.chess_service.database.Gender
-import com.michibaum.chess_service.domain.EventProvider
-import com.michibaum.chess_service.domain.PersonProvider
+import com.michibaum.chess_service.database.Person
+import com.michibaum.chess_service.database.TimeControlCategory
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -23,12 +29,14 @@ class PersonProfileFacadeUT {
     private val personConverter: PersonConverter = mockk()
     private val eventService: EventService = mockk()
     private val eventCategoryConverter: EventCategoryConverter = mockk()
+    private val eventOrganizerConverter: EventOrganizerConverter = mockk()
 
     private val facade = PersonProfileFacade(
         personService = personService,
         personConverter = personConverter,
         eventService = eventService,
         eventCategoryConverter = eventCategoryConverter,
+        eventOrganizerConverter = eventOrganizerConverter,
     )
 
     @Test
@@ -48,7 +56,7 @@ class PersonProfileFacadeUT {
         assertThatThrownBy { facade.getParticipatedEvents(id) }
             .isInstanceOf(PersonNotFoundException::class.java)
 
-        verify(exactly = 0) { eventService.findByParticipantIdEagerCategories(any()) }
+        verify(exactly = 0) { eventService.findByParticipantIdEagerDetails(any()) }
     }
 
     @Test
@@ -56,8 +64,10 @@ class PersonProfileFacadeUT {
         val personId = UUID.randomUUID()
         val eventId = UUID.randomUUID()
         val catId = UUID.randomUUID()
+        val orgId = UUID.randomUUID()
         val category = EventCategory(name = "Rapid", description = "Rapid chess", id = catId)
-        val event = com.michibaum.chess_service.database.Event(
+        val organizer = EventOrganizer(name = "FIDE", url = "https://www.fide.com", id = orgId)
+        val event = Event(
             title = "World Rapid 2026",
             location = "New York",
             url = null,
@@ -65,15 +75,21 @@ class PersonProfileFacadeUT {
             dateFrom = LocalDate.of(2026, 12, 26),
             dateTo = LocalDate.of(2026, 12, 28),
             internalComment = "secret admin note",
-            platform = ChessPlatform.FIDE,
+            eventMode = EventMode.OTB,
+            organizer = organizer,
+            platforms = setOf(ChessPlatform.FIDE),
+            timeControlCategories = setOf(TimeControlCategory.RAPID),
+            variants = setOf(GameVariant.STANDARD),
             categories = setOf(category),
             id = eventId,
         )
         val categoryDto = EventCategoryDto(id = catId, title = "Rapid", description = "Rapid chess")
+        val organizerDto = EventOrganizerDto(id = orgId, name = "FIDE", url = "https://www.fide.com")
 
         every { personService.exists(personId) } returns true
-        every { eventService.findByParticipantIdEagerCategories(personId) } returns listOf(event)
+        every { eventService.findByParticipantIdEagerDetails(personId) } returns listOf(event)
         every { eventCategoryConverter.toDto(category) } returns categoryDto
+        every { eventOrganizerConverter.toDto(organizer) } returns organizerDto
 
         val result = facade.getParticipatedEvents(personId)
 
@@ -84,7 +100,11 @@ class PersonProfileFacadeUT {
                 location = "New York",
                 dateFrom = "2026-12-26",
                 dateTo = "2026-12-28",
-                platform = ChessPlatform.FIDE,
+                eventMode = EventMode.OTB,
+                organizer = organizerDto,
+                platforms = listOf(ChessPlatform.FIDE),
+                timeControlCategories = listOf(TimeControlCategory.RAPID),
+                variants = listOf(GameVariant.STANDARD),
                 categories = listOf(categoryDto),
             )
         )
@@ -94,7 +114,7 @@ class PersonProfileFacadeUT {
     fun `should delegate searchPersons to PersonService and PersonConverter`() {
         val searchDto = PersonSearchDto(firstname = "Magnus", lastname = "Carlsen")
         val personId = UUID.randomUUID()
-        val person = com.michibaum.chess_service.database.Person(
+        val person = Person(
             firstname = "Magnus",
             lastname = "Carlsen",
             federation = "NOR",

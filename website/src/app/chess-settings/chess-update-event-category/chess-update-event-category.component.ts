@@ -1,4 +1,4 @@
-import {Component, inject, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, inject, signal} from '@angular/core';
 import {ChessService} from "../../core/api-services/chess.service";
 import {FieldsetModule} from "primeng/fieldset";
 import {SelectChessEventCategoryComponent} from "../select-chess-event-category/select-chess-event-category.component";
@@ -10,6 +10,7 @@ import {InputTextModule} from "primeng/inputtext";
 import {Button} from "primeng/button";
 import {FloatLabel} from "primeng/floatlabel";
 import {rxResource} from "@angular/core/rxjs-interop";
+import {UserConfirmationService} from "../../core/services/user-confirmation.service";
 
 @Component({
   selector: 'app-chess-update-event-category',
@@ -25,13 +26,16 @@ import {rxResource} from "@angular/core/rxjs-interop";
     FloatLabel
   ],
   templateUrl: './chess-update-event-category.component.html',
-  styleUrl: './chess-update-event-category.component.css'
+  styleUrl: './chess-update-event-category.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ChessUpdateEventCategoryComponent {
   private readonly chessService = inject(ChessService);
+  private readonly confirmationService = inject(UserConfirmationService);
 
   categories = rxResource({
-      stream: () => this.chessService.eventCategories(),
+    stream: () => this.chessService.eventCategories(),
+    defaultValue: []
   })
   selectedCategory = signal<ChessEventCategory | undefined>(undefined)
 
@@ -45,12 +49,14 @@ export class ChessUpdateEventCategoryComponent {
       disabled: false
     }, [
       Validators.required,
+      Validators.maxLength(255)
     ]),
     description: new FormControl<string>({
       value: '',
       disabled: false
     }, [
       Validators.required,
+      Validators.maxLength(255)
     ]),
   })
 
@@ -78,11 +84,10 @@ export class ChessUpdateEventCategoryComponent {
     }
 
     const id = this.formGroup.controls['id'].value ?? ""
-    this.chessService.saveCategory(id, category).subscribe(_ => {
+    this.chessService.saveCategory(id, category).subscribe(() => {
       this.clear()
       this.categories.reload()
     })
-
   }
 
   clear() {
@@ -91,8 +96,19 @@ export class ChessUpdateEventCategoryComponent {
   }
 
   confirmDelete() {
-
+    const id = this.selectedCategory()?.id;
+    if (!id) {
+      return;
+    }
+    this.confirmationService.deleteConfirm({
+      message: 'Are you sure you want to delete this category? Events will remain intact without this category.',
+      header: 'Delete Confirmation',
+      accept: () => {
+        this.chessService.deleteCategory(id).subscribe(() => {
+          this.clear();
+          this.categories.reload();
+        });
+      }
+    });
   }
 }
-
-

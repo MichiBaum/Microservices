@@ -1,10 +1,10 @@
 <p-tabs value="0">
   <p-tablist>
     <p-tab value="0">
-      {{'chess.event.details' | translate}}
+      {{ 'chess.event.details' | translate }}
     </p-tab>
     <p-tab value="1" [disabled]="gamesTabDisabled()">
-      {{'chess.event.games' | translate}}
+      {{ 'chess.event.games' | translate }}
     </p-tab>
   </p-tablist>
   <p-tabpanels>
@@ -16,47 +16,114 @@
           <div class="4k:col-span-1 xlScreen:col-span-1 lScreen:col-span-1 desktop:col-span-1 laptop:col-span-1 tablet:col-span-1 mobile:col-span-1">
             <p-card class="h-full">
               <ng-template #title>
-                <span class="text-surface-900 dark:text-surface-0">{{_event.title}}</span>
+                <div class="flex items-start justify-between gap-2">
+                  <h1 class="text-xl font-bold text-surface-900 dark:text-surface-0 m-0">
+                    {{ _event.title }}
+                  </h1>
+                  @if (_event.eventMode) {
+                    <p-tag
+                      [value]="'chess.event.mode.' + _event.eventMode | translate"
+                      severity="info"
+                      class="shrink-0"
+                    />
+                  }
+                </div>
               </ng-template>
-              <ng-template #subtitle>
-                <span class="text-slate-500 dark:text-slate-400">{{categories()}}</span>
-              </ng-template>
+              @if (categories(); as categoriesText) {
+                <ng-template #subtitle>
+                  <span class="text-slate-500 dark:text-slate-400">{{ categoriesText }}</span>
+                </ng-template>
+              }
 
               <div class="flex flex-col gap-3 mt-2">
-                @if (_event.platform; as platform) {
+                @if (_event.organizer; as organizer) {
                   <div class="flex items-center gap-2 text-sm">
                     <fa-icon [icon]="faBuilding" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                    <span class="text-slate-500 dark:text-slate-400">{{'chess.event.organizer' | translate}}:</span>
-                    <span class="font-medium text-surface-900 dark:text-surface-0">{{'chess.platform.' + platform | translate}}</span>
+                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.organizer' | translate }}:</span>
+                    @if (organizer.url) {
+                      <button
+                        type="button"
+                        (click)="openOrganizer()"
+                        class="font-medium text-primary underline focus:outline-none focus:ring-2 focus:ring-primary rounded px-1 inline-flex items-center gap-1"
+                      >
+                        <span>{{ organizer.name }}</span>
+                        <fa-icon [icon]="faExternalLinkAlt" class="text-xs"></fa-icon>
+                      </button>
+                    } @else {
+                      <span class="font-medium text-surface-900 dark:text-surface-0">{{ organizer.name }}</span>
+                    }
                   </div>
                 }
+
                 @if (_event.location; as location) {
                   <div class="flex items-center gap-2 text-sm">
                     <fa-icon [icon]="faLocationDot" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                    <span class="text-slate-500 dark:text-slate-400">{{'chess.event.location' | translate}}:</span>
+                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.location' | translate }}:</span>
                     <span class="font-medium text-surface-900 dark:text-surface-0">{{ location }}</span>
                   </div>
                 }
+
+                @if (_event.platforms && _event.platforms.length > 0) {
+                  <div class="flex items-center flex-wrap gap-1.5 text-sm">
+                    <fa-icon [icon]="faGlobe" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.platforms' | translate }}:</span>
+                    @for (platform of _event.platforms; track platform) {
+                      <span class="bg-surface-100 dark:bg-surface-800 text-surface-800 dark:text-surface-100 text-xs font-medium px-2 py-0.5 rounded">
+                        {{ 'chess.platform.' + platform | translate }}
+                      </span>
+                    }
+                  </div>
+                }
+
+                @if (_event.timeControlCategories && _event.timeControlCategories.length > 0) {
+                  <div class="flex items-center flex-wrap gap-1.5 text-sm">
+                    <fa-icon [icon]="faClock" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.time-controls' | translate }}:</span>
+                    @for (tc of _event.timeControlCategories; track tc) {
+                      <span class="bg-primary/10 text-primary text-xs font-semibold px-2 py-0.5 rounded">
+                        {{ 'chess.timeControlCategory.' + tc | translate }}
+                      </span>
+                    }
+                  </div>
+                }
+
+                @if (_event.variants && _event.variants.length > 0) {
+                  <div class="flex items-center flex-wrap gap-1.5 text-sm">
+                    <fa-icon [icon]="faChessBoard" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                    <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.variants' | translate }}:</span>
+                    @for (variant of _event.variants; track variant) {
+                      <span class="bg-surface-100 dark:bg-surface-800 text-surface-800 dark:text-surface-100 text-xs font-medium px-2 py-0.5 rounded">
+                        {{ 'chess.variant.' + variant | translate }}
+                      </span>
+                    }
+                  </div>
+                }
+
                 <div class="flex flex-col gap-1 border-t pt-2">
                   @if (_event.dateFrom; as dateFrom) {
-                    <div class="flex items-center gap-2 text-sm">
-                      <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
-                      <span class="text-slate-500 dark:text-slate-400">{{'chess.event.date-from' | translate}}:</span>
-                      <span class="font-medium text-surface-900 dark:text-surface-0">{{ dateFrom }}</span>
-                    </div>
-                  }
-                  @if (_event.dateTo; as dateTo) {
-                    <div class="flex items-center gap-2 text-sm">
-                      <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4 opacity-0"></fa-icon>
-                      <span class="text-slate-500 dark:text-slate-400">{{'chess.event.date-to' | translate}}:</span>
-                      <span class="font-medium text-surface-900 dark:text-surface-0">{{ dateTo }}</span>
-                    </div>
+                    @if (_event.dateTo && _event.dateTo !== dateFrom) {
+                      <div class="flex items-center gap-2 text-sm">
+                        <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                        <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.date-from' | translate }}:</span>
+                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ dateFrom }}</span>
+                      </div>
+                      <div class="flex items-center gap-2 text-sm">
+                        <span class="w-4" aria-hidden="true"></span>
+                        <span class="text-slate-500 dark:text-slate-400">{{ 'chess.event.date-to' | translate }}:</span>
+                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ _event.dateTo }}</span>
+                      </div>
+                    } @else {
+                      <div class="flex items-center gap-2 text-sm">
+                        <fa-icon [icon]="faCalendarAlt" class="text-slate-400 dark:text-slate-500 w-4"></fa-icon>
+                        <span class="font-medium text-surface-900 dark:text-surface-0">{{ dateFrom }}</span>
+                      </div>
+                    }
                   }
                 </div>
               </div>
 
               <ng-template #footer>
-                @if (event()?.url && event()?.url !== '') {
+                @if (_event.url && _event.url !== '') {
                   <p-button
                     [label]="'chess.event.open-official-website' | translate"
                     class="w-full"
@@ -76,16 +143,15 @@
           <app-chess-event-participants
             class="4k:col-span-3 xlScreen:col-span-2 lScreen:col-span-2 desktop:col-span-2 laptop:col-span-1 tablet:col-span-1 mobile:col-span-1"
             [event]="event()"
-          ></app-chess-event-participants>
+          />
         }
       </div>
-
 
     </p-tabpanel>
     <p-tabpanel value="1">
 
       @if (event()) {
-        <app-chess-event-games [event]="event()" (haveContent)="gamesTabDisabled.set(!$event)"></app-chess-event-games>
+        <app-chess-event-games [event]="event()" (haveContent)="gamesTabDisabled.set(!$event)" />
       }
 
     </p-tabpanel>

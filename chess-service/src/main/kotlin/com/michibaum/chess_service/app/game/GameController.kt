@@ -23,6 +23,7 @@ class GameController(
 ) {
 
     @GetMapping(value = ["/api/games/{id}"])
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun getGame(@PathVariable id: String): ResponseEntity<GameResponseDto> {
         return try {
             val uuid = UUID.fromString(id)
@@ -39,16 +40,20 @@ class GameController(
     }
 
     @PostMapping(value = ["/api/games"])
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun create(@RequestBody gameRequestDto: GameRequestDto): ResponseEntity<GameResponseDto> {
         return try {
             val game = gameService.create(gameRequestDto)
             ResponseEntity.ok(gameConverter.convert(game))
+        } catch (ex: IllegalArgumentException) {
+            ResponseEntity.badRequest().build()
         } catch (ex: Exception) {
             ResponseEntity.internalServerError().build()
         }
     }
 
     @PutMapping(value = ["/api/games/{id}"])
+    @Transactional(propagation = Propagation.REQUIRED, readOnly = false, isolation = Isolation.REPEATABLE_READ)
     fun update(@PathVariable id: String, @RequestBody gameRequestDto: GameRequestDto): ResponseEntity<GameResponseDto> {
         return try {
             val uuid = UUID.fromString(id)
@@ -71,6 +76,8 @@ class GameController(
             }
             ResponseEntity.ok().build()
         } catch (ex: IllegalArgumentException) {
+            ResponseEntity.badRequest().build()
+        } catch (ex: NotImplementedError) {
             ResponseEntity.badRequest().build()
         } catch (ex: Exception) {
             ResponseEntity.internalServerError().build()

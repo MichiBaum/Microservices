@@ -34,7 +34,10 @@ class SecurityConfiguration {
                         "/actuator",
                         "/actuator/**"
                     ).hasAnyAuthority(Permissions.ADMIN_SERVICE.name)
-                    .anyRequest().hasAnyAuthority(Permissions.CHESS_SERVICE.name)
+                    .anyRequest().hasAnyAuthority(
+                        Permissions.CHESS_SERVICE.name,
+                        Permissions.CHESS_SERVICE_ADMIN.name
+                    )
             }
             .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter::class.java)
             .httpBasic { httpBasicSpec -> httpBasicSpec.disable() }

@@ -5,7 +5,15 @@ import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
 import { ChessPersonComponent } from './chess-person.component';
 import { ChessService } from '../../core/api-services/chess.service';
-import { ChessEventSummary, ChessPlatform, Gender, Person } from '../../core/models/chess/chess.models';
+import {
+  ChessEventSummary,
+  ChessPlatform,
+  EventMode,
+  GameVariant,
+  Gender,
+  Person,
+  TimeControlCategory
+} from '../../core/models/chess/chess.models';
 import { RouterNavigationService } from '../../core/services/router-navigation.service';
 
 describe('ChessPersonComponent', () => {
@@ -44,7 +52,11 @@ describe('ChessPersonComponent', () => {
       location: 'Wijk aan Zee',
       dateFrom: '2023-01-14',
       dateTo: '2023-01-29',
-      platform: ChessPlatform.FIDE,
+      eventMode: EventMode.OTB,
+      organizer: null,
+      platforms: [],
+      timeControlCategories: [TimeControlCategory.CLASSICAL],
+      variants: [GameVariant.STANDARD],
       categories: [{ id: 'cat-1', title: 'Classical', description: '' }]
     },
     {
@@ -53,7 +65,11 @@ describe('ChessPersonComponent', () => {
       location: 'New York',
       dateFrom: '2024-12-26',
       dateTo: '2024-12-28',
-      platform: ChessPlatform.FIDE,
+      eventMode: EventMode.OTB,
+      organizer: { id: 'org-1', name: 'FIDE' },
+      platforms: [ChessPlatform.FIDE],
+      timeControlCategories: [TimeControlCategory.RAPID],
+      variants: [GameVariant.STANDARD],
       categories: [{ id: 'cat-2', title: 'Rapid', description: '' }]
     }
   ];
@@ -91,9 +107,11 @@ describe('ChessPersonComponent', () => {
           federation: 'Federation',
           birthday: 'Birthday',
           organizer: 'Organizer',
-          location: 'Location'
+          location: 'Location',
+          mode: { OTB: 'Over the Board', ONLINE: 'Online', HYBRID: 'Hybrid' }
         },
         platform: { FIDE: 'Fide' },
+        timeControlCategory: { CLASSICAL: 'Classical', RAPID: 'Rapid' },
         person: {
           accounts: 'Accounts',
           'accounts-count': 'Linked Accounts',

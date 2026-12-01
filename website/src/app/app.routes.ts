@@ -163,14 +163,23 @@ export const routes: Routes = [
                                 headerService.changeTitle("chess.event.title", {title: route?.parent?.data?.['event']?.title}),
                             "metaDescription": (translate: TranslateService, route: ActivatedRouteSnapshot) => {
                                 const event = route?.parent?.data?.['event'] as ChessEvent | undefined;
+                                if (event?.location) {
+                                    return translate.get(
+                                        "chess.event.meta-description",
+                                        {
+                                            title: event?.title,
+                                            from: event?.dateFrom,
+                                            to: event?.dateTo,
+                                            location: event.location
+                                        });
+                                }
                                 return translate.get(
-                                    "chess.event.meta-description",
+                                    "chess.event.meta-description-no-location",
                                     {
-                                        title: event?.title,
-                                        from: event?.dateFrom,
-                                        to: event?.dateTo,
-                                        location: event?.location
-                                    })
+                                        title: event?.title ?? "",
+                                        from: event?.dateFrom ?? "",
+                                        to: event?.dateTo ?? ""
+                                    });
                             }
                         },
                     }
@@ -269,6 +278,12 @@ export const routes: Routes = [
                     {
                         path: "event-categories",
                         loadComponent: () => import("./chess-settings/chess-update-event-category/chess-update-event-category.component").then((c) => c.ChessUpdateEventCategoryComponent),
+                        canActivate: [isAuthenticatedGuard, isPermittedGuard],
+                        data: {"permissions": [Permissions.CHESS_SERVICE_ADMIN]},
+                    },
+                    {
+                        path: "event-organizers",
+                        loadComponent: () => import("./chess-settings/chess-update-event-organizer/chess-update-event-organizer.component").then((c) => c.ChessUpdateEventOrganizerComponent),
                         canActivate: [isAuthenticatedGuard, isPermittedGuard],
                         data: {"permissions": [Permissions.CHESS_SERVICE_ADMIN]},
                     },

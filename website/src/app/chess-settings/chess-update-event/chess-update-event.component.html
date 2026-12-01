@@ -1,71 +1,160 @@
 <div class="grid grid-cols-1 gap-4">
 
-  <p-fieldset legend="Event Select" [toggleable]="true">
+  <p-fieldset [legend]="'chess.settings.event.select-legend' | translate" [toggleable]="true">
     <app-select-chess-event
       [events]="events.value()"
       [(selectedEvent)]="selectedEvent"
-    >
-    </app-select-chess-event>
+    />
   </p-fieldset>
 
   <div class="grid grid-cols-1 4k:grid-cols-2 xlScreen:grid-cols-2 lScreen:grid-cols-2 desktop:grid-cols-2 laptop:grid-cols-1 tablet:grid-cols-1 mobile:grid-cols-1 gap-4">
-    <p-fieldset legend="Event Data">
-      <form [formGroup]="formGroup">
+    <p-fieldset [legend]="'chess.settings.event.data-legend' | translate">
+      <form [formGroup]="formGroup" class="flex flex-col gap-2">
 
-        <p-floatlabel variant="in" class="mb-2">
+        <p-floatlabel variant="in">
           <input class="w-full" pInputText id="id" formControlName="id" autocomplete="off" />
           <label for="id">ID</label>
         </p-floatlabel>
 
-        <p-floatlabel variant="in" class="mb-2">
+        <p-floatlabel variant="in">
           <input class="w-full" pInputText id="title" formControlName="title" autocomplete="off" />
-          <label for="title">Title</label>
+          <label for="title">{{ 'chess.settings.event.title' | translate }}</label>
         </p-floatlabel>
 
-        <p-floatlabel variant="in" class="mb-2">
-          <input class="w-full" pInputText id="location" formControlName="location" autocomplete="off" />
-          <label for="location">Location</label>
-        </p-floatlabel>
+        <div class="grid grid-cols-1 tablet:grid-cols-2 gap-2">
+          <p-floatlabel variant="in">
+            <p-select
+              id="eventMode"
+              formControlName="eventMode"
+              [options]="eventModes"
+              class="w-full"
+              variant="filled"
+            >
+              <ng-template #selectedItem let-mode>
+                @if (mode) {
+                  <span>{{ 'chess.event.mode.' + mode | translate }}</span>
+                }
+              </ng-template>
+              <ng-template #item let-mode>
+                <span>{{ 'chess.event.mode.' + mode | translate }}</span>
+              </ng-template>
+            </p-select>
+            <label for="eventMode">{{ 'chess.event.mode-label' | translate }}</label>
+          </p-floatlabel>
 
-        <p-floatlabel variant="in" class="mb-2">
-          <p-datePicker id="dateFrom" formControlName="dateFrom" dateFormat="dd.mm.yy" class="w-full"></p-datePicker>
-          <label for="dateFrom">Start</label>
-        </p-floatlabel>
+          <p-floatlabel variant="in">
+            <input class="w-full" pInputText id="location" formControlName="location" autocomplete="off" />
+            <label for="location">{{ 'chess.event.location' | translate }}</label>
+          </p-floatlabel>
+        </div>
 
-        <p-floatlabel variant="in" class="mb-2">
-          <p-datePicker id="dateTo" formControlName="dateTo" dateFormat="dd.mm.yy" class="w-full"></p-datePicker>
-          <label for="dateTo">End</label>
-        </p-floatlabel>
+        <div class="grid grid-cols-1 tablet:grid-cols-2 gap-2">
+          <p-floatlabel variant="in">
+            <p-datePicker id="dateFrom" formControlName="dateFrom" dateFormat="dd.mm.yy" class="w-full" />
+            <label for="dateFrom">{{ 'chess.event.date-from' | translate }}</label>
+          </p-floatlabel>
 
-        <p-floatlabel variant="in" class="mb-2">
-          <input class="w-full" pInputText id="url" formControlName="url" autocomplete="off" />
-          <label for="url">Url</label>
-        </p-floatlabel>
+          <p-floatlabel variant="in">
+            <p-datePicker id="dateTo" formControlName="dateTo" dateFormat="dd.mm.yy" class="w-full" />
+            <label for="dateTo">{{ 'chess.event.date-to' | translate }}</label>
+          </p-floatlabel>
+        </div>
 
-        <p-floatlabel variant="in" class="mb-2">
-          <input class="w-full" pInputText id="embedUrl" formControlName="embedUrl" autocomplete="off" />
-          <label for="embedUrl">Embed Url</label>
-        </p-floatlabel>
+        @if (formGroup.errors?.['dateRangeInvalid']) {
+          <p class="text-xs text-red-600 dark:text-red-400 m-0" role="alert">
+            {{ 'chess.settings.event.date-range-error' | translate }}
+          </p>
+        }
 
-        <p-floatlabel variant="in" class="mb-2">
-          <textarea pTextarea id="internalComment" rows="5" formControlName="internalComment" class="w-full"></textarea>
-          <label for="internalComment">Internal Comment</label>
-        </p-floatlabel>
-
-        <p-floatlabel variant="in" class="mb-2">
-          <p-select id="platform" formControlName="platform" [options]="platforms" class="w-full" variant="filled" />
-          <label for="platform">Platform</label>
+        <p-floatlabel variant="in">
+          <p-select
+            id="organizer"
+            formControlName="organizer"
+            [options]="organizers.value()"
+            optionLabel="name"
+            dataKey="id"
+            [showClear]="true"
+            class="w-full"
+            variant="filled"
+          />
+          <label for="organizer">{{ 'chess.event.organizer' | translate }}</label>
         </p-floatlabel>
 
         <p-floatlabel variant="in" class="w-full">
-          <p-multiSelect id="category" [options]="categories.value()" optionLabel="title" formControlName="categories" class="w-full"/>
-          <label for="category">Categories</label>
+          <p-multiSelect
+            id="platforms"
+            [options]="platforms"
+            formControlName="platforms"
+            class="w-full"
+          >
+            <ng-template #item let-platform>
+              <span>{{ 'chess.platform.' + platform | translate }}</span>
+            </ng-template>
+          </p-multiSelect>
+          <label for="platforms">{{ 'chess.event.platforms' | translate }}</label>
+        </p-floatlabel>
+
+        <div class="grid grid-cols-1 tablet:grid-cols-2 gap-2">
+          <p-floatlabel variant="in" class="w-full">
+            <p-multiSelect
+              id="timeControlCategories"
+              [options]="timeControlCategories"
+              formControlName="timeControlCategories"
+              class="w-full"
+            >
+              <ng-template #item let-tc>
+                <span>{{ 'chess.timeControlCategory.' + tc | translate }}</span>
+              </ng-template>
+            </p-multiSelect>
+            <label for="timeControlCategories">{{ 'chess.event.time-controls' | translate }}</label>
+          </p-floatlabel>
+
+          <p-floatlabel variant="in" class="w-full">
+            <p-multiSelect
+              id="variants"
+              [options]="variants"
+              formControlName="variants"
+              class="w-full"
+            >
+              <ng-template #item let-variant>
+                <span>{{ 'chess.variant.' + variant | translate }}</span>
+              </ng-template>
+            </p-multiSelect>
+            <label for="variants">{{ 'chess.event.variants' | translate }}</label>
+          </p-floatlabel>
+        </div>
+
+        <p-floatlabel variant="in" class="w-full">
+          <p-multiSelect
+            id="category"
+            [options]="categories.value()"
+            optionLabel="title"
+            dataKey="id"
+            formControlName="categories"
+            class="w-full"
+          />
+          <label for="category">{{ 'chess.settings.event.categories' | translate }}</label>
+        </p-floatlabel>
+
+        <p-floatlabel variant="in">
+          <input class="w-full" pInputText id="url" formControlName="url" autocomplete="off" />
+          <label for="url">{{ 'chess.settings.event.url' | translate }}</label>
+        </p-floatlabel>
+
+        <p-floatlabel variant="in">
+          <input class="w-full" pInputText id="embedUrl" formControlName="embedUrl" autocomplete="off" />
+          <label for="embedUrl">{{ 'chess.settings.event.embed-url' | translate }}</label>
+        </p-floatlabel>
+
+        <p-floatlabel variant="in">
+          <textarea pTextarea id="internalComment" rows="4" formControlName="internalComment" class="w-full"></textarea>
+          <label for="internalComment">{{ 'chess.settings.event.internal-comment' | translate }}</label>
         </p-floatlabel>
 
       </form>
     </p-fieldset>
 
-    <p-fieldset legend="Event Players">
+    <p-fieldset [legend]="'chess.settings.event.players-legend' | translate">
       <app-event-players
         [allPersons]="allPersons.value()"
         [(selectedParticipants)]="selectedParticipants"
@@ -74,10 +163,30 @@
     </p-fieldset>
   </div>
 
-  <p-fieldset legend="Action">
-    <p-button type="button" class="mr-12" label="Save" (click)="save()" [disabled]="!formGroup.valid"></p-button>
-    <p-button type="button" class="mr-12" label="Clear Data" (click)="clear()"></p-button>
-    <p-button (onClick)="delete()" label="Delete" severity="danger" [outlined]="true" [disabled]="!selectedEvent()" />
+  <p-fieldset [legend]="'chess.settings.actions' | translate">
+    <div class="flex flex-wrap gap-3">
+      <p-button
+        type="button"
+        [label]="'general.save' | translate"
+        (onClick)="save()"
+        [disabled]="formGroup.invalid"
+      />
+      <p-button
+        type="button"
+        [label]="'chess.settings.clear' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="clear()"
+      />
+      <p-button
+        type="button"
+        (onClick)="delete()"
+        [label]="'general.delete' | translate"
+        severity="danger"
+        [outlined]="true"
+        [disabled]="!selectedEvent()"
+      />
+    </div>
   </p-fieldset>
 
 </div>

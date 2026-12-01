@@ -5,12 +5,18 @@ import java.time.LocalDate
 import java.util.*
 
 @Entity
-@Table(name="event")
+@Table(name = "event")
 @NamedEntityGraphs(
     value = [
         NamedEntityGraph(
-            name = "with-categories",
-            attributeNodes = [NamedAttributeNode("categories")]
+            name = "with-details",
+            attributeNodes = [
+                NamedAttributeNode("organizer"),
+                NamedAttributeNode("categories"),
+                NamedAttributeNode("platforms"),
+                NamedAttributeNode("timeControlCategories"),
+                NamedAttributeNode("variants"),
+            ]
         ),
         NamedEntityGraph(
             name = "with-participants",
@@ -39,10 +45,10 @@ class Event(
     val location: String?,
 
     @Column(nullable = true)
-    val url: String?,
+    val url: String? = null,
 
     @Column(nullable = true)
-    val embedUrl: String?,
+    val embedUrl: String? = null,
 
     @Column(nullable = false)
     val dateFrom: LocalDate,
@@ -51,23 +57,53 @@ class Event(
     val dateTo: LocalDate,
 
     @Column(nullable = false, columnDefinition = "TEXT")
-    val internalComment: String,
+    val internalComment: String = "",
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    val platform: ChessPlatform,
+    @Column(name = "event_mode", nullable = false)
+    val eventMode: EventMode = EventMode.OTB,
 
-    @ManyToMany(fetch = FetchType.LAZY, targetEntity = EventCategory::class)
-    @JoinTable(name = "EVENT_CATEGORY_MAPPING", joinColumns = [JoinColumn(name = "event_id")], inverseJoinColumns = [JoinColumn(name = "category_id")])
-    val categories: Set<EventCategory> = setOf(),
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
+    @JoinColumn(name = "organizer_id", nullable = true)
+    val organizer: EventOrganizer? = null,
 
-    @ManyToMany(fetch = FetchType.LAZY, targetEntity = Person::class)
-    @JoinTable(name = "EVENT_PARTICIPANTS_MAPPING", joinColumns = [JoinColumn(name = "event_id")], inverseJoinColumns = [JoinColumn(name = "person_id")])
-    val participants: Set<Person> = setOf(),
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "event_platform_mapping", joinColumns = [JoinColumn(name = "event_id")])
+    @Enumerated(EnumType.STRING)
+    @Column(name = "platform", nullable = false)
+    val platforms: Set<ChessPlatform> = emptySet(),
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "event_time_control_mapping", joinColumns = [JoinColumn(name = "event_id")])
+    @Enumerated(EnumType.STRING)
+    @Column(name = "time_control_category", nullable = false)
+    val timeControlCategories: Set<TimeControlCategory> = emptySet(),
+
+    @ElementCollection(fetch = FetchType.LAZY)
+    @CollectionTable(name = "event_variant_mapping", joinColumns = [JoinColumn(name = "event_id")])
+    @Enumerated(EnumType.STRING)
+    @Column(name = "variant", nullable = false)
+    val variants: Set<GameVariant> = setOf(GameVariant.STANDARD),
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "EVENT_CATEGORY_MAPPING",
+        joinColumns = [JoinColumn(name = "event_id")],
+        inverseJoinColumns = [JoinColumn(name = "category_id")]
+    )
+    val categories: Set<EventCategory> = emptySet(),
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+        name = "EVENT_PARTICIPANTS_MAPPING",
+        joinColumns = [JoinColumn(name = "event_id")],
+        inverseJoinColumns = [JoinColumn(name = "person_id")]
+    )
+    val participants: Set<Person> = emptySet(),
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     val id: UUID? = null
-){
+) {
     fun idOrThrow(): UUID = id ?: throw IdNullException()
 }

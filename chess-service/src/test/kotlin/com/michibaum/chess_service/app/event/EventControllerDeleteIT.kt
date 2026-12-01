@@ -2,7 +2,6 @@ package com.michibaum.chess_service.app.event
 
 import com.michibaum.chess_service.TestcontainersConfiguration
 import com.michibaum.chess_service.database.EventRepository
-import com.michibaum.chess_service.database.Game
 import com.michibaum.chess_service.database.GameRepository
 import com.michibaum.chess_service.database.PersonRepository
 import com.michibaum.chess_service.domain.EventProvider
@@ -35,102 +34,90 @@ class EventControllerDeleteIT {
 
     @Autowired
     lateinit var gameRepository: GameRepository
-    
+
     @Autowired
     lateinit var personRepository: PersonRepository
 
+    private fun adminUser() = user("admin").authorities(
+        SimpleGrantedAuthority("CHESS_SERVICE"),
+        SimpleGrantedAuthority("CHESS_SERVICE_ADMIN")
+    )
+
     @Test
-    fun `should delete event when id is valid`(){
-        // GIVEN
-        val event = EventProvider.event(title = "Title to be deleted")
-        val savedEvent = eventRepository.save(event)
+    fun `should delete event when id is valid`() {
+        val savedEvent = eventRepository.save(EventProvider.event(title = "Title to be deleted"))
         val id = savedEvent.id!!
 
-        // WHEN
         mockMvc.perform(
             delete("/api/events/$id")
-                .with(user("user").authorities(SimpleGrantedAuthority("CHESS_SERVICE")))
-        ).andExpect(
-            status().isNoContent
-        )
+                .with(adminUser())
+        ).andExpect(status().isNoContent)
 
-        // THEN
         assertFalse(eventRepository.existsById(id))
     }
 
     @Test
-    fun `delete returns notFound if event id not found`(){
-        // GIVEN
-        val uuid = UUID.randomUUID()
-
-        // WHEN
-        mockMvc.perform(
-            delete("/api/events/$uuid")
-                .with(user("user").authorities(SimpleGrantedAuthority("CHESS_SERVICE")))
-        ).andExpect(
-            status().isNotFound
-        )
-    }
-
-    @Test
-    fun `delete returns badRequest if event id malformed`(){
-        // GIVEN
-        val id = "abc"
-
-        // WHEN
-        mockMvc.perform(
-            delete("/api/events/$id")
-                .with(user("user").authorities(SimpleGrantedAuthority("CHESS_SERVICE")))
-        ).andExpect(
-            status().isBadRequest
-        )
-    }
-
-    @Test
-    fun `should delete event and nullify it in games`(){
-        // GIVEN
-        val event = EventProvider.event(title = "Title to be deleted")
-        val savedEvent = eventRepository.save(event)
-        // No eventRepository.save(event) here, let cascade handle it or save it before and then find it again to be attached
-
-        val game = GameProvider.game(event = savedEvent)
-        val savedGame = gameRepository.save(game)
+    fun `should return forbidden when deleting without CHESS_SERVICE_ADMIN`() {
+        val savedEvent = eventRepository.save(EventProvider.event(title = "Protected Event"))
         val id = savedEvent.id!!
 
-        // WHEN
         mockMvc.perform(
             delete("/api/events/$id")
                 .with(user("user").authorities(SimpleGrantedAuthority("CHESS_SERVICE")))
-        ).andExpect(
-            status().isNoContent
-        )
+        ).andExpect(status().isForbidden)
 
-        // THEN
+        assertTrue(eventRepository.existsById(id))
+    }
+
+    @Test
+    fun `delete returns notFound if event id not found`() {
+        val uuid = UUID.randomUUID()
+
+        mockMvc.perform(
+            delete("/api/events/$uuid")
+                .with(adminUser())
+        ).andExpect(status().isNotFound)
+    }
+
+    @Test
+    fun `delete returns badRequest if event id malformed`() {
+        mockMvc.perform(
+            delete("/api/events/abc")
+                .with(adminUser())
+        ).andExpect(status().isBadRequest)
+    }
+
+    @Test
+    fun `should delete event and nullify it in games`() {
+        val savedEvent = eventRepository.save(EventProvider.event(title = "Title to be deleted"))
+        val savedGame = gameRepository.save(GameProvider.game(event = savedEvent))
+        val id = savedEvent.id!!
+
+        mockMvc.perform(
+            delete("/api/events/$id")
+                .with(adminUser())
+        ).andExpect(status().isNoContent)
+
         assertFalse(eventRepository.existsById(id))
         val updatedGame = gameRepository.findById(savedGame.id!!).get()
         assertNull(updatedGame.event)
     }
 
     @Test
-    fun `should delete event with players`(){
-        // GIVEN
+    fun `should delete event with players without deleting person entities`() {
         val person1 = personRepository.save(PersonProvider.person())
         val person2 = personRepository.save(PersonProvider.person())
-        val event = EventProvider.event(title = "Title to be deleted", participants = mutableSetOf(person1, person2))
-        val savedEvent = eventRepository.save(event)
-
-        // WHEN
-        mockMvc.perform(
-            delete("/api/events/${savedEvent.id}")
-                .with(user("user").authorities(SimpleGrantedAuthority("CHESS_SERVICE")))
-        ).andExpect(
-            status().isNoContent
+        val savedEvent = eventRepository.save(
+            EventProvider.event(title = "Title to be deleted", participants = mutableSetOf(person1, person2))
         )
 
-        // THEN
+        mockMvc.perform(
+            delete("/api/events/${savedEvent.id}")
+                .with(adminUser())
+        ).andExpect(status().isNoContent)
+
         assertFalse(eventRepository.existsById(savedEvent.id!!))
         assertTrue(personRepository.existsById(person1.id!!))
         assertTrue(personRepository.existsById(person2.id!!))
     }
-
 }

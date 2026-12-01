@@ -72,8 +72,17 @@
             "details": "Details",
             "federation": "Federation",
             "games": "Games",
+            "loading-participants": "Loading participants...",
             "location": "Location",
             "meta-description": "Dive into the exciting details of {{title}} running from {{from}} until {{to}} in {{location}}, a chess event showcasing top-tier matches and competitions. Check out schedules, participants, and highlights for a truly captivating experience.",
+            "meta-description-no-location": "Dive into the exciting details of {{title}} running from {{from}} until {{to}}, a chess event showcasing top-tier matches and competitions. Check out schedules, participants, and highlights for a truly captivating experience.",
+            "mode": {
+                "HYBRID": "Hybrid",
+                "ONLINE": "Online",
+                "OTB": "Over the Board"
+            },
+            "mode-label": "Mode",
+            "no-participants": "No participants recorded yet.",
             "open-account": "Open account",
             "open-official-website": "Open official website",
             "organizer": "Organizer",
@@ -82,6 +91,7 @@
                 "lastname": "Lastname"
             },
             "participants": "Participants",
+            "platforms": "Platforms",
             "sort": {
                 "birthday": "Birthday",
                 "federation": "Federation",
@@ -89,13 +99,17 @@
                 "lastname": "Lastname"
             },
             "tab-title": "{{title}} - MichiBaum",
-            "title": "{{title}}"
+            "time-controls": "Time Controls",
+            "title": "{{title}}",
+            "variants": "Variants"
         },
         "events": {
             "meta-description": "Explore upcoming chess tournaments, club meetups, and exhibitions open to fans of every level. Connect with fellow enthusiasts, learn new strategies, and immerse yourself in competitive play.",
+            "select-mode": "Select Mode",
+            "select-time-control": "Select Time Control",
+            "select-year": "Select Year",
             "tab-title": "Chess Events",
-            "title": "Chess Events",
-            "select-year": "Select Year"
+            "title": "Chess Events"
         },
         "game": {
             "opening": "Opening",
@@ -143,6 +157,15 @@
             "player-analysis": "Player Analysis",
             "popular-openings": "Popular Openings",
             "settings": "Settings",
+            "settings-accounts": "Accounts",
+            "settings-engines": "Engines",
+            "settings-event-categories": "Event Categories",
+            "settings-event-organizers": "Event Organizers",
+            "settings-events": "Events",
+            "settings-fide-import": "FIDE Import",
+            "settings-games": "Games",
+            "settings-openings": "Openings",
+            "settings-persons": "Persons",
             "start-openings": "Start Openings"
         },
         "news": {
@@ -198,8 +221,46 @@
             "lastname": "Lastname",
             "search-person": "Search Person"
         },
+        "settings": {
+            "actions": "Actions",
+            "clear": "Clear",
+            "event": {
+                "categories": "Categories",
+                "data-legend": "Event Data",
+                "date-range-error": "End date must be on or after the start date.",
+                "embed-url": "Embed URL",
+                "internal-comment": "Internal Comment",
+                "players-legend": "Participants",
+                "select-legend": "Select Event",
+                "title": "Title",
+                "url": "Official Website URL"
+            },
+            "organizer": {
+                "data-legend": "Organizer Data",
+                "name": "Name",
+                "select-legend": "Select Organizer",
+                "url": "Website URL"
+            }
+        },
         "tab-title": "Chess - MichiBaum",
-        "title": "Chess"
+        "timeControlCategory": {
+            "BLITZ": "Blitz",
+            "BULLET": "Bullet",
+            "CLASSICAL": "Classical",
+            "CORRESPONDENCE": "Correspondence",
+            "RAPID": "Rapid"
+        },
+        "title": "Chess",
+        "variant": {
+            "ATOMIC": "Atomic",
+            "CHESS960": "Chess960 (Freestyle)",
+            "CRAZYHOUSE": "Crazyhouse",
+            "HORDE": "Horde",
+            "KING_OF_THE_HILL": "King of the Hill",
+            "RACING_KINGS": "Racing Kings",
+            "STANDARD": "Standard",
+            "THREE_CHECK": "Three-check"
+        }
     },
     "chess-settings": {
         "title": "Chess Settings"
@@ -237,12 +298,14 @@
         "title": "Fitness Settings"
     },
     "general": {
+        "delete": "Delete",
+        "filter": "Filter",
         "firstname": "Firstname",
         "lastname": "Lastname",
+        "save": "Save",
         "search": "Search",
         "searching": "Searching",
-        "sort": "Sort",
-        "filter": "Filter"
+        "sort": "Sort"
     },
     "home": {
         "about-me": {

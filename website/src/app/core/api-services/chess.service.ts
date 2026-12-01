@@ -6,22 +6,30 @@ import {
   ChessEvent,
   ChessEventCategory,
   ChessEventCategoryWithEvents,
+  ChessEventOrganizer,
   ChessEventSummary,
   ChessGame,
-  ChessOpening, ChessOpeningMove, OpeningEvaluation,
+  ChessOpening,
+  ChessOpeningMove,
+  OpeningEvaluation,
   Person,
   PopularChessOpening,
   SearchAccount,
   SearchChessEvent,
-  SearchPerson, WriteAccount,
+  SearchPerson,
+  WriteAccount,
   WriteChessEngine,
   WriteChessEvent,
+  WriteChessEventCategory,
+  WriteChessEventOrganizer,
   WriteChessGame,
-  WriteChessEventCategory, WriteOpeningEvaluation, WriteOpeningMove,
+  WriteOpeningEvaluation,
+  WriteOpeningMove,
   WritePerson
 } from "../models/chess/chess.models";
 import {Observable, throwError} from "rxjs";
 import {EnvironmentConfig} from "../config/environment.config";
+import {parseLocalDate} from "../utils/chess-date.util";
 
 @Injectable({providedIn: 'root'})
 export class ChessService {
@@ -65,7 +73,13 @@ export class ChessService {
   }
 
   searchEvents(search: SearchChessEvent): Observable<ChessEvent[]> {
-    return this.http.get<ChessEvent[]>(this.environment.chessService() + '/events/search', { params: {...search} })
+    let params = new HttpParams();
+    Object.entries(search).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        params = params.set(key, String(value));
+      }
+    });
+    return this.http.get<ChessEvent[]>(this.environment.chessService() + '/events/search', { params })
   }
 
   eventsRecentUpcoming(): Observable<ChessEvent[]> {
@@ -86,6 +100,21 @@ export class ChessService {
 
   eventCategoriesWithEvents(): Observable<ChessEventCategoryWithEvents[]> {
     return this.http.get<ChessEventCategoryWithEvents[]>(this.environment.chessService() + '/event-categories/with-events')
+  }
+
+  eventOrganizers(): Observable<ChessEventOrganizer[]> {
+    return this.http.get<ChessEventOrganizer[]>(this.environment.chessService() + '/event-organizers')
+  }
+
+  saveOrganizer(id: string, organizer: WriteChessEventOrganizer): Observable<ChessEventOrganizer> {
+    if (id !== undefined && id !== '') {
+      return this.http.put<ChessEventOrganizer>(this.environment.chessService() + '/event-organizers/' + id, organizer);
+    }
+    return this.http.post<ChessEventOrganizer>(this.environment.chessService() + '/event-organizers', organizer);
+  }
+
+  deleteOrganizer(id: string): Observable<void> {
+    return this.http.delete<void>(this.environment.chessService() + '/event-organizers/' + id);
   }
 
   eventGames(id: string): Observable<ChessGame[]> {
@@ -121,17 +150,14 @@ export class ChessService {
   }
 
   /**
-   * Saves a chess event by sending it to the chess service endpoint. If an ID is provided, the event will be updated at the specified endpoint.
-   *
-   * @param id - The unique identifier of the chess event. If the ID is provided, the event will be updated; otherwise, a new event will be created.
-   * @param event - The WriteChessEvent object containing the details of the chess event to be saved.
-   * @return An Observable of the ChessEvent object after being successfully saved.
+   * Saves a chess event by sending it to the chess service endpoint.
+   * Uses POST when creating a new event and PUT when updating an existing event.
    */
   saveEvent(id: string, event: WriteChessEvent): Observable<ChessEvent> {
-    let endPoint = "/events"
-    if(id !== undefined && id !== '')
-      endPoint = endPoint + "/" + id
-    return this.http.put<ChessEvent>(this.environment.chessService() + endPoint, event)
+    if (id !== undefined && id !== '') {
+      return this.http.put<ChessEvent>(this.environment.chessService() + '/events/' + id, event);
+    }
+    return this.http.post<ChessEvent>(this.environment.chessService() + '/events', event);
   }
 
   deleteEvent(id: string): Observable<void> {
@@ -170,20 +196,24 @@ export class ChessService {
   }
 
   saveCategory(id: string, category: WriteChessEventCategory): Observable<ChessEventCategory> {
-    let endPoint = "/event-categories"
-    if(id !== undefined && id !== '')
-      endPoint = endPoint + "/" + id
-    return this.http.put<ChessEventCategory>(this.environment.chessService() + endPoint, category)
+    if (id !== undefined && id !== '') {
+      return this.http.put<ChessEventCategory>(this.environment.chessService() + '/event-categories/' + id, category);
+    }
+    return this.http.post<ChessEventCategory>(this.environment.chessService() + '/event-categories', category);
+  }
+
+  deleteCategory(id: string): Observable<void> {
+    return this.http.delete<void>(this.environment.chessService() + '/event-categories/' + id);
   }
 
   sortEvents<T extends ChessEventSummary>(events: T[]): T[] {
     return [...events].sort((a, b) => {
-      if (a.dateFrom == undefined && b.dateFrom == undefined) return 0;
-      if (a.dateFrom == undefined) return 1;
-      if (b.dateFrom == undefined) return -1;
-      const dateA = new Date(a.dateFrom);
-      const dateB = new Date(b.dateFrom);
-      return dateA < dateB ? 1 : dateA > dateB ? -1 : 0;
+      const dateA = parseLocalDate(a.dateFrom);
+      const dateB = parseLocalDate(b.dateFrom);
+      if (dateA == null && dateB == null) return 0;
+      if (dateA == null) return 1;
+      if (dateB == null) return -1;
+      return dateB.getTime() - dateA.getTime();
     });
   }
 
@@ -203,58 +233,55 @@ export class ChessService {
     return this.http.get<ChessOpening[]>(this.environment.chessService() + '/openings')
   }
 
-    startingOpenings(): Observable<ChessOpening[]> {
-        return this.http.get<ChessOpening[]>(this.environment.chessService() + '/openings/starting')
-    }
+  startingOpenings(): Observable<ChessOpening[]> {
+    return this.http.get<ChessOpening[]>(this.environment.chessService() + '/openings/starting')
+  }
 
-    popularOpenings(): Observable<PopularChessOpening[]> {
-        return this.http.get<PopularChessOpening[]>(this.environment.chessService() + '/openings/popular')
-    }
+  popularOpenings(): Observable<PopularChessOpening[]> {
+    return this.http.get<PopularChessOpening[]>(this.environment.chessService() + '/openings/popular')
+  }
 
   openingMoves(id: string): Observable<ChessOpeningMove> {
-      return this.http.get<ChessOpeningMove>(this.environment.chessService() + `/openings/${id}/moves`)
+    return this.http.get<ChessOpeningMove>(this.environment.chessService() + `/openings/${id}/moves`)
   }
 
   openingChildrenMoves(id: string, maxDepth: number): Observable<ChessOpeningMove> {
-      return this.http.get<ChessOpeningMove>(this.environment.chessService() + `/openings/${id}/children?maxDepth=${maxDepth}`)
+    return this.http.get<ChessOpeningMove>(this.environment.chessService() + `/openings/${id}/children?maxDepth=${maxDepth}`)
   }
 
-    openingMove(move: WriteOpeningMove): Observable<WriteOpeningMove> {
-        let endPoint = "/openings/moves"
-        if(move.id !== undefined && move.id !== '')
-            endPoint = endPoint + "/" + move.id
-        return this.http.post<WriteOpeningMove>(this.environment.chessService() + endPoint, move)
-    }
+  openingMove(move: WriteOpeningMove): Observable<WriteOpeningMove> {
+    let endPoint = "/openings/moves"
+    if(move.id !== undefined && move.id !== '')
+      endPoint = endPoint + "/" + move.id
+    return this.http.post<WriteOpeningMove>(this.environment.chessService() + endPoint, move)
+  }
 
-    opening(opening: ChessOpening): Observable<ChessOpening> {
-        return this.http.post<ChessOpening>(this.environment.chessService() + '/openings', opening)
-    }
+  opening(opening: ChessOpening): Observable<ChessOpening> {
+    return this.http.post<ChessOpening>(this.environment.chessService() + '/openings', opening)
+  }
 
-    deleteOpening(id: string): Observable<void> {
-      return this.http.delete<void>(this.environment.chessService() + `/openings/${id}`)
-    }
+  deleteOpening(id: string): Observable<void> {
+    return this.http.delete<void>(this.environment.chessService() + `/openings/${id}`)
+  }
 
-    deleteOpeningMove(id: string): Observable<void> {
-      return this.http.delete<void>(this.environment.chessService() + `/openings/moves/${id}`)
-    }
+  deleteOpeningMove(id: string): Observable<void> {
+    return this.http.delete<void>(this.environment.chessService() + `/openings/moves/${id}`)
+  }
 
-    openingEvaluations(moveId: string): Observable<OpeningEvaluation[]> {
-        return this.http.get<OpeningEvaluation[]>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations`);
-    }
+  openingEvaluations(moveId: string): Observable<OpeningEvaluation[]> {
+    return this.http.get<OpeningEvaluation[]>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations`);
+  }
 
-    deleteOpeningEvaluation(id: string): Observable<boolean> {
-      return this.http.delete<boolean>(this.environment.chessService() + `/openings/evaluations/${id}`);
-    }
+  deleteOpeningEvaluation(id: string): Observable<boolean> {
+    return this.http.delete<boolean>(this.environment.chessService() + `/openings/evaluations/${id}`);
+  }
 
-    openingEvaluation(id: string, moveId: string, evaluation: WriteOpeningEvaluation): Observable<OpeningEvaluation> {
-        if(moveId === undefined || moveId == '')
-            return throwError(() => new Error('Move ID is required.'));
-        if(id === undefined || id == '')
-            return this.http.post<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations`, evaluation)
-        else
-            return this.http.put<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations/${id}`, evaluation)
-    }
-
-
-
+  openingEvaluation(id: string, moveId: string, evaluation: WriteOpeningEvaluation): Observable<OpeningEvaluation> {
+    if(moveId === undefined || moveId == '')
+      return throwError(() => new Error('Move ID is required.'));
+    if(id === undefined || id == '')
+      return this.http.post<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations`, evaluation)
+    else
+      return this.http.put<OpeningEvaluation>(this.environment.chessService() + `/openings/moves/${moveId}/evaluations/${id}`, evaluation)
+  }
 }

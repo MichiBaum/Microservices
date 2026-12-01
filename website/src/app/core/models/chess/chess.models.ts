@@ -125,41 +125,71 @@ export enum PieceColor {
   BLACK = "BLACK"
 }
 
+export enum EventMode {
+  OTB = "OTB",
+  ONLINE = "ONLINE",
+  HYBRID = "HYBRID",
+}
+
+export interface ChessEventOrganizer {
+  id: string;
+  name: string;
+  url?: string | null;
+}
+
+export interface WriteChessEventOrganizer {
+  name: string;
+  url?: string | null;
+}
+
 export interface ChessEventSummary {
   id: string | undefined;
   title: string;
-  location: string | undefined;
-  dateFrom: string | undefined;
-  dateTo: string | undefined;
-  platform: ChessPlatform;
+  location?: string | null;
+  dateFrom: string;
+  dateTo: string;
+  eventMode: EventMode;
+  organizer?: ChessEventOrganizer | null;
+  platforms: ChessPlatform[];
+  timeControlCategories: TimeControlCategory[];
+  variants: GameVariant[];
   categories: ChessEventCategory[];
 }
 
 export interface ChessEvent extends ChessEventSummary {
-  url: string | undefined;
-  embedUrl: string | undefined;
+  url?: string | null;
+  embedUrl?: string | null;
   internalComment: string;
 }
 
 export interface WriteChessEvent {
   title: string;
-  location: string | undefined;
-  dateFrom: string | undefined;
-  dateTo: string | undefined;
-  url: string | undefined;
-  embedUrl: string | undefined;
+  location?: string | null;
+  dateFrom: string;
+  dateTo: string;
+  url?: string | null;
+  embedUrl?: string | null;
   internalComment: string;
-  platform: ChessPlatform;
+  eventMode: EventMode;
+  organizerId?: string | null;
+  platforms: ChessPlatform[];
+  timeControlCategories: TimeControlCategory[];
+  variants: GameVariant[];
   categoryIds: string[];
   participantsIds: string[];
 }
 
-export interface SearchChessEvent extends Pageable {
-  title: string;
-  category: string;
-  location: string;
-  url: boolean;
-  embedUrl: boolean;
+export interface SearchChessEvent extends Partial<Pageable> {
+  title?: string;
+  category?: string;
+  location?: string;
+  organizer?: string;
+  eventMode?: EventMode;
+  platform?: ChessPlatform;
+  timeControlCategory?: TimeControlCategory;
+  variant?: GameVariant;
+  url?: boolean;
+  embedUrl?: boolean;
 }
 
 export interface ChessEventCategory{
