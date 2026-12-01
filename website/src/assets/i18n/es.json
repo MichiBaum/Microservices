@@ -59,13 +59,7 @@
         "title": "Microservicios"
     },
     "chess": {
-        "account": {
-            "name": "Nombre",
-            "platform": "Plataforma",
-            "size": "Tamaño"
-        },
         "event": {
-            "account": "Cuenta",
             "birthday": "Fecha de nacimiento",
             "date-from": "Desde",
             "date-to": "Hasta",
@@ -74,13 +68,8 @@
             "games": "Partidas",
             "location": "Ubicación",
             "meta-description": "Sumérgete en los emocionantes detalles de {{title}} que se desarrolla desde {{from}} hasta {{to}} en {{location}}, un evento de ajedrez que muestra partidas y competiciones de primer nivel. Consulta horarios, participantes y aspectos destacados para una experiencia verdaderamente cautivadora.",
-            "open-account": "Abrir cuenta",
             "open-official-website": "Abrir sitio web oficial",
             "organizer": "Organizador",
-            "participant": {
-                "firstname": "Nombre",
-                "lastname": "Apellido"
-            },
             "participants": "Participantes",
             "sort": {
                 "birthday": "Fecha de nacimiento",
@@ -98,32 +87,27 @@
             "select-year": "Seleccionar año"
         },
         "game": {
-          "opening": "Apertura",
-          "playedAt": "Jugado el",
-          "termination": "Finalización",
-          "timeControl": "Control de tiempo",
-          "result": {
-            "title": "Resultado",
-            "BLACK_WIN": "Las negras ganaron",
-            "DRAW": "Tablas",
-            "NOT_STARTED": "No comenzado",
-            "ONGOING": "En curso",
-            "WHITE_WIN": "Las blancas ganaron"
-          },
-          "terminationType": {
-            "CHECKMATE": "Jaque mate",
-            "RESIGNATION": "Abandono",
-            "TIMEOUT": "Tiempo agotado",
-            "STALEMATE": "Tablas por ahogado",
-            "DRAW_AGREEMENT": "Tablas por acuerdo",
-            "REPETITION": "Repetición",
-            "FIFTY_MOVE_RULE": "Regla de los 50 movimientos",
-            "INSUFFICIENT_MATERIAL": "Material insuficiente",
-            "ABANDONMENT": "Abandono (partida dejada)",
-            "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "Tiempo agotado contra material insuficiente"
-          },
-          "black": "Negras",
-          "white": "Blancas"
+            "opening": "Apertura",
+            "termination": "Finalización",
+            "result": {
+                "BLACK_WIN": "Las negras ganaron",
+                "DRAW": "Tablas",
+                "NOT_STARTED": "No comenzado",
+                "ONGOING": "En curso",
+                "WHITE_WIN": "Las blancas ganaron"
+            },
+            "terminationType": {
+                "CHECKMATE": "Jaque mate",
+                "RESIGNATION": "Abandono",
+                "TIMEOUT": "Tiempo agotado",
+                "STALEMATE": "Tablas por ahogado",
+                "DRAW_AGREEMENT": "Tablas por acuerdo",
+                "REPETITION": "Repetición",
+                "FIFTY_MOVE_RULE": "Regla de los 50 movimientos",
+                "INSUFFICIENT_MATERIAL": "Material insuficiente",
+                "ABANDONMENT": "Abandono (partida dejada)",
+                "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "Tiempo agotado contra material insuficiente"
+            }
         },
         "home": {
             "popular-openings": "Aperturas Populares",
@@ -138,11 +122,19 @@
             "home": "Inicio",
             "news": "Noticias",
             "openings": "Aperturas",
-            "person": "Persona",
             "persons": "Personas",
-            "player-analysis": "Análisis de jugador",
             "popular-openings": "Aperturas populares",
             "settings": "Configuración",
+            "settings-items": {
+                "accounts": "Actualizar cuentas",
+                "engines": "Actualizar motores",
+                "event-categories": "Actualizar categorías de eventos",
+                "events": "Actualizar eventos",
+                "fide-import": "Importación FIDE",
+                "games": "Actualizar partidas",
+                "openings": "Actualizar aperturas",
+                "persons": "Actualizar personas"
+            },
             "start-openings": "Aperturas iniciales"
         },
         "news": {
@@ -195,14 +187,10 @@
         "player": {
             "firstname": "Nombre",
             "gender": "Género",
-            "lastname": "Apellido",
-            "search-person": "Buscar Persona"
+            "lastname": "Apellido"
         },
         "tab-title": "Ajedrez - MichiBaum",
         "title": "Ajedrez"
-    },
-    "chess-settings": {
-        "title": "Configuración de Ajedrez"
     },
     "confirm_dialog": {
         "confirm": {
@@ -384,6 +372,13 @@
         "title": "Microservicios"
     },
     "music": {
+        "library": {
+            "artists": {
+                "title": "Artistas guardados",
+                "sync": "Sincronizar con Spotify",
+                "empty": "No se encontraron artistas en tu biblioteca."
+            }
+        },
         "navigation": {
             "albums": "Álbumes",
             "artists": "Artistas",
@@ -405,13 +400,17 @@
         }
     },
     "navigation": {
+        "admin": "Admin",
+        "admin-service": "Admin Service",
         "apps": "Aplicaciones",
         "developer-and-project": "Desarrollador y Proyecto",
         "else": "Otro",
         "github": "Github",
+        "grafana": "Grafana",
+        "jaeger": "Jaeger",
         "light-dark-mode": "Modo claro/oscuro",
         "navigation": "Navegación",
-        "settings": "Configuración"
+        "prometheus": "Prometheus"
     },
     "owner": {
         "address": "Birchli 14",
@@ -419,6 +418,31 @@
         "country": "Suiza",
         "email": "admin@michibaum.ch",
         "name": "Michael Baumberger"
+    },
+    "primeng": {
+        "accept": "Sí",
+        "apply": "Aplicar",
+        "cancel": "Cancelar",
+        "choose": "Elegir",
+        "clear": "Limpiar",
+        "dayNames": ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+        "dayNamesMin": ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"],
+        "dayNamesShort": ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+        "emptyFilterMessage": "No se encontraron resultados",
+        "emptyMessage": "No hay opciones disponibles",
+        "emptySearchMessage": "No se encontraron resultados",
+        "emptySelectionMessage": "Ningún elemento seleccionado",
+        "firstDayOfWeek": 1,
+        "medium": "Medio",
+        "monthNames": ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+        "monthNamesShort": ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+        "passwordPrompt": "Ingrese una contraseña",
+        "reject": "No",
+        "strong": "Fuerte",
+        "today": "Hoy",
+        "upload": "Subir",
+        "weak": "Débil",
+        "weekHeader": "Sem"
     },
     "register": {
         "email": "Correo electrónico",
@@ -439,7 +463,6 @@
         "username": "Nombre de usuario"
     },
     "sw-update": {
-        "later": "Más tarde",
         "update": "Actualizar",
         "update-available": "¡Actualización disponible!",
         "update-available-message": "¡Una nueva versión está disponible!"
@@ -461,12 +484,8 @@
             "error": "Error al eliminar el servicio WireGuard"
         },
         "config": {
-            "button": "Obtener Configuración",
             "title": "Configuración WireGuard",
-            "copy": "Copiar Configuración",
-            "copied": "Configuración copiada al portapapeles",
-            "download": "Descargar Archivo de Configuración",
-            "error": "Error al obtener la configuración de WireGuard"
+            "download": "Descargar Archivo de Configuración"
         },
         "deployment": {
             "title": "Estado del Despliegue",
