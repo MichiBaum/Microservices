@@ -116,9 +116,17 @@ class AuthenticationAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    fun authenticationFilter(authenticationManager: AuthenticationManager, authenticationConverters: List<AuthenticationConverter>): ServletAuthenticationFilter {
+    fun authenticationFilter(
+        authenticationManager: AuthenticationManager,
+        authenticationConverters: List<AuthenticationConverter>,
+        publicEndpointResolver: org.springframework.beans.factory.ObjectProvider<com.michibaum.authentication_library.public_endpoints.PublicEndpointResolver>
+    ): ServletAuthenticationFilter {
         logger.info("Creating AuthenticationFilter in AuthenticationAutoConfiguration")
-        return ServletAuthenticationFilter(authenticationManager, authenticationConverters)
+        return ServletAuthenticationFilter(
+            authenticationManager,
+            authenticationConverters,
+            publicEndpointResolver.ifAvailable
+        )
     }
 
 }

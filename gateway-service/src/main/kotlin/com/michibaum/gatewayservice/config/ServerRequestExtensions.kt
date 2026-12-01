@@ -28,7 +28,11 @@ fun requirePermissions(
     }
     val permissionsArray = requiredPermissions.toTypedArray()
     return HandlerFunction { request ->
-        val authentication = authFilter.getAuthentication(request.servletRequest())
+        val authentication = try {
+            authFilter.getAuthentication(request.servletRequest())
+        } catch (_: org.springframework.security.core.AuthenticationException) {
+            null
+        }
         if (!hasRequiredPermissions(authentication, permissionsArray)) {
             ServerResponse.status(HttpStatus.UNAUTHORIZED).build()
         } else {
@@ -50,7 +54,11 @@ fun ServerRequest.authenticate(
     authFilter: ServletAuthenticationFilter,
     vararg requiredPermissions: Permissions
 ): ServerResponse {
-    val authentication = authFilter.getAuthentication(servletRequest())
+    val authentication = try {
+        authFilter.getAuthentication(servletRequest())
+    } catch (_: org.springframework.security.core.AuthenticationException) {
+        null
+    }
     return if (!hasRequiredPermissions(authentication, requiredPermissions)) {
         ServerResponse.status(HttpStatus.UNAUTHORIZED).build()
     } else {

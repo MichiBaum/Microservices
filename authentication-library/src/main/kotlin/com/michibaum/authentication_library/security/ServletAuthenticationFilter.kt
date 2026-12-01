@@ -1,5 +1,6 @@
 package com.michibaum.authentication_library.security
 
+import com.michibaum.authentication_library.public_endpoints.PublicEndpointResolver
 import jakarta.servlet.FilterChain
 import jakarta.servlet.ServletException
 import jakarta.servlet.http.HttpServletRequest
@@ -17,10 +18,15 @@ import org.springframework.security.web.authentication.AuthenticationFailureHand
 import org.springframework.security.web.authentication.HttpStatusEntryPoint
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository
 import org.springframework.security.web.context.SecurityContextRepository
+import org.springframework.security.web.util.matcher.RequestMatcher
 import org.springframework.web.filter.OncePerRequestFilter
 import java.io.IOException
 
-class ServletAuthenticationFilter(private val authenticationManager: AuthenticationManager, private val converters: List<AuthenticationConverter>): OncePerRequestFilter() {
+open class ServletAuthenticationFilter(
+    private val authenticationManager: AuthenticationManager,
+    private val converters: List<AuthenticationConverter>,
+    private val publicEndpointResolver: PublicEndpointResolver? = null
+): OncePerRequestFilter() {
 
     private val securityContextHolderStrategy: SecurityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy()
 
@@ -29,6 +35,10 @@ class ServletAuthenticationFilter(private val authenticationManager: Authenticat
     )
 
     private val securityContextRepository: SecurityContextRepository = RequestAttributeSecurityContextRepository()
+
+    private val publicMatchers: List<RequestMatcher> by lazy {
+        publicEndpointResolver?.run()?.map { it.requestMatcher }.orEmpty()
+    }
 
     override fun doFilterInternal(
         request: HttpServletRequest,
@@ -45,11 +55,20 @@ class ServletAuthenticationFilter(private val authenticationManager: Authenticat
 
             successfulAuthentication(request, response, filterChain, authenticationResult)
         } catch (ex: AuthenticationException) {
-            unsuccessfulAuthentication(request, response, ex)
+            if (isPublicEndpoint(request)) {
+                this.securityContextHolderStrategy.clearContext()
+                filterChain.doFilter(request, response)
+            } else {
+                unsuccessfulAuthentication(request, response, ex)
+            }
         }
     }
 
-    fun getAuthentication(request: HttpServletRequest): Authentication? {
+    private fun isPublicEndpoint(request: HttpServletRequest): Boolean {
+        return publicMatchers.any { matcher -> matcher.matches(request) }
+    }
+
+    open fun getAuthentication(request: HttpServletRequest): Authentication? {
         return converters.mapNotNull { converter: AuthenticationConverter -> converter.convert(request) }
             .firstNotNullOfOrNull { authentication -> authenticationManager.authenticate(authentication) }
     }

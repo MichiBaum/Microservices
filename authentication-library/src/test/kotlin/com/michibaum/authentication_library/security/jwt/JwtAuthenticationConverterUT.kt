@@ -80,4 +80,20 @@ class JwtAuthenticationConverterUT {
             converter.convert(request)
         }
     }
+
+    @Test
+    fun `convert throws InvalidJwtException when Bearer token is a refresh token`() {
+        val refreshToken = JWT.create()
+            .withSubject("testuser")
+            .withClaim("userId", "test-user-id")
+            .withClaim("token_type", "refresh")
+            .sign(Algorithm.none())
+        val request = MockHttpServletRequest().apply {
+            addHeader("Authorization", "Bearer $refreshToken")
+        }
+
+        assertThrows(InvalidJwtException::class.java) {
+            converter.convert(request)
+        }
+    }
 }

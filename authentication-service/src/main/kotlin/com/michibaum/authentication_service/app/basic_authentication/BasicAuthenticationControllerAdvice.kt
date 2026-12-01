@@ -1,5 +1,6 @@
 package com.michibaum.authentication_service.app.basic_authentication
 
+import com.michibaum.authentication_service.app.token.TokenController
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
@@ -7,7 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
 
-@RestControllerAdvice(assignableTypes = [ChangePasswordController::class])
+@RestControllerAdvice(assignableTypes = [ChangePasswordController::class, TokenController::class])
 class BasicAuthenticationControllerAdvice {
 
     @ExceptionHandler(InvalidCurrentPasswordException::class)

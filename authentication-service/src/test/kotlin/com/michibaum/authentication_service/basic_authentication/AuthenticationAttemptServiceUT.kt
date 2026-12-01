@@ -3,8 +3,6 @@ package com.michibaum.authentication_service.basic_authentication
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationAttemptService
 import com.michibaum.authentication_service.database.AuthenticationAttempt
 import com.michibaum.authentication_service.database.AuthenticationAttemptRepository
-import com.michibaum.authentication_service.database.JwtEntity
-import com.michibaum.authentication_service.database.JwtRepository
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationAttempt
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationFailure
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationRepository
@@ -19,12 +17,10 @@ class AuthenticationAttemptServiceUT {
 
     private val basicAuthenticationRepository: BasicAuthenticationRepository = mockk()
     private val authenticationAttemptRepository: AuthenticationAttemptRepository = mockk()
-    private val jwtRepository: JwtRepository = mockk()
 
     private val authenticationAttemptService = AuthenticationAttemptService(
         basicAuthenticationRepository,
-        authenticationAttemptRepository,
-        jwtRepository
+        authenticationAttemptRepository
     )
 
     @Test
@@ -63,17 +59,14 @@ class AuthenticationAttemptServiceUT {
     fun `Attempt successful`() {
         val authAttempt = AuthenticationAttempt()
         val basicAuthAttempt = BasicAuthenticationAttempt(authAttempt, "user")
-        val jwtEntity = JwtEntity(jwt = "jws")
-        val basicAuthSuccess = BasicAuthenticationSuccess("userId", jwtEntity, basicAuthAttempt, "user")
+        val basicAuthSuccess = BasicAuthenticationSuccess("userId", basicAuthAttempt, "user")
 
-        every { jwtRepository.save(any()) } returns jwtEntity
         every { basicAuthenticationRepository.delete(any()) } returns Unit
         every { basicAuthenticationRepository.save(any()) } returns basicAuthSuccess
 
-        val result = authenticationAttemptService.attemptSuccessful(basicAuthAttempt, "userId", "jws")
+        val result = authenticationAttemptService.attemptSuccessful(basicAuthAttempt, "userId")
 
         assertEquals(basicAuthSuccess, result)
-        verify { jwtRepository.save(any()) }
         verify { basicAuthenticationRepository.delete(basicAuthAttempt) }
         verify { basicAuthenticationRepository.save(any()) }
     }

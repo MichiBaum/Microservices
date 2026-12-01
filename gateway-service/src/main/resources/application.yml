@@ -18,6 +18,16 @@ public-endpoints:
       request-method: GET
     - raw-path: /actuator/health/liveness
       request-method: GET
+    - raw-path: /api/basic-authentication/authenticate
+      request-method: POST
+    - raw-path: /api/auth/refresh
+      request-method: POST
+    - raw-path: /api/auth/logout
+      request-method: POST
+    - raw-path: /api/register
+      request-method: POST
+    - raw-path: /api/getAuthDetails
+      request-method: GET
 
 spring:
   threads:
