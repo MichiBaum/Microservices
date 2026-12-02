@@ -1,17 +1,67 @@
 package com.michibaum.admin_service.app.domain
 
+import com.fasterxml.jackson.core.JsonParser
+import com.fasterxml.jackson.databind.DeserializationContext
+import com.fasterxml.jackson.databind.JsonMappingException
+import com.fasterxml.jackson.databind.JsonNode
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize
+import com.fasterxml.jackson.databind.deser.std.StdDeserializer
 import com.michibaum.admin_service.app.domain.api.*
-import com.fasterxml.jackson.databind.ObjectMapper
+import com.michibaum.admin_service.app.domain.model.*
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
-import java.net.http.HttpClient
+import java.time.Duration
 
 @Configuration
 class HosttechConfiguration {
 
+    companion object {
+        val DEFAULT_CONNECT_TIMEOUT: Duration = Duration.ofSeconds(10)
+        val DEFAULT_READ_TIMEOUT: Duration = Duration.ofSeconds(30)
+        const val DEFAULT_BASE_URI: String = "https://api.ns1.hosttech.eu"
+    }
+
+    @JsonDeserialize(using = HosttechRecordDeserializer::class)
+    private interface RecordDeserializationMixIn
+
+    internal class HosttechRecordDeserializer : StdDeserializer<Record>(Record::class.java) {
+        override fun deserialize(jp: JsonParser, ctxt: DeserializationContext): Record {
+            val codec = jp.codec
+            val tree: JsonNode = codec.readTree(jp)
+            val recordType = tree.get("type")?.takeIf { !it.isNull }?.asText()
+                ?: throw JsonMappingException.from(jp, "Missing 'type' discriminator field on Hosttech DNS Record")
+
+            val targetClass = when (recordType) {
+                "A" -> ARecord::class.java
+                "AAAA" -> AAAARecord::class.java
+                "CAA" -> CAARecord::class.java
+                "CNAME" -> CNAMERecord::class.java
+                "MX" -> MXRecord::class.java
+                "NS" -> NSRecord::class.java
+                "PTR" -> PTRRecord::class.java
+                "SRV" -> SRVRecord::class.java
+                "TXT" -> TXTRecord::class.java
+                "TLSA" -> TLSARecord::class.java
+                else -> throw JsonMappingException.from(jp, "Unsupported Hosttech DNS Record type: '$recordType'")
+            }
+
+            val instance = codec.treeToValue(tree, targetClass)
+            return Record().apply {
+                actualInstance = instance
+            }
+        }
+    }
+
     @Bean
-    fun hosttechApiClient(objectMapper: ObjectMapper): ApiClient {
-        val client = ApiClient(HttpClient.newBuilder(), objectMapper, "https://api.ns1.hosttech.eu")
+    fun hosttechApiClient(): ApiClient {
+        val mapper = ApiClient.createDefaultObjectMapper().apply {
+            addMixIn(Record::class.java, RecordDeserializationMixIn::class.java)
+        }
+        val client = ApiClient()
+        client.setObjectMapper(mapper)
+        client.updateBaseUri(DEFAULT_BASE_URI)
+        client.setConnectTimeout(DEFAULT_CONNECT_TIMEOUT)
+        client.setReadTimeout(DEFAULT_READ_TIMEOUT)
         client.setRequestInterceptor { builder ->
             HosttechAuthContext.getToken()?.let { token ->
                 builder.header("Authorization", "Bearer $token")

@@ -32,12 +32,18 @@ class HosttechDomainService(
 
                 records.data.orEmpty().forEach { record ->
                     val txtRecord = record.actualInstance
-                    if (txtRecord is TXTRecord && txtRecord.name == "_acme-challenge") {
-                        recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId, txtRecord.id)
+                    if (txtRecord is TXTRecord && isAcmeChallengeRecordName(txtRecord.name)) {
+                        val recordId = txtRecord.id ?: return@forEach
+                        recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId, recordId)
                     }
                 }
             }
         }
     }
-    
+
+    private fun isAcmeChallengeRecordName(name: String?): Boolean {
+        val normalized = name?.lowercase() ?: return false
+        return normalized == "_acme-challenge" || normalized.startsWith("_acme-challenge.")
+    }
+
 }
