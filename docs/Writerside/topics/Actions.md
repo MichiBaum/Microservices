@@ -6,8 +6,10 @@ There are multiple Github actions under ``/.github/workflows``.
 ## contributors.yml (Update contributors in README.md)
 Responsible to update contributors in Readme.md.
 
-## deploy.yml (Build and Publish)
-Responsible to build and publish new docker images.
+## build-and-publish.yaml (Build and Publish)
+Triggered on Git tag pushes (`*`). Runs two parallel jobs:
+- **Docker containers**: Builds the Angular frontend and publishes microservice container images to Docker Hub via Maven Jib (`-Ppublish-image`).
+- **Maven packages**: Publishes the parent POM (`com.michibaum:microservice`) and all 9 libraries and Spring Boot starters (with source JARs via `-Ppublish-packages`) to GitHub Packages (`https://maven.pkg.github.com/MichiBaum/Microservices`).
 
 ## labeler.yml (Pull Request Labeler)
 Responsible to label pull requests with what has changed.

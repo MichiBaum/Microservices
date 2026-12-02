@@ -8,6 +8,7 @@
         <artifactId>microservice</artifactId>
         <groupId>com.michibaum</groupId>
         <version>1.14.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>authentication-service</artifactId>
@@ -16,6 +17,7 @@
     <properties>
         <maven.compiler.source>27</maven.compiler.source>
         <maven.compiler.target>27</maven.compiler.target>
+        <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <dependencies>

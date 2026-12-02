@@ -87,3 +87,56 @@ class MyServiceSitemapUrlProvider(
 ```
 
 Use lightweight ID projections (`SELECT i.id FROM Item i`) rather than loading full JPA entity graphs so sitemap generation remains fast and memory-efficient.
+
+## Consuming Libraries in External Projects
+
+Every release tag publishes the parent POM (`com.michibaum:microservice`) and all 9 libraries and Spring Boot starters (including `-sources.jar`) to **GitHub Packages** at `https://maven.pkg.github.com/MichiBaum/Microservices`.
+
+### 1. Authenticate with GitHub Packages (`~/.m2/settings.xml`)
+
+GitHub Packages requires authentication even for public repositories. Create a GitHub Personal Access Token (Classic) with the `read:packages` scope and configure a server entry in `~/.m2/settings.xml`:
+
+```xml
+<settings>
+    <servers>
+        <server>
+            <id>github-michibaum</id>
+            <username>YOUR_GITHUB_USERNAME</username>
+            <password>ghp_YOUR_READ_PACKAGES_PAT</password>
+        </server>
+    </servers>
+</settings>
+```
+
+### 2. Add the Repository and Dependencies in `pom.xml`
+
+Declare the GitHub Packages repository (with matching `<id>github-michibaum</id>`) and import or reference the desired artifacts:
+
+```xml
+<repositories>
+    <repository>
+        <id>github-michibaum</id>
+        <name>MichiBaum Microservices GitHub Packages</name>
+        <url>https://maven.pkg.github.com/MichiBaum/Microservices</url>
+    </repository>
+</repositories>
+
+<dependencyManagement>
+    <dependencies>
+        <dependency>
+            <groupId>com.michibaum</groupId>
+            <artifactId>microservice</artifactId>
+            <version>1.14.0</version>
+            <type>pom</type>
+            <scope>import</scope>
+        </dependency>
+    </dependencies>
+</dependencyManagement>
+
+<dependencies>
+    <dependency>
+        <groupId>com.michibaum</groupId>
+        <artifactId>spring-boot-starter-discord</artifactId>
+    </dependency>
+</dependencies>
+```

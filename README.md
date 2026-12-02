@@ -41,12 +41,16 @@ There are these microservices:
 - Prometheus Service
 - Jaeger Service
 
-And these libraries:
-- Authentication Library
-- Spring Boot Starter Authentication
-- Permission Library
-- Usermanagement Library
-- Spring Boot Starter Discord
+And these libraries and Spring Boot starters (published to GitHub Packages):
+- Permission Library (`permission-library`)
+- Authentication Library (`authentication-library`)
+- Usermanagement Library (`usermanagement-library`)
+- Chess Play Library (`chess-play-library`)
+- Spring Boot Starter Authentication (`spring-boot-starter-authentication`)
+- Spring Boot Starter Cache (`spring-boot-starter-cache`)
+- Spring Boot Starter Discord (`spring-boot-starter-discord`)
+- Spring Boot Starter Gateway Discovery (`spring-boot-starter-gateway-discovery`)
+- Spring Boot Starter Observability (`spring-boot-starter-observability`)
 
 And these databases:
 - Authentication DB

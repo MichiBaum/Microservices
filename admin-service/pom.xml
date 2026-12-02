@@ -15,6 +15,7 @@
 	<properties>
   <maven.compiler.source>27</maven.compiler.source>
   <maven.compiler.target>27</maven.compiler.target>
+		<maven.deploy.skip>true</maven.deploy.skip>
 		<xstream.version>1.4.21</xstream.version>
 	</properties>
 

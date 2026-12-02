@@ -9,6 +9,8 @@ jobs:
   build:
     name: 'Build and publish docker containers'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -57,3 +59,32 @@ jobs:
         run: |
           chmod +x ./mvnw
           ./mvnw --batch-mode --no-transfer-progress package -Ppublish-image -DskipTests -DdockerHub.username=${{secrets.DOCKER_USERNAME}} -DdockerHub.password=${{secrets.DOCKER_PASSWORD}} -Djib.to.tags=${{ env.DOCKER_TAG }}
+
+  publish-packages:
+    name: 'Build and publish Maven packages'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Java
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: 'temurin'
+          java-version: '27'
+          cache: 'maven'
+          cache-dependency-path: |
+            **/pom.xml
+          check-latest: true
+          server-id: 'github'
+          server-username: 'GITHUB_ACTOR'
+          server-password: 'GITHUB_TOKEN'
+
+      - name: Publish parent POM and libraries to GitHub Packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          chmod +x ./mvnw
+          ./mvnw --batch-mode --no-transfer-progress deploy -Ppublish-packages -DskipTests -pl .,permission-library,usermanagement-library,authentication-library,chess-play-library,spring-boot-starter-authentication,spring-boot-starter-discord,spring-boot-starter-gateway-discovery,spring-boot-starter-cache,spring-boot-starter-observability
