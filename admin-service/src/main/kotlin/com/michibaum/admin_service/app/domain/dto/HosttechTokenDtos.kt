@@ -1,0 +1,19 @@
+package com.michibaum.admin_service.app.domain.dto
+
+import jakarta.validation.constraints.NotBlank
+
+data class SaveHosttechTokenRequestDto(
+    @field:NotBlank
+    val token: String
+) {
+    override fun toString(): String = "SaveHosttechTokenRequestDto(token=[REDACTED])"
+}
+
+data class HosttechTokenStatusDto(
+    val configured: Boolean
+)
+
+data class HosttechErrorResponseDto(
+    val code: String,
+    val message: String
+)

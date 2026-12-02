@@ -8,11 +8,13 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize
 import com.fasterxml.jackson.databind.deser.std.StdDeserializer
 import com.michibaum.admin_service.app.domain.api.*
 import com.michibaum.admin_service.app.domain.model.*
+import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import java.time.Duration
 
 @Configuration
+@EnableConfigurationProperties(HosttechTokenStoreProperties::class)
 class HosttechConfiguration {
 
     companion object {
@@ -53,13 +55,17 @@ class HosttechConfiguration {
     }
 
     @Bean
-    fun hosttechApiClient(): ApiClient {
+    fun hosttechApiClient(
+        @org.springframework.beans.factory.annotation.Value("\${hosttech.api.base-uri:$DEFAULT_BASE_URI}")
+        baseUri: String = DEFAULT_BASE_URI
+    ): ApiClient {
         val mapper = ApiClient.createDefaultObjectMapper().apply {
+            enable(com.fasterxml.jackson.databind.DeserializationFeature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
             addMixIn(Record::class.java, RecordDeserializationMixIn::class.java)
         }
         val client = ApiClient()
         client.setObjectMapper(mapper)
-        client.updateBaseUri(DEFAULT_BASE_URI)
+        client.updateBaseUri(baseUri)
         client.setConnectTimeout(DEFAULT_CONNECT_TIMEOUT)
         client.setReadTimeout(DEFAULT_READ_TIMEOUT)
         client.setRequestInterceptor { builder ->

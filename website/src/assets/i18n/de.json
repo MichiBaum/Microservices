@@ -218,6 +218,58 @@
             "reject": "Abbrechen"
         }
     },
+    "dns": {
+        "acme": {
+            "button": "ACME-Challenge-Einträge entfernen",
+            "confirm-message": "Möchten Sie alle _acme-challenge-TXT-Einträge in allen Ihren Hosttech-DNS-Zonen löschen?",
+            "confirm-title": "ACME-Challenge-Einträge entfernen",
+            "error-detail": "Die ACME-Challenge-Einträge konnten nicht entfernt werden.",
+            "error-summary": "ACME-Bereinigung fehlgeschlagen",
+            "success-detail": "Alle _acme-challenge-TXT-Einträge wurden entfernt.",
+            "success-summary": "ACME-Einträge entfernt"
+        },
+        "loading-status": "Hosttech-Token-Status wird geprüft...",
+        "meta-description": "Verwalten Sie Ihre Hosttech-DNS-Zonen und bereinigen Sie ACME-Challenge-TXT-Einträge sicher.",
+        "tab-title": "DNS-Verwaltung - MichiBaum",
+        "title": "Hosttech-DNS-Verwaltung",
+        "token": {
+            "connected-badge": "Token aktiv (Arbeitsspeicher)",
+            "error-generic": "Ihr Hosttech-API-Token konnte nicht gespeichert werden. Bitte versuchen Sie es erneut.",
+            "error-invalid": "Hosttech hat das angegebene API-Token abgelehnt. Bitte überprüfen Sie das Token.",
+            "error-revoked": "Ihr gespeichertes Hosttech-API-Token wurde abgelehnt oder widerrufen. Bitte geben Sie ein gültiges Token ein.",
+            "error-summary": "Hosttech-Token-Fehler",
+            "error-upstream": "Die Hosttech-API ist derzeit nicht erreichbar. Bitte versuchen Sie es später erneut.",
+            "input-label": "Hosttech-API-Token",
+            "input-placeholder": "Persönliches Hosttech-Zugriffstoken einfügen",
+            "input-required": "Bitte geben Sie Ihr Hosttech-API-Token ein.",
+            "remove-button": "Token löschen",
+            "remove-confirm-message": "Möchten Sie Ihr Hosttech-API-Token jetzt aus dem Arbeitsspeicher des Servers entfernen?",
+            "remove-confirm-title": "Hosttech-Token löschen",
+            "remove-error-detail": "Das Hosttech-Token konnte nicht aus dem Arbeitsspeicher entfernt werden.",
+            "remove-success-detail": "Ihr Hosttech-API-Token wurde aus dem Arbeitsspeicher des Servers entfernt.",
+            "remove-success-summary": "Token gelöscht",
+            "save-button": "Token prüfen & verbinden",
+            "save-success-detail": "Ihr Token wurde bei Hosttech verifiziert und verschlüsselt im Arbeitsspeicher hinterlegt.",
+            "save-success-summary": "Hosttech verbunden",
+            "session-expired-detail": "Ihr Hosttech-Token im Arbeitsspeicher ist abgelaufen oder wurde gelöscht. Bitte erneut eingeben.",
+            "session-expired-summary": "Hosttech-Token erforderlich",
+            "setup-description": "Geben Sie Ihr persönliches Hosttech-DNS-API-Token ein. Es wird gegen Hosttech geprüft, ausschließlich AES-256-GCM-verschlüsselt im Arbeitsspeicher gehalten (niemals in einer Datenbank oder URL gespeichert) und läuft bei Inaktivität automatisch ab.",
+            "setup-title": "Hosttech-API-Token verbinden",
+            "status-error-detail": "Der Status Ihres Hosttech-Tokens konnte nicht abgefragt werden."
+        },
+        "zones": {
+            "dnssec-disabled": "DNSSEC aus",
+            "dnssec-enabled": "DNSSEC aktiv",
+            "email": "Kontakt",
+            "empty": "Für dieses Hosttech-Konto wurden keine DNS-Zonen gefunden.",
+            "error-summary": "Zonen konnten nicht geladen werden",
+            "load-error-detail": "Die DNS-Zonen konnten nicht von Hosttech abgerufen werden.",
+            "loading": "DNS-Zonen werden geladen...",
+            "nameserver": "Nameserver",
+            "refresh-button": "Zonen aktualisieren",
+            "ttl": "TTL"
+        }
+    },
     "donate": {
         "buy-me-a-coffee": "Spende einen Kaffee",
         "github": "Github",

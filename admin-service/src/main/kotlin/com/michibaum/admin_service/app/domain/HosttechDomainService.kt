@@ -1,24 +1,69 @@
 package com.michibaum.admin_service.app.domain
 
 import com.michibaum.admin_service.app.domain.api.*
-import com.michibaum.admin_service.app.domain.model.ApiUserV1ZonesGet200Response
 import com.michibaum.admin_service.app.domain.model.TXTRecord
 import com.michibaum.admin_service.app.domain.model.ZoneWithoutRecords
 import org.springframework.stereotype.Service
 
 @Service
 class HosttechDomainService(
-    val zonesApi: ZonesApi,
-    val recordsApi: RecordsApi,
-    val tokensApi: TokensApi,
-    val toolsApi: ToolsApi,
-    val usersApi: UsersApi,
-    val nameserversetsApi: NameserversetsApi
-){
-    
+    private val zonesApi: ZonesApi,
+    private val recordsApi: RecordsApi,
+    private val tokensApi: TokensApi,
+    private val toolsApi: ToolsApi,
+    private val usersApi: UsersApi,
+    private val nameserversetsApi: NameserversetsApi,
+    private val tokenStore: HosttechTokenStore
+) {
+    companion object {
+        private const val ZONES_PAGE_SIZE = 100
+        private const val MAX_ZONE_PAGES = 50
+    }
+
+    fun verifyAndSaveToken(userId: String, rawToken: String) {
+        val normalized = tokenStore.validateFormat(rawToken)
+        try {
+            HosttechAuthContext.withToken(normalized) {
+                usersApi.apiUserV1MeGet()
+            }
+        } catch (ex: ApiException) {
+            if (ex.code == 401 || ex.code == 403) {
+                throw InvalidHosttechTokenException("Hosttech rejected the provided API token.")
+            }
+            throw UpstreamHosttechException("Failed to verify token with Hosttech API (status ${ex.code}).")
+        }
+        tokenStore.save(userId, normalized)
+    }
+
+    fun getAllZonesForUser(userId: String): List<ZoneWithoutRecords> {
+        val token = tokenStore.requireDecryptedToken(userId)
+        return executeWithUserToken(userId) {
+            getAllZones(token)
+        }
+    }
+
+    fun removeAllAcmeChallengeRecordsForUser(userId: String) {
+        val token = tokenStore.requireDecryptedToken(userId)
+        executeWithUserToken(userId) {
+            removeAllAcmeChallengeRecords(token)
+        }
+    }
+
     fun getAllZones(token: String): List<ZoneWithoutRecords> {
         return HosttechAuthContext.withToken(token) {
-            zonesApi.apiUserV1ZonesGet("*", 100, 0).data.orEmpty()
+            val allZones = mutableListOf<ZoneWithoutRecords>()
+            var offset = 0
+            var page = 0
+            while (page < MAX_ZONE_PAGES) {
+                val batch = zonesApi.apiUserV1ZonesGet("*", ZONES_PAGE_SIZE, offset).data.orEmpty()
+                allZones.addAll(batch)
+                if (batch.size < ZONES_PAGE_SIZE) {
+                    break
+                }
+                offset += ZONES_PAGE_SIZE
+                page++
+            }
+            allZones
         }
     }
 
@@ -41,9 +86,20 @@ class HosttechDomainService(
         }
     }
 
+    private fun <T> executeWithUserToken(userId: String, block: () -> T): T {
+        try {
+            return block()
+        } catch (ex: ApiException) {
+            if (ex.code == 401 || ex.code == 403) {
+                tokenStore.remove(userId)
+                throw InvalidHosttechTokenException("Stored Hosttech API token was rejected or revoked by Hosttech.")
+            }
+            throw UpstreamHosttechException("Hosttech API request failed (status ${ex.code}).")
+        }
+    }
+
     private fun isAcmeChallengeRecordName(name: String?): Boolean {
         val normalized = name?.lowercase() ?: return false
         return normalized == "_acme-challenge" || normalized.startsWith("_acme-challenge.")
     }
-
 }

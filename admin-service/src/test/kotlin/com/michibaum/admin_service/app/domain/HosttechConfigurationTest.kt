@@ -112,4 +112,23 @@ class HosttechConfigurationTest {
             mapper.readValue("""{"id": 1, "type": "UNKNOWN", "name": "www"}""", Record::class.java)
         }
     }
+
+    @Test
+    fun `hosttechApiClient ObjectMapper deserializes ApiUserV1MeGet200Response from both object and array data`() {
+        val mapper = configuration.hosttechApiClient().objectMapper
+
+        val fromObject = mapper.readValue(
+            """{"data":{"id":7,"name":"Michi","username":"michi"}}""",
+            ApiUserV1MeGet200Response::class.java
+        )
+        assertEquals(1, fromObject.data?.size)
+        assertEquals(7, fromObject.data?.first()?.id)
+
+        val fromArray = mapper.readValue(
+            """{"data":[{"id":7,"name":"Michi","username":"michi"}]}""",
+            ApiUserV1MeGet200Response::class.java
+        )
+        assertEquals(1, fromArray.data?.size)
+        assertEquals("Michi", fromArray.data?.first()?.name)
+    }
 }

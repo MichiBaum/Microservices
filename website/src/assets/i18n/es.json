@@ -218,6 +218,58 @@
             "reject": "Cancelar"
         }
     },
+    "dns": {
+        "acme": {
+            "button": "Eliminar registros ACME Challenge",
+            "confirm-message": "¿Desea eliminar todos los registros TXT _acme-challenge en todas sus zonas DNS de Hosttech?",
+            "confirm-title": "Eliminar registros ACME Challenge",
+            "error-detail": "No se pudieron eliminar los registros ACME challenge.",
+            "error-summary": "Error al limpiar ACME",
+            "success-detail": "Se eliminaron todos los registros TXT _acme-challenge.",
+            "success-summary": "Registros ACME eliminados"
+        },
+        "loading-status": "Comprobando el estado del token de Hosttech...",
+        "meta-description": "Gestione sus zonas DNS de Hosttech y limpie de forma segura los registros TXT de desafío ACME.",
+        "tab-title": "Gestión DNS - MichiBaum",
+        "title": "Gestión DNS de Hosttech",
+        "token": {
+            "connected-badge": "Token activo (en memoria)",
+            "error-generic": "No se pudo guardar su token de API de Hosttech. Inténtelo de nuevo.",
+            "error-invalid": "Hosttech rechazó el token de API proporcionado. Verifique el token e inténtelo de nuevo.",
+            "error-revoked": "Su token de API de Hosttech almacenado fue rechazado o revocado. Introduzca un token válido.",
+            "error-summary": "Error del token de Hosttech",
+            "error-upstream": "La API de Hosttech no está disponible actualmente. Inténtelo más tarde.",
+            "input-label": "Token de API de Hosttech",
+            "input-placeholder": "Pegue su token de acceso personal de Hosttech",
+            "input-required": "Por favor, introduzca su token de API de Hosttech.",
+            "remove-button": "Borrar token",
+            "remove-confirm-message": "¿Desea eliminar ahora su token de API de Hosttech de la memoria del servidor?",
+            "remove-confirm-title": "Borrar token de Hosttech",
+            "remove-error-detail": "No se pudo borrar el token de Hosttech de la memoria.",
+            "remove-success-detail": "Su token de API de Hosttech fue eliminado de la memoria del servidor.",
+            "remove-success-summary": "Token borrado",
+            "save-button": "Verificar y conectar token",
+            "save-success-detail": "Su token se verificó con Hosttech y se cifró en la memoria del servidor.",
+            "save-success-summary": "Hosttech conectado",
+            "session-expired-detail": "Su token de Hosttech en memoria expiró o se borró. Vuelva a introducirlo.",
+            "session-expired-summary": "Se requiere token de Hosttech",
+            "setup-description": "Introduzca su token personal de la API DNS de Hosttech. Se verifica ante Hosttech, se cifra con AES-256-GCM únicamente en la memoria del servidor (nunca se guarda en base de datos ni en la URL) y expira automáticamente tras inactividad.",
+            "setup-title": "Conectar su token de API de Hosttech",
+            "status-error-detail": "No se pudo comprobar el estado de su token de Hosttech."
+        },
+        "zones": {
+            "dnssec-disabled": "DNSSEC inactivo",
+            "dnssec-enabled": "DNSSEC activo",
+            "email": "Contacto",
+            "empty": "No se encontraron zonas DNS para esta cuenta de Hosttech.",
+            "error-summary": "Error al cargar zonas",
+            "load-error-detail": "No se pudieron obtener las zonas DNS desde Hosttech.",
+            "loading": "Cargando zonas DNS...",
+            "nameserver": "Servidor de nombres",
+            "refresh-button": "Actualizar zonas",
+            "ttl": "TTL"
+        }
+    },
     "donate": {
         "buy-me-a-coffee": "Invítame a un café",
         "github": "Github",
