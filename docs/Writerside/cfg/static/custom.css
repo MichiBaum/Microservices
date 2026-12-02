@@ -1,0 +1,208 @@
+/* ==========================================================================
+   Microservices Docs — Black, Orange & Yellow Brand Theme
+   Palette derived from website/src/assets/icons/icon-512x512.png
+   ========================================================================== */
+
+:root {
+    /* Brand tokens */
+    --brand-black: #030708;
+    --brand-dark-bg: #0B0E11;
+    --brand-dark-surface: #13171D;
+    --brand-dark-elevated: #1A2029;
+    --brand-orange-deep: #FF5000;
+    --brand-orange: #FF8000;
+    --brand-orange-text-light: #C84B00;
+    --brand-amber: #FFB800;
+    --brand-yellow: #FFE000;
+    --brand-cream: #FFFEDF;
+    --brand-gradient: linear-gradient(90deg, #FF5000 0%, #FF8000 50%, #FFE000 100%);
+
+    /* Header & footer framing (obsidian black in both Light and Dark mode) */
+    --app-header: var(--brand-black);
+    --app-footer: var(--brand-black);
+    --app-footer-vivid-bg: transparent;
+    --app-footer-divider: rgba(255, 128, 0, 0.30);
+    --wh-color-accent-substrate-main-text: #FFFFFF;
+    --wh-color-accent-substrate-secondary-text: rgba(255, 255, 255, 0.80);
+}
+
+:root[data-preset=vivid] {
+    --app-header: var(--brand-black);
+    --app-footer: var(--brand-black);
+    --app-footer-vivid-bg: transparent;
+    --app-footer-divider: rgba(255, 128, 0, 0.30);
+    --wh-color-accent-substrate-main-text: #FFFFFF;
+    --wh-color-accent-substrate-secondary-text: rgba(255, 255, 255, 0.80);
+}
+
+/* Deeper obsidian dark-mode surfaces so orange & yellow accents pop */
+:root.theme-dark,
+:root[data-preset=vivid].theme-dark {
+    --wh-color-bg-main: var(--brand-dark-bg);
+    --wh-color-bg-main-dark: var(--brand-dark-bg);
+    --wh-color-component-bg: var(--brand-dark-surface);
+    --wh-color-dropdown-bg: var(--brand-dark-surface);
+    --wh-color-popup-bg: var(--brand-dark-elevated);
+    --wh-color-border-default-dark: rgba(255, 184, 0, 0.16);
+    --wh-color-border-pale-dark: rgba(255, 184, 0, 0.10);
+}
+
+/* ==========================================================================
+   Header & Footer
+   ========================================================================== */
+
+.app__header,
+.product-starting-page__header {
+    background-color: var(--brand-black);
+    border-bottom: 2px solid transparent;
+    border-image: var(--brand-gradient) 1;
+}
+
+.wh-header__product-name {
+    color: #FFFFFF;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+}
+
+.wh-header__product-logo {
+    border-radius: 6px;
+}
+
+.app__footer {
+    background-color: var(--brand-black);
+    border-top: 2px solid transparent;
+    border-image: var(--brand-gradient) 1;
+}
+
+.app__footer .footer,
+.footer a {
+    --app-link-color: var(--brand-amber);
+    --app-link-color-dark: var(--brand-amber);
+    --app-link-border-color: rgba(255, 184, 0, 0.45);
+    --app-link-border-color-dark: rgba(255, 184, 0, 0.45);
+}
+
+/* ==========================================================================
+   Navigation (Sidebar & Table of Contents)
+   ========================================================================== */
+
+:root.theme-dark .app__sidebar {
+    background-color: var(--brand-dark-bg);
+    border-right-color: rgba(255, 184, 0, 0.12);
+}
+
+.toc-item--selected {
+    border-left: 3px solid var(--brand-orange);
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+}
+
+:root.theme-dark .toc-item--selected {
+    border-left-color: var(--brand-amber);
+}
+
+/* ==========================================================================
+   Topic Title & Article Content
+   ========================================================================== */
+
+.title__backdrop {
+    background-image: linear-gradient(180deg, rgba(255, 128, 0, 0.08), transparent 65%);
+}
+
+:root.theme-dark .title__backdrop {
+    background-image: linear-gradient(180deg, rgba(255, 184, 0, 0.10), transparent 65%);
+}
+
+/* Inline code */
+.article .code,
+.article :not(pre) > code {
+    font-family: "JetBrains Mono", SFMono-Regular, Consolas, "Liberation Mono", Menlo, Courier, monospace;
+    background-color: rgba(255, 128, 0, 0.10);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+}
+
+:root.theme-dark .article .code,
+:root.theme-dark .article :not(pre) > code {
+    background-color: rgba(255, 184, 0, 0.13);
+    color: var(--brand-cream);
+}
+
+/* Fenced code blocks */
+.code-block {
+    border-radius: 8px;
+    border: 1px solid rgba(255, 128, 0, 0.22);
+    overflow: hidden;
+}
+
+:root.theme-dark .code-block,
+.code-block--dark {
+    background-color: var(--brand-dark-surface);
+    border-color: rgba(255, 184, 0, 0.20);
+}
+
+/* Blockquotes & Writerside admonitions (<aside class="prompt" data-type="...">) */
+.article blockquote,
+.article .prompt {
+    border-left: 3px solid var(--brand-orange);
+    background-color: rgba(255, 128, 0, 0.06);
+    padding: 0.75rem 1rem;
+    margin: 1rem 0;
+    border-radius: 0 6px 6px 0;
+}
+
+:root.theme-dark .article blockquote,
+:root.theme-dark .article .prompt {
+    border-left-color: var(--brand-amber);
+    background-color: rgba(255, 184, 0, 0.08);
+}
+
+.prompt__wrapper--type-note,
+.prompt__wrapper--type-tip,
+.prompt__wrapper--type-warning {
+    border-radius: 8px;
+}
+
+.prompt__wrapper--type-tip {
+    border-left: 3px solid var(--brand-orange);
+}
+
+:root.theme-dark .prompt__wrapper--type-tip {
+    border-left-color: var(--brand-amber);
+}
+
+/* Tables */
+.article .table-wrapper {
+    border-radius: 6px;
+}
+
+.article table {
+    border-collapse: collapse;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.article thead th,
+.article tr.ijRowHead th {
+    background-color: rgba(255, 128, 0, 0.10);
+    border-bottom: 2px solid rgba(255, 128, 0, 0.35);
+}
+
+:root.theme-dark .article thead th,
+:root.theme-dark .article tr.ijRowHead th {
+    background-color: rgba(255, 184, 0, 0.12);
+    border-bottom-color: rgba(255, 184, 0, 0.35);
+}
+
+/* ==========================================================================
+   Accessibility (Keyboard Focus — Mobile-First, No Hover Dependency)
+   ========================================================================== */
+
+:focus-visible {
+    outline: 2px solid var(--brand-orange);
+    outline-offset: 2px;
+}
+
+:root.theme-dark :focus-visible {
+    outline-color: var(--brand-yellow);
+}
