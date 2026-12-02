@@ -4,7 +4,14 @@
                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
 
     <variables>
-
+        <primary-color>#FF8000</primary-color>
+        <color-preset>vivid</color-preset>
+        <link-color>#C84B00</link-color>
+        <link-color-dark>#FFB800</link-color-dark>
+        <header-logo>icon-192x192.png</header-logo>
+        <product-web-url>https://michibaum.ch</product-web-url>
+        <custom-favicons>icon-16x16.png,icon-32x32.png,icon-192x192.png,icon-512x512.png</custom-favicons>
+        <custom-css>custom.css</custom-css>
     </variables>
 
     <build-profile instance="s">
@@ -12,5 +19,11 @@
             <noindex-content>false</noindex-content>
         </variables>
     </build-profile>
+
+    <footer>
+        <copyright>MichiBaum</copyright>
+        <social type="github" href="https://github.com/MichiBaum/Microservices">GitHub</social>
+        <link href="https://michibaum.ch">michibaum.ch</link>
+    </footer>
 
 </buildprofiles>
