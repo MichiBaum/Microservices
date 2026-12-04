@@ -3,17 +3,26 @@ name: SonarQube Analysis
 on:
   workflow_dispatch:
   pull_request:
-    types: [opened, synchronize, reopened, labeled, unlabeled]
+    types: [opened, synchronize, reopened, unlabeled]
   push:
     branches:
       - master
       - develop
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: SonarQube Analysis
     runs-on: ubuntu-latest
-    if: ${{ !contains(github.event.pull_request.labels.*.name, 'no-sonarqube') }}
+    permissions:
+      contents: read
+      pull-requests: read
+    if: >-
+      !contains(github.event.pull_request.labels.*.name, 'no-sonarqube') &&
+      (github.event.action != 'unlabeled' || github.event.label.name == 'no-sonarqube')
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -43,5 +52,5 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           chmod +x ./mvnw
-          ./mvnw --batch-mode --no-transfer-progress clean verify -fn -Psonar-report
+          ./mvnw --batch-mode --no-transfer-progress clean verify -Dmaven.test.failure.ignore=true -Psonar-report
           ./mvnw --batch-mode --no-transfer-progress sonar:sonar -Psonar-report -Dsonar.projectKey=MichiBaum_Microservices
