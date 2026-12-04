@@ -1,9 +1,9 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.michibaum.admin_service.app.domain.client.HosttechZone
-import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
+import com.michibaum.admin_service.app.hosttech.client.HosttechZone
+import com.michibaum.admin_service.app.hosttech.dto.AcmeCleanupResultDto
 import com.michibaum.authentication_library.security.jwt.JwtAuthentication
 import io.mockk.every
 import io.mockk.mockk

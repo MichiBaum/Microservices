@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain.client
+package com.michibaum.admin_service.app.hosttech.client
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties
 import com.fasterxml.jackson.annotation.JsonProperty

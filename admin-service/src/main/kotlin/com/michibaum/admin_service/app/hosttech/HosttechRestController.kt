@@ -1,11 +1,11 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
-import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
-import com.michibaum.admin_service.app.domain.dto.HosttechErrorResponseDto
-import com.michibaum.admin_service.app.domain.dto.HosttechTokenStatusDto
-import com.michibaum.admin_service.app.domain.dto.SaveHosttechTokenRequestDto
-import com.michibaum.admin_service.app.domain.dto.ZoneDto
-import com.michibaum.admin_service.app.domain.dto.toDto
+import com.michibaum.admin_service.app.hosttech.dto.AcmeCleanupResultDto
+import com.michibaum.admin_service.app.hosttech.dto.HosttechErrorResponseDto
+import com.michibaum.admin_service.app.hosttech.dto.HosttechTokenStatusDto
+import com.michibaum.admin_service.app.hosttech.dto.SaveHosttechTokenRequestDto
+import com.michibaum.admin_service.app.hosttech.dto.ZoneDto
+import com.michibaum.admin_service.app.hosttech.dto.toDto
 import com.michibaum.authentication_library.security.jwt.JwtAuthentication
 import jakarta.validation.Valid
 import org.slf4j.LoggerFactory

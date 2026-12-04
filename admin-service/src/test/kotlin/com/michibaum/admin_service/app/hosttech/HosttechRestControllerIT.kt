@@ -1,11 +1,11 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
-import com.michibaum.admin_service.app.domain.dto.HosttechTokenStatusDto
-import com.michibaum.admin_service.app.domain.dto.SaveHosttechTokenRequestDto
-import com.michibaum.admin_service.app.domain.dto.ZoneDto
+import com.michibaum.admin_service.app.hosttech.dto.AcmeCleanupResultDto
+import com.michibaum.admin_service.app.hosttech.dto.HosttechTokenStatusDto
+import com.michibaum.admin_service.app.hosttech.dto.SaveHosttechTokenRequestDto
+import com.michibaum.admin_service.app.hosttech.dto.ZoneDto
 import com.michibaum.authentication_library.JwsValidationSuccess
 import com.michibaum.authentication_library.security.jwt.JwsValidator
 import com.michibaum.permission_library.Permissions

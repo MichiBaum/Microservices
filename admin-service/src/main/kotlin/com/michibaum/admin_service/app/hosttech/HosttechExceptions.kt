@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 sealed class HosttechException(
     message: String,

@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain.dto
+package com.michibaum.admin_service.app.hosttech.dto
 
 import jakarta.validation.constraints.NotBlank
 

@@ -1,6 +1,6 @@
-package com.michibaum.admin_service.app.domain.dto
+package com.michibaum.admin_service.app.hosttech.dto
 
-import com.michibaum.admin_service.app.domain.client.HosttechZone
+import com.michibaum.admin_service.app.hosttech.client.HosttechZone
 
 data class ZoneDto(
     val id: Int?,

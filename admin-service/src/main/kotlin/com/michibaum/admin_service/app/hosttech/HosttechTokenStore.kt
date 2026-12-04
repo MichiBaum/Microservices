@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 import com.github.benmanes.caffeine.cache.Cache
 import com.github.benmanes.caffeine.cache.Caffeine

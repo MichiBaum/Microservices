@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain.client
+package com.michibaum.admin_service.app.hosttech.client
 
 import org.springframework.boot.context.properties.ConfigurationProperties
 import java.time.Duration

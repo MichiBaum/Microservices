@@ -1,7 +1,7 @@
-package com.michibaum.admin_service.app.domain.client
+package com.michibaum.admin_service.app.hosttech.client
 
-import com.michibaum.admin_service.app.domain.InvalidHosttechTokenException
-import com.michibaum.admin_service.app.domain.UpstreamHosttechException
+import com.michibaum.admin_service.app.hosttech.InvalidHosttechTokenException
+import com.michibaum.admin_service.app.hosttech.UpstreamHosttechException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.MediaType
 import org.springframework.http.client.JdkClientHttpRequestFactory

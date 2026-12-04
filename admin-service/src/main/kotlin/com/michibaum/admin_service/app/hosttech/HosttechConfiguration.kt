@@ -1,7 +1,7 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
-import com.michibaum.admin_service.app.domain.client.HosttechClient
-import com.michibaum.admin_service.app.domain.client.HosttechClientProperties
+import com.michibaum.admin_service.app.hosttech.client.HosttechClient
+import com.michibaum.admin_service.app.hosttech.client.HosttechClientProperties
 import org.springframework.beans.factory.ObjectProvider
 import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean

@@ -1,9 +1,9 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
-import com.michibaum.admin_service.app.domain.client.HosttechClient
-import com.michibaum.admin_service.app.domain.client.HosttechClientProperties
-import com.michibaum.admin_service.app.domain.client.HosttechRecord
-import com.michibaum.admin_service.app.domain.client.HosttechZone
+import com.michibaum.admin_service.app.hosttech.client.HosttechClient
+import com.michibaum.admin_service.app.hosttech.client.HosttechClientProperties
+import com.michibaum.admin_service.app.hosttech.client.HosttechRecord
+import com.michibaum.admin_service.app.hosttech.client.HosttechZone
 import com.sun.net.httpserver.HttpServer
 import io.mockk.every
 import io.mockk.mockk

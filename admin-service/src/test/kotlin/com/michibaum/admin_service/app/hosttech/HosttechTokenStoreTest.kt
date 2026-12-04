@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 import com.github.benmanes.caffeine.cache.Ticker
 import org.junit.jupiter.api.Assertions.assertEquals

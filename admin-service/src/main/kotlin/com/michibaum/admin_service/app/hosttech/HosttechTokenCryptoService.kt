@@ -1,4 +1,4 @@
-package com.michibaum.admin_service.app.domain
+package com.michibaum.admin_service.app.hosttech
 
 import org.springframework.stereotype.Component
 import java.security.SecureRandom
