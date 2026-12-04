@@ -218,6 +218,60 @@
             "reject": "取消"
         }
     },
+    "dns": {
+        "acme": {
+            "button": "清理 ACME 验证记录",
+            "confirm-message": "确定要删除您所有 Hosttech DNS 区域中的全部 _acme-challenge TXT 记录吗？",
+            "confirm-title": "清理 ACME 验证记录",
+            "error-detail": "无法清理 ACME 验证记录。",
+            "error-summary": "ACME 清理失败",
+            "partial-detail": "已在 {{scannedZones}} 个区域中删除 {{deletedRecords}} 条 _acme-challenge TXT 记录。失败的区域：{{failedZones}}。",
+            "partial-summary": "ACME 清理部分完成",
+            "success-detail": "已在 {{scannedZones}} 个区域中删除 {{deletedRecords}} 条 _acme-challenge TXT 记录。",
+            "success-summary": "ACME 记录已清理"
+        },
+        "loading-status": "正在检查 Hosttech 令牌状态...",
+        "meta-description": "安全地管理您的 Hosttech DNS 区域并清理 ACME 验证 TXT 记录。",
+        "tab-title": "DNS 管理 - MichiBaum",
+        "title": "Hosttech DNS 管理",
+        "token": {
+            "connected-badge": "令牌已激活（仅内存）",
+            "error-generic": "无法保存您的 Hosttech API 令牌，请重试。",
+            "error-invalid": "Hosttech 拒绝了提供的 API 令牌，请检查后重试。",
+            "error-revoked": "已保存的 Hosttech API 令牌已被拒绝或撤销，请重新输入有效令牌。",
+            "error-summary": "Hosttech 令牌错误",
+            "error-upstream": "当前无法连接 Hosttech API，请稍后重试。",
+            "input-label": "Hosttech API 令牌",
+            "input-placeholder": "粘贴您的 Hosttech 个人访问令牌",
+            "input-required": "请输入您的 Hosttech API 令牌。",
+            "remove-button": "清除令牌",
+            "remove-confirm-message": "确定立即从服务器内存中清除您的 Hosttech API 令牌吗？",
+            "remove-confirm-title": "清除 Hosttech 令牌",
+            "remove-error-detail": "无法从内存中清除 Hosttech 令牌。",
+            "remove-success-detail": "您的 Hosttech API 令牌已从服务器内存中清除。",
+            "remove-success-summary": "令牌已清除",
+            "save-button": "验证并连接令牌",
+            "save-success-detail": "您的令牌已通过 Hosttech 验证并在服务器内存中加密保存。",
+            "save-success-summary": "Hosttech 已连接",
+            "session-expired-detail": "内存中的 Hosttech 令牌已过期或被清除，请重新输入。",
+            "session-expired-summary": "需要 Hosttech 令牌",
+            "setup-description": "请输入您的个人 Hosttech DNS API 令牌。令牌将通过 Hosttech 验证，仅使用 AES-256-GCM 加密保存在服务器内存中（绝不写入数据库或 URL），并在闲置后自动过期。",
+            "setup-title": "连接您的 Hosttech API 令牌",
+            "status-error-detail": "无法检查您的 Hosttech 令牌状态。"
+        },
+        "zones": {
+            "dnssec-disabled": "DNSSEC 未启用",
+            "dnssec-enabled": "DNSSEC 已启用",
+            "email": "联系邮箱",
+            "empty": "未在此 Hosttech 账户下找到任何 DNS 区域。",
+            "error-summary": "加载区域失败",
+            "load-error-detail": "无法从 Hosttech 获取 DNS 区域。",
+            "loading": "正在加载 DNS 区域...",
+            "nameserver": "域名服务器",
+            "refresh-button": "刷新区域",
+            "ttl": "TTL"
+        }
+    },
     "donate": {
         "buy-me-a-coffee": "请我喝杯咖啡",
         "github": "Github",

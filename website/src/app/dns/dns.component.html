@@ -1,0 +1,204 @@
+<section class="container mx-auto p-4 max-w-5xl" [attr.aria-label]="'dns.title' | translate">
+  <p-card class="w-full">
+    <ng-template #title>
+      <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <fa-icon [icon]="faGlobe" class="text-primary text-2xl"></fa-icon>
+          <h2 class="text-2xl font-bold text-surface-900 dark:text-surface-0 m-0">
+            {{ 'dns.title' | translate }}
+          </h2>
+        </div>
+        @if (tokenConfigured()) {
+          <p-tag
+            severity="success"
+            [value]="'dns.token.connected-badge' | translate"
+          ></p-tag>
+        }
+      </div>
+    </ng-template>
+
+    <div class="flex flex-col gap-6 my-4" aria-live="polite">
+      @if (initializing()) {
+        <p class="text-surface-600 dark:text-surface-400 m-0">
+          {{ 'dns.loading-status' | translate }}
+        </p>
+      } @else if (!tokenConfigured()) {
+        <!-- Per-user Hosttech API Token Setup -->
+        <div class="p-4 rounded-lg bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 flex flex-col gap-4">
+          <div class="flex items-start gap-3">
+            <fa-icon [icon]="faLock" class="text-primary text-xl mt-1"></fa-icon>
+            <div class="flex flex-col gap-1">
+              <h3 class="text-lg font-semibold text-surface-900 dark:text-surface-0 m-0">
+                {{ 'dns.token.setup-title' | translate }}
+              </h3>
+              <p class="text-sm text-surface-600 dark:text-surface-400 m-0">
+                {{ 'dns.token.setup-description' | translate }}
+              </p>
+            </div>
+          </div>
+
+          <form [formGroup]="tokenForm" (ngSubmit)="onSubmitToken()" class="flex flex-col gap-4 pt-2">
+            <div>
+              <p-floatlabel class="w-full" variant="in">
+                <p-password
+                  inputId="hosttechApiToken"
+                  autocomplete="off"
+                  formControlName="token"
+                  [feedback]="false"
+                  [toggleMask]="true"
+                  class="w-full"
+                  styleClass="w-full"
+                  [placeholder]="'dns.token.input-placeholder' | translate"
+                />
+                <label for="hosttechApiToken" class="text-surface-600 dark:text-surface-400">
+                  {{ 'dns.token.input-label' | translate }}
+                </label>
+              </p-floatlabel>
+              @if (tokenControl.invalid && (tokenControl.dirty || tokenControl.touched)) {
+                <small class="text-red-500 block mt-1">
+                  {{ 'dns.token.input-required' | translate }}
+                </small>
+              }
+            </div>
+
+            <div class="flex justify-end">
+              <p-button
+                type="submit"
+                [label]="'dns.token.save-button' | translate"
+                severity="primary"
+                [loading]="savingToken()"
+                [disabled]="tokenForm.invalid || savingToken()"
+                styleClass="w-full tablet:w-auto"
+                [ariaLabel]="'dns.token.save-button' | translate"
+              >
+                <ng-template #icon>
+                  <fa-icon [icon]="faKey" class="mr-2"></fa-icon>
+                </ng-template>
+              </p-button>
+            </div>
+          </form>
+        </div>
+      } @else {
+        <!-- Connected Actions Toolbar -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-3 w-full tablet:w-auto">
+            <p-button
+              [label]="'dns.zones.refresh-button' | translate"
+              severity="secondary"
+              [loading]="loadingZones()"
+              [disabled]="loadingZones() || removingAcme() || removingToken()"
+              (onClick)="loadZones()"
+              styleClass="w-full tablet:w-auto"
+              [ariaLabel]="'dns.zones.refresh-button' | translate"
+            >
+              <ng-template #icon>
+                <fa-icon [icon]="faRotate" class="mr-2"></fa-icon>
+              </ng-template>
+            </p-button>
+
+            <p-button
+              [label]="'dns.acme.button' | translate"
+              severity="warn"
+              [loading]="removingAcme()"
+              [disabled]="loadingZones() || removingAcme() || removingToken()"
+              (onClick)="confirmRemoveAcmeRecords()"
+              styleClass="w-full tablet:w-auto"
+              [ariaLabel]="'dns.acme.button' | translate"
+            >
+              <ng-template #icon>
+                <fa-icon [icon]="faBroom" class="mr-2"></fa-icon>
+              </ng-template>
+            </p-button>
+          </div>
+
+          <p-button
+            [label]="'dns.token.remove-button' | translate"
+            severity="danger"
+            [outlined]="true"
+            [loading]="removingToken()"
+            [disabled]="loadingZones() || removingAcme() || removingToken()"
+            (onClick)="confirmRemoveToken()"
+            styleClass="w-full tablet:w-auto"
+            [ariaLabel]="'dns.token.remove-button' | translate"
+          >
+            <ng-template #icon>
+              <fa-icon [icon]="faTrash" class="mr-2"></fa-icon>
+            </ng-template>
+          </p-button>
+        </div>
+
+        <!-- Zones Grid -->
+        @if (loadingZones() && zones().length === 0) {
+          <p class="text-surface-600 dark:text-surface-400 m-0">
+            {{ 'dns.zones.loading' | translate }}
+          </p>
+        } @else if (zones().length === 0) {
+          <div class="p-6 rounded-lg bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 text-center">
+            <p class="text-surface-600 dark:text-surface-400 m-0">
+              {{ 'dns.zones.empty' | translate }}
+            </p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 tablet:grid-cols-2 gap-4">
+            @for (zone of zones(); track zone.id ?? zone.name) {
+              <article
+                class="p-4 rounded-lg bg-surface-100 dark:bg-surface-800 border border-surface-200 dark:border-surface-700 flex flex-col gap-3"
+                [attr.aria-label]="zone.name"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <h3
+                    class="text-lg font-semibold text-surface-900 dark:text-surface-0 m-0 truncate"
+                    [title]="zone.name"
+                  >
+                    {{ zone.name }}
+                  </h3>
+                  <p-tag
+                    [severity]="zone.dnssec ? 'success' : 'secondary'"
+                    [value]="(zone.dnssec ? 'dns.zones.dnssec-enabled' : 'dns.zones.dnssec-disabled') | translate"
+                  ></p-tag>
+                </div>
+
+                <dl class="grid grid-cols-1 gap-2 text-sm m-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-bold text-surface-600 dark:text-surface-400">
+                      {{ 'dns.zones.nameserver' | translate }}:
+                    </dt>
+                    <dd
+                      class="m-0 font-mono text-surface-900 dark:text-surface-0 truncate"
+                      [title]="zone.nameserver"
+                    >
+                      {{ zone.nameserver }}
+                    </dd>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-2">
+                    <dt class="font-bold text-surface-600 dark:text-surface-400">
+                      {{ 'dns.zones.ttl' | translate }}:
+                    </dt>
+                    <dd class="m-0 font-mono text-surface-900 dark:text-surface-0">
+                      {{ zone.ttl }}s
+                    </dd>
+                  </div>
+
+                  @if (zone.email) {
+                    <div class="flex items-center justify-between gap-2">
+                      <dt class="font-bold text-surface-600 dark:text-surface-400">
+                        {{ 'dns.zones.email' | translate }}:
+                      </dt>
+                      <dd
+                        class="m-0 text-surface-900 dark:text-surface-0 truncate"
+                        [title]="zone.email"
+                      >
+                        {{ zone.email }}
+                      </dd>
+                    </div>
+                  }
+                </dl>
+              </article>
+            }
+          </div>
+        }
+      }
+    </div>
+  </p-card>
+</section>
