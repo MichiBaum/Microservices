@@ -87,3 +87,58 @@ grafana:
   - any:
     - changed-files:
       - any-glob-to-any-file: [ 'grafana/**' ]
+
+microservices-bom:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['microservices-bom/**']
+
+archunittests:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['archunittests/**']
+
+permission-library:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['permission-library/**']
+
+authentication-library:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['authentication-library/**']
+
+usermanagement-library:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['usermanagement-library/**']
+
+chess-play-library:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['chess-play-library/**']
+
+spring-boot-starter-authentication:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['spring-boot-starter-authentication/**']
+
+spring-boot-starter-cache:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['spring-boot-starter-cache/**']
+
+spring-boot-starter-discord:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['spring-boot-starter-discord/**']
+
+spring-boot-starter-gateway-discovery:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['spring-boot-starter-gateway-discovery/**']
+
+spring-boot-starter-observability:
+  - any:
+    - changed-files:
+      - any-glob-to-any-file: ['spring-boot-starter-observability/**']

@@ -6,6 +6,7 @@
         <groupId>com.michibaum</groupId>
         <artifactId>microservice</artifactId>
         <version>1.14.0-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>fitness-service</artifactId>
@@ -14,6 +15,7 @@
     <properties>
         <maven.compiler.source>27</maven.compiler.source>
         <maven.compiler.target>27</maven.compiler.target>
+        <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
     <dependencies>
@@ -39,7 +41,6 @@
         <dependency>
             <groupId>com.michibaum</groupId>
             <artifactId>spring-boot-starter-cache</artifactId>
-            <version>1.14.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>
@@ -95,12 +96,10 @@
         <dependency>
             <groupId>com.michibaum</groupId>
             <artifactId>spring-boot-starter-discord</artifactId>
-            <version>1.14.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.michibaum</groupId>
             <artifactId>spring-boot-starter-authentication</artifactId>
-            <version>1.14.0-SNAPSHOT</version>
         </dependency>
         <dependency>
             <groupId>com.michibaum</groupId>
@@ -110,7 +109,6 @@
             <groupId>com.michibaum</groupId>
             <artifactId>archunittests</artifactId>
             <scope>test</scope>
-            <version>1.14.0-SNAPSHOT</version>
         </dependency>
 
         <dependency>

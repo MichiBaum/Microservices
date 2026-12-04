@@ -7,6 +7,21 @@
     <version>1.14.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>microservice</name>
+    <url>https://github.com/MichiBaum/Microservices</url>
+
+    <scm>
+        <connection>scm:git:https://github.com/MichiBaum/Microservices.git</connection>
+        <developerConnection>scm:git:git@github.com:MichiBaum/Microservices.git</developerConnection>
+        <url>https://github.com/MichiBaum/Microservices</url>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/MichiBaum/Microservices</url>
+        </repository>
+    </distributionManagement>
 
     <properties>
         <!-- https://spring.io/projects#release-calendar -->
@@ -68,6 +83,10 @@
         <gitflow-plugin.version>1.21.0</gitflow-plugin.version>
         <!-- https://mvnrepository.com/artifact/org.sonarsource.scanner.maven/sonar-maven-plugin -->
         <sonar-maven-plugin.version>5.8.0.7211</sonar-maven-plugin.version>
+        <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-deploy-plugin -->
+        <maven-deploy-plugin.version>3.1.4</maven-deploy-plugin.version>
+        <!-- https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-source-plugin -->
+        <maven-source-plugin.version>3.3.1</maven-source-plugin.version>
     </properties>
 
     <dependencies>
@@ -76,11 +95,6 @@
         <dependency>
             <groupId>org.jetbrains.kotlin</groupId>
             <artifactId>kotlin-stdlib</artifactId>
-            <version>${kotlin.version}</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jetbrains.kotlin</groupId>
-            <artifactId>kotlin-reflect</artifactId>
             <version>${kotlin.version}</version>
         </dependency>
 
@@ -101,6 +115,20 @@
                 <groupId>io.micrometer</groupId>
                 <artifactId>micrometer-bom</artifactId>
                 <version>${micrometer-bom.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains.kotlin</groupId>
+                <artifactId>kotlin-bom</artifactId>
+                <version>${kotlin.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>org.jetbrains.kotlinx</groupId>
+                <artifactId>kotlinx-coroutines-bom</artifactId>
+                <version>${kotlin-coroutines.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -131,18 +159,44 @@
                 <scope>import</scope>
             </dependency>
             <dependency>
-                <groupId>org.jetbrains.kotlin</groupId>
-                <artifactId>kotlin-bom</artifactId>
-                <version>${kotlin.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <groupId>com.michibaum</groupId>
+                <artifactId>permission-library</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
-                <groupId>org.jetbrains.kotlinx</groupId>
-                <artifactId>kotlinx-coroutines-bom</artifactId>
-                <version>${kotlin-coroutines.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <groupId>com.michibaum</groupId>
+                <artifactId>usermanagement-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>authentication-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>chess-play-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-authentication</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-discord</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-gateway-discovery</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-cache</artifactId>
+                <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.michibaum</groupId>
@@ -151,8 +205,9 @@
             </dependency>
             <dependency>
                 <groupId>com.michibaum</groupId>
-                <artifactId>spring-boot-starter-gateway-discovery</artifactId>
+                <artifactId>archunittests</artifactId>
                 <version>${project.version}</version>
+                <scope>test</scope>
             </dependency>
         </dependencies>
     </dependencyManagement>
@@ -180,6 +235,7 @@
     </repositories>
 
     <modules>
+        <module>microservices-bom</module>
         <module>archunittests</module>
         <module>permission-library</module>
         <module>usermanagement-library</module>
@@ -311,9 +367,42 @@
                 </plugins>
             </build>
         </profile>
+        <profile>
+            <id>publish-packages</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <version>${maven-source-plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 
     <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>${maven-deploy-plugin.version}</version>
+                    <configuration>
+                        <deployAtEnd>true</deployAtEnd>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
         <plugins>
             <plugin>
                 <groupId>org.jetbrains.kotlin</groupId>
@@ -321,6 +410,25 @@
                 <version>${kotlin.version}</version>
                 <extensions>true</extensions>
                 <executions>
+                    <execution>
+                        <id>default-kapt</id>
+                        <configuration>
+                            <includeCompileClasspath>false</includeCompileClasspath>
+                            <annotationProcessorPaths>
+                                <annotationProcessorPath>
+                                    <groupId>org.springframework.boot</groupId>
+                                    <artifactId>spring-boot-configuration-processor</artifactId>
+                                    <version>${spring-boot.version}</version>
+                                </annotationProcessorPath>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>default-test-kapt</id>
+                        <configuration>
+                            <includeCompileClasspath>false</includeCompileClasspath>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>compile</id>
                         <phase>compile</phase>
