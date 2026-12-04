@@ -25,7 +25,6 @@
         <dependency>
             <groupId>com.michibaum</groupId>
             <artifactId>permission-library</artifactId>
-            <version>${project.version}</version>
         </dependency>
 
         <dependency>
@@ -59,7 +58,6 @@
         <dependency>
             <groupId>com.michibaum</groupId>
             <artifactId>archunittests</artifactId>
-            <version>${project.version}</version>
             <scope>test</scope>
         </dependency>
 

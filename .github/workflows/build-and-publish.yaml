@@ -82,9 +82,18 @@ jobs:
           server-username: 'GITHUB_ACTOR'
           server-password: 'GITHUB_TOKEN'
 
-      - name: Publish parent POM and libraries to GitHub Packages
+      - name: Verify tag matches Maven version
+        run: |
+          chmod +x ./mvnw
+          TAG="${GITHUB_REF#refs/tags/}"
+          POM_VERSION=$(./mvnw --batch-mode --no-transfer-progress help:evaluate -Dexpression=project.version -q -DforceStdout)
+          if [[ "$TAG" != "$POM_VERSION" || "$POM_VERSION" == *-SNAPSHOT ]]; then
+            echo "::error::Git tag '$TAG' does not match non-snapshot POM version '$POM_VERSION'"
+            exit 1
+          fi
+
+      - name: Publish parent POM, BOM, and libraries to GitHub Packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          chmod +x ./mvnw
-          ./mvnw --batch-mode --no-transfer-progress deploy -Ppublish-packages -DskipTests -pl .,permission-library,usermanagement-library,authentication-library,chess-play-library,spring-boot-starter-authentication,spring-boot-starter-discord,spring-boot-starter-gateway-discovery,spring-boot-starter-cache,spring-boot-starter-observability
+          ./mvnw --batch-mode --no-transfer-progress deploy -Ppublish-packages -Dmaven.test.skip=true -am -pl .,microservices-bom,permission-library,usermanagement-library,authentication-library,chess-play-library,spring-boot-starter-authentication,spring-boot-starter-discord,spring-boot-starter-gateway-discovery,spring-boot-starter-cache,spring-boot-starter-observability

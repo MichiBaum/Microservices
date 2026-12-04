@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.michibaum</groupId>
+    <artifactId>microservices-bom</artifactId>
+    <version>1.14.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>microservices-bom</name>
+    <description>Bill of Materials (BOM) for MichiBaum Microservices libraries and Spring Boot starters</description>
+    <url>https://github.com/MichiBaum/Microservices</url>
+
+    <scm>
+        <connection>scm:git:https://github.com/MichiBaum/Microservices.git</connection>
+        <developerConnection>scm:git:git@github.com:MichiBaum/Microservices.git</developerConnection>
+        <url>https://github.com/MichiBaum/Microservices</url>
+    </scm>
+
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <name>GitHub Packages</name>
+            <url>https://maven.pkg.github.com/MichiBaum/Microservices</url>
+        </repository>
+    </distributionManagement>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>permission-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>usermanagement-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>authentication-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>chess-play-library</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-authentication</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-discord</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-gateway-discovery</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-cache</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.michibaum</groupId>
+                <artifactId>spring-boot-starter-observability</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>3.1.4</version>
+                    <configuration>
+                        <deployAtEnd>true</deployAtEnd>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

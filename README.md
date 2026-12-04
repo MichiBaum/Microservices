@@ -41,7 +41,8 @@ There are these microservices:
 - Prometheus Service
 - Jaeger Service
 
-And these libraries and Spring Boot starters (published to GitHub Packages):
+And these BOM, libraries, and Spring Boot starters (published to GitHub Packages):
+- Microservices BOM (`microservices-bom`)
 - Permission Library (`permission-library`)
 - Authentication Library (`authentication-library`)
 - Usermanagement Library (`usermanagement-library`)

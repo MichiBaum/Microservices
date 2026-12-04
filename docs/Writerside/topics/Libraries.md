@@ -90,7 +90,7 @@ Use lightweight ID projections (`SELECT i.id FROM Item i`) rather than loading f
 
 ## Consuming Libraries in External Projects
 
-Every release tag publishes the parent POM (`com.michibaum:microservice`) and all 9 libraries and Spring Boot starters (including `-sources.jar`) to **GitHub Packages** at `https://maven.pkg.github.com/MichiBaum/Microservices`.
+Every release tag publishes the standalone BOM (`com.michibaum:microservices-bom`), the parent POM (`com.michibaum:microservice`), and all 9 libraries and Spring Boot starters (including `-sources.jar` and `META-INF/spring-configuration-metadata.json`) to **GitHub Packages** at `https://maven.pkg.github.com/MichiBaum/Microservices`.
 
 ### 1. Authenticate with GitHub Packages (`~/.m2/settings.xml`)
 
@@ -110,7 +110,7 @@ GitHub Packages requires authentication even for public repositories. Create a G
 
 ### 2. Add the Repository and Dependencies in `pom.xml`
 
-Declare the GitHub Packages repository (with matching `<id>github-michibaum</id>`) and import or reference the desired artifacts:
+Declare the GitHub Packages repository (with matching `<id>github-michibaum</id>`) and import `com.michibaum:microservices-bom` to manage library versions cleanly without overriding your project's own Spring Boot or Kotlin BOMs:
 
 ```xml
 <repositories>
@@ -125,7 +125,7 @@ Declare the GitHub Packages repository (with matching `<id>github-michibaum</id>
     <dependencies>
         <dependency>
             <groupId>com.michibaum</groupId>
-            <artifactId>microservice</artifactId>
+            <artifactId>microservices-bom</artifactId>
             <version>1.14.0</version>
             <type>pom</type>
             <scope>import</scope>
