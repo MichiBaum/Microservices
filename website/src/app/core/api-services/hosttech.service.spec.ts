@@ -82,9 +82,14 @@ describe('HosttechService', () => {
       }
     ]);
 
-    service.removeAcmeChallengeRecords().subscribe();
+    let cleanupSummary: { scannedZones: number; deletedRecords: number; failedZones: string[] } | undefined;
+    service.removeAcmeChallengeRecords().subscribe((res) => {
+      cleanupSummary = res;
+    });
     const acmeReq = httpMock.expectOne('https://admin.michibaum.ch/api/hosttech/remove-acme-challenge-records');
     expect(acmeReq.request.method).toBe('POST');
-    acmeReq.flush(null);
+    acmeReq.flush({ scannedZones: 1, deletedRecords: 2, failedZones: [] });
+
+    expect(cleanupSummary).toEqual({ scannedZones: 1, deletedRecords: 2, failedZones: [] });
   });
 });

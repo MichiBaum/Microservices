@@ -17,3 +17,9 @@ data class HosttechErrorResponseDto(
     val code: String,
     val message: String
 )
+
+data class AcmeCleanupResultDto(
+    val scannedZones: Int,
+    val deletedRecords: Int,
+    val failedZones: List<String> = emptyList()
+)

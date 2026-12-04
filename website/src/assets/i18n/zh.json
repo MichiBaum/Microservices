@@ -225,7 +225,9 @@
             "confirm-title": "清理 ACME 验证记录",
             "error-detail": "无法清理 ACME 验证记录。",
             "error-summary": "ACME 清理失败",
-            "success-detail": "已删除全部 _acme-challenge TXT 记录。",
+            "partial-detail": "已在 {{scannedZones}} 个区域中删除 {{deletedRecords}} 条 _acme-challenge TXT 记录。失败的区域：{{failedZones}}。",
+            "partial-summary": "ACME 清理部分完成",
+            "success-detail": "已在 {{scannedZones}} 个区域中删除 {{deletedRecords}} 条 _acme-challenge TXT 记录。",
             "success-summary": "ACME 记录已清理"
         },
         "loading-status": "正在检查 Hosttech 令牌状态...",

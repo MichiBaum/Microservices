@@ -1,6 +1,6 @@
 package com.michibaum.admin_service.app.domain.dto
 
-import com.michibaum.admin_service.app.domain.model.ZoneWithoutRecords
+import com.michibaum.admin_service.app.domain.client.HosttechZone
 
 data class ZoneDto(
     val id: Int?,
@@ -12,7 +12,7 @@ data class ZoneDto(
     val dnssecEmail: String?
 )
 
-fun ZoneWithoutRecords.toDto(): ZoneDto = ZoneDto (
+fun HosttechZone.toDto(): ZoneDto = ZoneDto(
     id = id,
     name = name ?: "",
     email = email ?: "",

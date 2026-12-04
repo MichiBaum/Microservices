@@ -165,12 +165,26 @@ export class DnsComponent implements OnInit {
     }
     this.removingAcme.set(true);
     this.hosttechService.removeAcmeChallengeRecords().subscribe({
-      next: () => {
+      next: (result) => {
         this.removingAcme.set(false);
-        this.userInfoService.success(
-          this.translate.instant('dns.acme.success-summary'),
-          this.translate.instant('dns.acme.success-detail')
-        );
+        if (result.failedZones.length > 0) {
+          this.userInfoService.warn(
+            this.translate.instant('dns.acme.partial-summary'),
+            this.translate.instant('dns.acme.partial-detail', {
+              deletedRecords: result.deletedRecords,
+              scannedZones: result.scannedZones,
+              failedZones: result.failedZones.join(', ')
+            })
+          );
+        } else {
+          this.userInfoService.success(
+            this.translate.instant('dns.acme.success-summary'),
+            this.translate.instant('dns.acme.success-detail', {
+              deletedRecords: result.deletedRecords,
+              scannedZones: result.scannedZones
+            })
+          );
+        }
         this.loadZones();
       },
       error: (err: unknown) => {

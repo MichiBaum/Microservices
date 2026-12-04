@@ -225,7 +225,9 @@
             "confirm-title": "Eliminar registros ACME Challenge",
             "error-detail": "No se pudieron eliminar los registros ACME challenge.",
             "error-summary": "Error al limpiar ACME",
-            "success-detail": "Se eliminaron todos los registros TXT _acme-challenge.",
+            "partial-detail": "Se eliminaron {{deletedRecords}} registro(s) TXT _acme-challenge en {{scannedZones}} zona(s). Zonas con errores: {{failedZones}}.",
+            "partial-summary": "Limpieza ACME parcialmente completada",
+            "success-detail": "Se eliminaron {{deletedRecords}} registro(s) TXT _acme-challenge en {{scannedZones}} zona(s).",
             "success-summary": "Registros ACME eliminados"
         },
         "loading-status": "Comprobando el estado del token de Hosttech...",

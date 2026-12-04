@@ -35,12 +35,13 @@ To interact with the Kubernetes API Server securely, `admin-service` uses a dedi
 
 ## Hosttech DNS Integration
 
-The Admin Service integrates with the Hosttech DNS API v1 (`https://api.ns1.hosttech.eu`) via OpenAPI-generated client bindings, allowing multiple users with `ADMIN_SERVICE` permission to inspect their own DNS zones and clean up stale Let's Encrypt `_acme-challenge` TXT records without storing credentials in a database or exposing tokens in URLs.
+The Admin Service integrates with the Hosttech DNS API v1 (`https://api.ns1.hosttech.eu`) via Spring `RestClient` with per-request `Bearer` authentication and Micrometer/OpenTelemetry client tracing, allowing multiple users with `ADMIN_SERVICE` permission to inspect their own DNS zones and clean up stale Let's Encrypt `_acme-challenge` TXT records without storing credentials in a database or exposing tokens in URLs.
 
 ### Per-User In-Memory Encrypted Token Store
 - **Encryption**: User-submitted Hosttech Personal Access Tokens are encrypted in memory using `AES/GCM/NoPadding` (256-bit key, random 12-byte IV per encryption, 128-bit authentication tag) with the authenticated JWT `userId` bound as Additional Authenticated Data (AAD).
 - **Ephemeral Lifecycle**: Ciphertext entries are held in a bounded Caffeine cache (`hosttech.token-store.max-users`, default `100`) with sliding idle expiration (`hosttech.token-store.ttl`, default `8h`). By default, a fresh random 256-bit key is generated at startup (`hosttech.token-store.encryption-key-base64` can optionally be set via secret environment variable).
 - **Live Verification**: When saving a token (`PUT /api/hosttech/token`), `admin-service` verifies the token against Hosttech's `GET /api/user/v1/me` endpoint before storing it.
+- **Bounded Concurrent Cleanup**: ACME cleanup scans zones concurrently on virtual threads bounded by `hosttech.api.max-concurrency` (default `5`) with explicit HTTP timeouts (`hosttech.api.connect-timeout=5s`, `hosttech.api.read-timeout=10s`), isolating transient per-zone errors and treating `404 Not Found` on record deletion idempotently.
 
 ### REST Endpoints
 All endpoints require JWT authentication with the `ADMIN_SERVICE` permission:
@@ -48,7 +49,7 @@ All endpoints require JWT authentication with the `ADMIN_SERVICE` permission:
 - `PUT /api/hosttech/token`: Accepts `{ "token": "<PAT>" }` in the JSON body, verifies it against `/api/user/v1/me`, encrypts it in memory (`204 No Content`), or returns `400 Bad Request` (`INVALID_HOSTTECH_TOKEN`) / `502 Bad Gateway` (`HOSTTECH_UPSTREAM_ERROR`).
 - `DELETE /api/hosttech/token`: Immediately evicts the current user's encrypted token from memory (`204 No Content`).
 - `GET /api/hosttech/zones`: Decrypts the current user's token for the request scope and returns all Hosttech DNS zones (`428 Precondition Required` if no token is configured).
-- `POST /api/hosttech/remove-acme-challenge-records`: Removes `_acme-challenge` and `_acme-challenge.*` TXT records across all zones belonging to the current user (`204 No Content`).
+- `POST /api/hosttech/remove-acme-challenge-records`: Best-effort removes `_acme-challenge` and `_acme-challenge.*` TXT records across all zones belonging to the current user and returns `200 OK` with `{ "scannedZones": number, "deletedRecords": number, "failedZones": string[] }`.
 
 ## Administrative Dashboard
 

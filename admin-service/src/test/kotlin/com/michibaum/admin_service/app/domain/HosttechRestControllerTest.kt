@@ -2,7 +2,8 @@ package com.michibaum.admin_service.app.domain
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
-import com.michibaum.admin_service.app.domain.model.ZoneWithoutRecords
+import com.michibaum.admin_service.app.domain.client.HosttechZone
+import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
 import com.michibaum.authentication_library.security.jwt.JwtAuthentication
 import io.mockk.every
 import io.mockk.mockk
@@ -113,13 +114,14 @@ class HosttechRestControllerTest {
 
     @Test
     fun `allZones returns mapped ZoneDtos for authenticated user`() {
-        val zone = ZoneWithoutRecords(1).apply {
-            name = "michibaum.ch"
-            email = "admin@michibaum.ch"
-            ttl = 3600
-            nameserver = "ns1.hosttech.eu"
+        val zone = HosttechZone(
+            id = 1,
+            name = "michibaum.ch",
+            email = "admin@michibaum.ch",
+            ttl = 3600,
+            nameserver = "ns1.hosttech.eu",
             dnssec = true
-        }
+        )
         every { hosttechDomainService.getAllZonesForUser("user-42") } returns listOf(zone)
 
         mockMvc.perform(
@@ -133,13 +135,19 @@ class HosttechRestControllerTest {
     }
 
     @Test
-    fun `removeAllAcmeChallengeRecords delegates to user-scoped service returning 204`() {
-        every { hosttechDomainService.removeAllAcmeChallengeRecordsForUser("user-42") } returns Unit
+    fun `removeAllAcmeChallengeRecords delegates to user-scoped service returning 200 and summary DTO`() {
+        every {
+            hosttechDomainService.removeAllAcmeChallengeRecordsForUser("user-42")
+        } returns AcmeCleanupResultDto(scannedZones = 4, deletedRecords = 2, failedZones = listOf("broken.ch"))
 
         mockMvc.perform(
             post("/api/hosttech/remove-acme-challenge-records")
                 .principal(jwtAuthFor("user-42"))
-        ).andExpect(status().isNoContent)
+        )
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.scannedZones").value(4))
+            .andExpect(jsonPath("$.deletedRecords").value(2))
+            .andExpect(jsonPath("$.failedZones[0]").value("broken.ch"))
 
         verify(exactly = 1) { hosttechDomainService.removeAllAcmeChallengeRecordsForUser("user-42") }
     }
@@ -148,7 +156,7 @@ class HosttechRestControllerTest {
     fun `allZones returns 502 when upstream Hosttech fails`() {
         every {
             hosttechDomainService.getAllZonesForUser("user-42")
-        } throws UpstreamHosttechException("Hosttech API request failed (status 503).")
+        } throws UpstreamHosttechException("Hosttech API request failed (status 503).", 503)
 
         mockMvc.perform(
             get("/api/hosttech/zones")

@@ -143,3 +143,6 @@ gateway:
       - hosts:
           - "admin.michibaum.*"
         order: 0
+        circuit-breaker:
+          timeout-seconds: 30
+          slow-call-duration-threshold-seconds: 10

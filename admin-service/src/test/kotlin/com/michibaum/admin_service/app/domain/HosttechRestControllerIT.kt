@@ -2,6 +2,7 @@ package com.michibaum.admin_service.app.domain
 
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
 import com.michibaum.admin_service.app.domain.dto.HosttechTokenStatusDto
 import com.michibaum.admin_service.app.domain.dto.SaveHosttechTokenRequestDto
 import com.michibaum.admin_service.app.domain.dto.ZoneDto
@@ -59,21 +60,40 @@ class HosttechRestControllerIT {
             }
             createContext("/api/user/v1/zones") { exchange ->
                 val auth = exchange.requestHeaders.getFirst("Authorization")
-                val body = when (auth) {
-                    "Bearer token-alice" -> """{"data":[{"id":1,"name":"alice.ch","email":"a@alice.ch","ttl":3600,"nameserver":"ns1.hosttech.eu","dnssec":true}]}"""
-                    "Bearer token-bob" -> """{"data":[{"id":2,"name":"bob.ch","email":"b@bob.ch","ttl":3600,"nameserver":"ns1.hosttech.eu","dnssec":false}]}"""
-                    else -> null
-                }
-                if (body != null) {
-                    val bytes = body.toByteArray()
-                    exchange.responseHeaders.add("Content-Type", "application/json")
-                    exchange.sendResponseHeaders(200, bytes.size.toLong())
-                    exchange.responseBody.use { it.write(bytes) }
-                } else {
-                    val err = """{"message":"Unauthenticated."}""".toByteArray()
-                    exchange.responseHeaders.add("Content-Type", "application/json")
-                    exchange.sendResponseHeaders(401, err.size.toLong())
-                    exchange.responseBody.use { it.write(err) }
+                val path = exchange.requestURI.path
+                when {
+                    exchange.requestMethod == "GET" && path == "/api/user/v1/zones" -> {
+                        val body = when (auth) {
+                            "Bearer token-alice" -> """{"data":[{"id":1,"name":"alice.ch","email":"a@alice.ch","ttl":3600,"nameserver":"ns1.hosttech.eu","dnssec":true}]}"""
+                            "Bearer token-bob" -> """{"data":[{"id":2,"name":"bob.ch","email":"b@bob.ch","ttl":3600,"nameserver":"ns1.hosttech.eu","dnssec":false}]}"""
+                            else -> null
+                        }
+                        if (body != null) {
+                            val bytes = body.toByteArray()
+                            exchange.responseHeaders.add("Content-Type", "application/json")
+                            exchange.sendResponseHeaders(200, bytes.size.toLong())
+                            exchange.responseBody.use { it.write(bytes) }
+                        } else {
+                            val err = """{"message":"Unauthenticated."}""".toByteArray()
+                            exchange.responseHeaders.add("Content-Type", "application/json")
+                            exchange.sendResponseHeaders(401, err.size.toLong())
+                            exchange.responseBody.use { it.write(err) }
+                        }
+                    }
+                    exchange.requestMethod == "GET" && path == "/api/user/v1/zones/1/records" && auth == "Bearer token-alice" -> {
+                        val bytes = """{"data":[{"id":10,"type":"TXT","name":"_acme-challenge","text":"tok","ttl":600}]}""".toByteArray()
+                        exchange.responseHeaders.add("Content-Type", "application/json")
+                        exchange.sendResponseHeaders(200, bytes.size.toLong())
+                        exchange.responseBody.use { it.write(bytes) }
+                    }
+                    exchange.requestMethod == "DELETE" && path == "/api/user/v1/zones/1/records/10" && auth == "Bearer token-alice" -> {
+                        exchange.sendResponseHeaders(204, -1)
+                        exchange.close()
+                    }
+                    else -> {
+                        exchange.sendResponseHeaders(404, -1)
+                        exchange.close()
+                    }
                 }
             }
             start()
@@ -129,7 +149,7 @@ class HosttechRestControllerIT {
     }
 
     @Test
-    fun `per-user encrypted token lifecycle isolates users verifies against me endpoint and deletes cleanly`() {
+    fun `per-user encrypted token lifecycle isolates users verifies against me endpoint cleans up ACME records and deletes cleanly`() {
         `when`(jwsValidator.validate(anyString())).thenReturn(JwsValidationSuccess())
 
         val aliceHeaders = bearerHeaders("alice-id")
@@ -206,7 +226,19 @@ class HosttechRestControllerIT {
         assertEquals(HttpStatus.OK, bobZones.statusCode)
         assertEquals(listOf("bob.ch"), bobZones.body!!.map { it.name })
 
-        // 5. Deleting Alice's token leaves Bob unaffected and returns Alice to 428
+        // 5. Alice triggers ACME cleanup and receives 200 OK with AcmeCleanupResultDto
+        val aliceCleanup = testRestTemplate.exchange(
+            "/api/hosttech/remove-acme-challenge-records",
+            HttpMethod.POST,
+            HttpEntity<Void>(aliceHeaders),
+            AcmeCleanupResultDto::class.java
+        )
+        assertEquals(HttpStatus.OK, aliceCleanup.statusCode)
+        assertEquals(1, aliceCleanup.body!!.scannedZones)
+        assertEquals(1, aliceCleanup.body!!.deletedRecords)
+        assertTrue(aliceCleanup.body!!.failedZones.isEmpty())
+
+        // 6. Deleting Alice's token leaves Bob unaffected and returns Alice to 428
         val aliceDelete = testRestTemplate.exchange(
             "/api/hosttech/token",
             HttpMethod.DELETE,

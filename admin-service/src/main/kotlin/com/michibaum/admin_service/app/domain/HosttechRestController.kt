@@ -1,5 +1,6 @@
 package com.michibaum.admin_service.app.domain
 
+import com.michibaum.admin_service.app.domain.dto.AcmeCleanupResultDto
 import com.michibaum.admin_service.app.domain.dto.HosttechErrorResponseDto
 import com.michibaum.admin_service.app.domain.dto.HosttechTokenStatusDto
 import com.michibaum.admin_service.app.domain.dto.SaveHosttechTokenRequestDto
@@ -7,6 +8,7 @@ import com.michibaum.admin_service.app.domain.dto.ZoneDto
 import com.michibaum.admin_service.app.domain.dto.toDto
 import com.michibaum.authentication_library.security.jwt.JwtAuthentication
 import jakarta.validation.Valid
+import org.slf4j.LoggerFactory
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.DeleteMapping
@@ -26,6 +28,8 @@ class HosttechRestController(
     private val hosttechDomainService: HosttechDomainService,
     private val hosttechTokenStore: HosttechTokenStore
 ) {
+    private val logger = LoggerFactory.getLogger(HosttechRestController::class.java)
+
     @GetMapping("/token/status")
     fun tokenStatus(authentication: Authentication?): HosttechTokenStatusDto {
         val userId = requireUserId(authentication)
@@ -47,6 +51,7 @@ class HosttechRestController(
     fun removeToken(authentication: Authentication?) {
         val userId = requireUserId(authentication)
         hosttechTokenStore.remove(userId)
+        logger.info("Removed Hosttech API token for userId={}", userId)
     }
 
     @GetMapping("/zones")
@@ -58,10 +63,9 @@ class HosttechRestController(
     }
 
     @PostMapping("/remove-acme-challenge-records")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun removeAllAcmeChallengeRecords(authentication: Authentication?) {
+    fun removeAllAcmeChallengeRecords(authentication: Authentication?): AcmeCleanupResultDto {
         val userId = requireUserId(authentication)
-        hosttechDomainService.removeAllAcmeChallengeRecordsForUser(userId)
+        return hosttechDomainService.removeAllAcmeChallengeRecordsForUser(userId)
     }
 
     @ExceptionHandler(MissingHosttechTokenException::class)
@@ -82,11 +86,13 @@ class HosttechRestController(
 
     @ExceptionHandler(UpstreamHosttechException::class)
     @ResponseStatus(HttpStatus.BAD_GATEWAY)
-    fun handleUpstreamError(ex: UpstreamHosttechException): HosttechErrorResponseDto =
-        HosttechErrorResponseDto(
+    fun handleUpstreamError(ex: UpstreamHosttechException): HosttechErrorResponseDto {
+        logger.warn("Upstream Hosttech API error (status={}): {}", ex.upstreamStatus, ex.message, ex)
+        return HosttechErrorResponseDto(
             code = "HOSTTECH_UPSTREAM_ERROR",
             message = ex.message ?: "Hosttech API request failed."
         )
+    }
 
     private fun requireUserId(authentication: Authentication?): String =
         (authentication as? JwtAuthentication)

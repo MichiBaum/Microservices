@@ -225,7 +225,9 @@
             "confirm-title": "ACME-Challenge-Einträge entfernen",
             "error-detail": "Die ACME-Challenge-Einträge konnten nicht entfernt werden.",
             "error-summary": "ACME-Bereinigung fehlgeschlagen",
-            "success-detail": "Alle _acme-challenge-TXT-Einträge wurden entfernt.",
+            "partial-detail": "{{deletedRecords}} _acme-challenge-TXT-Einträge in {{scannedZones}} Zonen entfernt. Fehlgeschlagene Zonen: {{failedZones}}.",
+            "partial-summary": "ACME-Bereinigung teilweise abgeschlossen",
+            "success-detail": "{{deletedRecords}} _acme-challenge-TXT-Einträge in {{scannedZones}} Zonen entfernt.",
             "success-summary": "ACME-Einträge entfernt"
         },
         "loading-status": "Hosttech-Token-Status wird geprüft...",

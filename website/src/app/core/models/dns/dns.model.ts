@@ -20,3 +20,9 @@ export interface HosttechErrorResponseDto {
   code?: string;
   message?: string;
 }
+
+export interface AcmeCleanupResultDto {
+  scannedZones: number;
+  deletedRecords: number;
+  failedZones: string[];
+}

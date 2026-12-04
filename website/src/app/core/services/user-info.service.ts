@@ -51,6 +51,18 @@ export class UserInfoService {
   }
 
   /**
+   * Emits a warning message with the specified summary and details.
+   *
+   * @param {string} summary - A brief summary of the warning message.
+   * @param {string} details - A detailed description of the warning message.
+   * @param durationMs
+   * @return {void}
+   */
+  warn(summary: string, details: string, durationMs: number = 5000): void {
+    this._messageEmitter.next({severity: "warn", summary: summary, detail: details, life: durationMs})
+  }
+
+  /**
    * Emits an error message with the provided summary and details.
    *
    * @param {string} summary - A brief summary of the error.

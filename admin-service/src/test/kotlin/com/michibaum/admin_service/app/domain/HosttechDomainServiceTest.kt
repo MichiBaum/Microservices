@@ -1,7 +1,10 @@
 package com.michibaum.admin_service.app.domain
 
-import com.michibaum.admin_service.app.domain.api.*
-import com.michibaum.admin_service.app.domain.model.*
+import com.michibaum.admin_service.app.domain.client.HosttechClient
+import com.michibaum.admin_service.app.domain.client.HosttechClientProperties
+import com.michibaum.admin_service.app.domain.client.HosttechRecord
+import com.michibaum.admin_service.app.domain.client.HosttechZone
+import com.sun.net.httpserver.HttpServer
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -10,40 +13,37 @@ import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import org.springframework.web.client.RestClient
+import java.net.InetSocketAddress
+import java.util.Collections
+import java.util.concurrent.atomic.AtomicInteger
 
 class HosttechDomainServiceTest {
 
-    private val zonesApi = mockk<ZonesApi>()
-    private val recordsApi = mockk<RecordsApi>()
-    private val tokensApi = mockk<TokensApi>()
-    private val toolsApi = mockk<ToolsApi>()
-    private val usersApi = mockk<UsersApi>()
-    private val nameserversetsApi = mockk<NameserversetsApi>()
+    private val hosttechClient = mockk<HosttechClient>().also {
+        every { it.properties } returns HosttechClientProperties()
+    }
     private val storeProps = HosttechTokenStoreProperties()
     private val tokenStore = HosttechTokenStore(storeProps, HosttechTokenCryptoService(storeProps))
 
-    private val service = HosttechDomainService(
-        zonesApi, recordsApi, tokensApi, toolsApi, usersApi, nameserversetsApi, tokenStore
-    )
+    private val service = HosttechDomainService(hosttechClient, tokenStore)
 
     @Test
-    fun `verifyAndSaveToken verifies token via apiUserV1MeGet and stores encrypted token on success`() {
-        var capturedToken: String? = null
-        every { usersApi.apiUserV1MeGet() } answers {
-            capturedToken = HosttechAuthContext.getToken()
-            ApiUserV1MeGet200Response()
-        }
+    fun `verifyAndSaveToken verifies token via HosttechClient and stores encrypted token on success`() {
+        every { hosttechClient.verifyToken("valid-hosttech-token") } returns Unit
 
         service.verifyAndSaveToken("user-1", "  valid-hosttech-token  ")
 
-        assertEquals("valid-hosttech-token", capturedToken)
+        verify(exactly = 1) { hosttechClient.verifyToken("valid-hosttech-token") }
         assertTrue(tokenStore.isConfigured("user-1"))
         assertEquals("valid-hosttech-token", tokenStore.requireDecryptedToken("user-1"))
     }
 
     @Test
     fun `verifyAndSaveToken throws InvalidHosttechTokenException on 401 without storing token`() {
-        every { usersApi.apiUserV1MeGet() } throws ApiException(401, "Unauthenticated")
+        every {
+            hosttechClient.verifyToken("rejected-token")
+        } throws InvalidHosttechTokenException("Hosttech rejected the provided API token.")
 
         val ex = assertThrows(InvalidHosttechTokenException::class.java) {
             service.verifyAndSaveToken("user-401", "rejected-token")
@@ -54,8 +54,10 @@ class HosttechDomainServiceTest {
     }
 
     @Test
-    fun `verifyAndSaveToken throws UpstreamHosttechException on 500 without storing token`() {
-        every { usersApi.apiUserV1MeGet() } throws ApiException(503, "Service Unavailable")
+    fun `verifyAndSaveToken throws UpstreamHosttechException on 503 without storing token`() {
+        every {
+            hosttechClient.verifyToken("valid-but-upstream-down")
+        } throws UpstreamHosttechException("Failed to verify token with Hosttech API (status 503).", 503)
 
         val ex = assertThrows(UpstreamHosttechException::class.java) {
             service.verifyAndSaveToken("user-503", "valid-but-upstream-down")
@@ -72,7 +74,9 @@ class HosttechDomainServiceTest {
         }
 
         tokenStore.save("revoked-user", "revoked-token")
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 0) } throws ApiException(401, "Unauthenticated")
+        every {
+            hosttechClient.getZonesPage("revoked-token", 100, 0)
+        } throws InvalidHosttechTokenException("Stored Hosttech API token was rejected or revoked by Hosttech.")
 
         assertThrows(InvalidHosttechTokenException::class.java) {
             service.getAllZonesForUser("revoked-user")
@@ -81,123 +85,121 @@ class HosttechDomainServiceTest {
     }
 
     @Test
-    fun `getAllZones calls zonesApi and paginates when 100 zones returned`() {
+    fun `getAllZones paginates when 100 zones returned`() {
         val token = "test-token"
-        val firstPage = (1..100).map { ZoneWithoutRecords(it) }
-        val secondPage = listOf(ZoneWithoutRecords(101))
+        val firstPage = (1..100).map { HosttechZone(id = it, name = "zone-$it.ch") }
+        val secondPage = listOf(HosttechZone(id = 101, name = "zone-101.ch"))
 
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 0) } returns ApiUserV1ZonesGet200Response().apply {
-            setData(firstPage)
-        }
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 100) } returns ApiUserV1ZonesGet200Response().apply {
-            setData(secondPage)
-        }
+        every { hosttechClient.getZonesPage(token, 100, 0) } returns firstPage
+        every { hosttechClient.getZonesPage(token, 100, 100) } returns secondPage
 
         val result = service.getAllZones(token)
 
         assertEquals(101, result.size)
-        verify(exactly = 1) { zonesApi.apiUserV1ZonesGet("*", 100, 0) }
-        verify(exactly = 1) { zonesApi.apiUserV1ZonesGet("*", 100, 100) }
+        verify(exactly = 1) { hosttechClient.getZonesPage(token, 100, 0) }
+        verify(exactly = 1) { hosttechClient.getZonesPage(token, 100, 100) }
     }
 
     @Test
-    fun `removeAllAcmeChallengeRecords removes TXT records with _acme-challenge name`() {
+    fun `removeAllAcmeChallengeRecords removes subdomain _acme-challenge records case-insensitively and handles 404 idempotently`() {
         val token = "test-token"
         val zoneId = 123
-        val recordId = 456
+        val zone = HosttechZone(id = zoneId, name = "michibaum.ch")
 
-        val zone = ZoneWithoutRecords(zoneId)
-        val zonesResponse = ApiUserV1ZonesGet200Response().apply {
-            setData(listOf(zone))
-        }
+        val rootAcme = HosttechRecord.TXT(id = 1, name = "_acme-challenge", text = "tok1")
+        val subAcme = HosttechRecord.TXT(id = 2, name = "_acme-challenge.admin", text = "tok2")
+        val alreadyDeletedAcme = HosttechRecord.TXT(id = 3, name = "_ACME-CHALLENGE.api.dev", text = "tok3")
+        val nonMatchingDash = HosttechRecord.TXT(id = 4, name = "_acme-challenge-other", text = "other")
+        val nullIdAcme = HosttechRecord.TXT(id = null, name = "_acme-challenge.nullid", text = "nullid")
 
-        val txtRecord = TXTRecord(recordId, "TXT").apply {
-            setName("_acme-challenge")
-        }
-        val record = Record(txtRecord)
+        every { hosttechClient.getZonesPage(token, 100, 0) } returns listOf(zone)
+        every {
+            hosttechClient.getZoneRecords(token, zoneId.toString(), "TXT")
+        } returns listOf(rootAcme, subAcme, alreadyDeletedAcme, nonMatchingDash, nullIdAcme)
+        every { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 1) } returns true
+        every { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 2) } returns true
+        every { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 3) } returns false
 
-        val recordsResponse = ApiUserV1ZonesZoneIdRecordsGet200Response().apply {
-            setData(listOf(record))
-        }
+        val result = service.removeAllAcmeChallengeRecords(token)
 
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 0) } returns zonesResponse
-        every { recordsApi.apiUserV1ZonesZoneIdRecordsGet(zoneId.toString(), "TXT") } returns recordsResponse
-        every { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), recordId) } returns Unit
+        assertEquals(1, result.scannedZones)
+        assertEquals(2, result.deletedRecords)
+        assertTrue(result.failedZones.isEmpty())
 
-        service.removeAllAcmeChallengeRecords(token)
-
-        verify(exactly = 1) {
-            recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), recordId)
-        }
+        verify(exactly = 1) { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 1) }
+        verify(exactly = 1) { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 2) }
+        verify(exactly = 1) { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 3) }
+        verify(exactly = 0) { hosttechClient.deleteZoneRecord(token, zoneId.toString(), 4) }
     }
 
     @Test
-    fun `removeAllAcmeChallengeRecords ignores non _acme-challenge records`() {
+    fun `removeAllAcmeChallengeRecords isolates partial zone failures and completes remaining zones`() {
         val token = "test-token"
-        val zoneId = 123
+        val zones = listOf(
+            HosttechZone(id = 1, name = "alpha.ch"),
+            HosttechZone(id = 2, name = "rate-limited.ch"),
+            HosttechZone(id = 3, name = "gamma.ch")
+        )
 
-        val zone = ZoneWithoutRecords(zoneId)
-        val zonesResponse = ApiUserV1ZonesGet200Response().apply {
-            setData(listOf(zone))
-        }
+        every { hosttechClient.getZonesPage(token, 100, 0) } returns zones
+        every {
+            hosttechClient.getZoneRecords(token, "1", "TXT")
+        } returns listOf(HosttechRecord.TXT(id = 10, name = "_acme-challenge", text = "a"))
+        every {
+            hosttechClient.getZoneRecords(token, "2", "TXT")
+        } throws UpstreamHosttechException("Hosttech API request failed (status 429).", 429)
+        every {
+            hosttechClient.getZoneRecords(token, "3", "TXT")
+        } returns listOf(HosttechRecord.TXT(id = 30, name = "_acme-challenge.sub", text = "g"))
 
-        val txtRecord = TXTRecord(456, "TXT").apply {
-            setName("other")
-        }
-        val record = Record(txtRecord)
+        every { hosttechClient.deleteZoneRecord(token, "1", 10) } returns true
+        every { hosttechClient.deleteZoneRecord(token, "3", 30) } returns true
 
-        val recordsResponse = ApiUserV1ZonesZoneIdRecordsGet200Response().apply {
-            setData(listOf(record))
-        }
+        val result = service.removeAllAcmeChallengeRecords(token)
 
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 0) } returns zonesResponse
-        every { recordsApi.apiUserV1ZonesZoneIdRecordsGet(zoneId.toString(), "TXT") } returns recordsResponse
-
-        service.removeAllAcmeChallengeRecords(token)
-
-        verify(exactly = 0) {
-            recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(any(), any())
-        }
+        assertEquals(3, result.scannedZones)
+        assertEquals(2, result.deletedRecords)
+        assertEquals(listOf("rate-limited.ch"), result.failedZones)
     }
 
     @Test
-    fun `removeAllAcmeChallengeRecords removes subdomain _acme-challenge records case-insensitively and ignores unrelated prefixes`() {
-        val token = "test-token"
-        val zoneId = 123
+    fun `removeAllAcmeChallengeRecords respects maxConcurrency semaphore bound across virtual threads`() {
+        val maxConcurrency = 3
+        val boundedClient = mockk<HosttechClient>()
+        every { boundedClient.properties } returns HosttechClientProperties(maxConcurrency = maxConcurrency)
 
-        val zone = ZoneWithoutRecords(zoneId)
-        val zonesResponse = ApiUserV1ZonesGet200Response().apply {
-            setData(listOf(zone))
+        val boundedService = HosttechDomainService(boundedClient, tokenStore)
+        val zones = (1..12).map { HosttechZone(id = it, name = "zone-$it.ch") }
+        every { boundedClient.getZonesPage("tok", 100, 0) } returns zones
+
+        val active = AtomicInteger(0)
+        val peak = AtomicInteger(0)
+
+        every { boundedClient.getZoneRecords("tok", any(), "TXT") } answers {
+            val current = active.incrementAndGet()
+            peak.accumulateAndGet(current, ::maxOf)
+            try {
+                Thread.sleep(25)
+                emptyList()
+            } finally {
+                active.decrementAndGet()
+            }
         }
 
-        val rootAcme = Record(TXTRecord(1, "TXT").apply { setName("_acme-challenge") })
-        val subAcme = Record(TXTRecord(2, "TXT").apply { setName("_acme-challenge.admin") })
-        val deepSubAcmeUpper = Record(TXTRecord(3, "TXT").apply { setName("_ACME-CHALLENGE.api.dev") })
-        val nonMatchingDash = Record(TXTRecord(4, "TXT").apply { setName("_acme-challenge-other") })
-        val nullIdAcme = Record(TXTRecord(null, "TXT").apply { setName("_acme-challenge.nullid") })
+        val result = boundedService.removeAllAcmeChallengeRecords("tok")
 
-        val recordsResponse = ApiUserV1ZonesZoneIdRecordsGet200Response().apply {
-            setData(listOf(rootAcme, subAcme, deepSubAcmeUpper, nonMatchingDash, nullIdAcme))
-        }
-
-        every { zonesApi.apiUserV1ZonesGet("*", 100, 0) } returns zonesResponse
-        every { recordsApi.apiUserV1ZonesZoneIdRecordsGet(zoneId.toString(), "TXT") } returns recordsResponse
-        every { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), any()) } returns Unit
-
-        service.removeAllAcmeChallengeRecords(token)
-
-        verify(exactly = 1) { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), 1) }
-        verify(exactly = 1) { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), 2) }
-        verify(exactly = 1) { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), 3) }
-        verify(exactly = 0) { recordsApi.apiUserV1ZonesZoneIdRecordsRecordIdDelete(zoneId.toString(), 4) }
+        assertEquals(12, result.scannedZones)
+        assertEquals(0, result.deletedRecords)
+        assertTrue(result.failedZones.isEmpty())
+        assertTrue(peak.get() in 2..maxConcurrency, "Expected peak concurrency in 2..$maxConcurrency, got ${peak.get()}")
     }
 
     @Test
     fun `verifyAndSaveToken and removeAllAcmeChallengeRecordsForUser work end-to-end over real HTTP`() {
-        val deletedPaths = mutableListOf<String>()
-        val capturedAuthHeaders = mutableListOf<String?>()
+        val deletedPaths = Collections.synchronizedList(mutableListOf<String>())
+        val capturedAuthHeaders = Collections.synchronizedList(mutableListOf<String?>())
 
-        val server = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress(0), 0)
+        val server = HttpServer.create(InetSocketAddress(0), 0)
         try {
             server.createContext("/api/user/v1/me") { exchange ->
                 val authHeader = exchange.requestHeaders.getFirst("Authorization")
@@ -251,19 +253,13 @@ class HosttechDomainServiceTest {
             }
             server.start()
 
-            val config = HosttechConfiguration()
-            val apiClient = config.hosttechApiClient("http://localhost:${server.address.port}")
+            val liveClient = HosttechClient(
+                RestClient.builder(),
+                HosttechClientProperties(baseUri = "http://localhost:${server.address.port}")
+            )
             val liveStoreProps = HosttechTokenStoreProperties()
             val liveTokenStore = HosttechTokenStore(liveStoreProps, HosttechTokenCryptoService(liveStoreProps))
-            val realService = HosttechDomainService(
-                config.zonesApi(apiClient),
-                config.recordsApi(apiClient),
-                config.tokensApi(apiClient),
-                config.toolsApi(apiClient),
-                config.usersApi(apiClient),
-                config.nameserversetsApi(apiClient),
-                liveTokenStore
-            )
+            val realService = HosttechDomainService(liveClient, liveTokenStore)
 
             assertThrows(InvalidHosttechTokenException::class.java) {
                 realService.verifyAndSaveToken("user-live", "wrong-token")
@@ -273,8 +269,11 @@ class HosttechDomainServiceTest {
             realService.verifyAndSaveToken("user-live", "live-test-token")
             assertTrue(liveTokenStore.isConfigured("user-live"))
 
-            realService.removeAllAcmeChallengeRecordsForUser("user-live")
+            val cleanupResult = realService.removeAllAcmeChallengeRecordsForUser("user-live")
 
+            assertEquals(1, cleanupResult.scannedZones)
+            assertEquals(2, cleanupResult.deletedRecords)
+            assertTrue(cleanupResult.failedZones.isEmpty())
             assertEquals(
                 listOf(
                     "/api/user/v1/zones/42/records/10",

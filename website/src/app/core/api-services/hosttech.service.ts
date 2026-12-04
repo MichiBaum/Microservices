@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { EnvironmentConfig } from '../config/environment.config';
 import {
+  AcmeCleanupResultDto,
   HosttechTokenStatusDto,
   SaveHosttechTokenRequestDto,
   ZoneDto
@@ -34,7 +35,7 @@ export class HosttechService {
     return this.http.get<ZoneDto[]>(`${this.baseUrl}/zones`);
   }
 
-  removeAcmeChallengeRecords(): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/remove-acme-challenge-records`, {});
+  removeAcmeChallengeRecords(): Observable<AcmeCleanupResultDto> {
+    return this.http.post<AcmeCleanupResultDto>(`${this.baseUrl}/remove-acme-challenge-records`, {});
   }
 }

@@ -225,7 +225,9 @@
             "confirm-title": "Remove ACME Challenge Records",
             "error-detail": "Failed to remove ACME challenge records.",
             "error-summary": "ACME Cleanup Failed",
-            "success-detail": "All _acme-challenge TXT records were removed.",
+            "partial-detail": "Removed {{deletedRecords}} _acme-challenge TXT record(s) across {{scannedZones}} zone(s). Failed zones: {{failedZones}}.",
+            "partial-summary": "ACME Cleanup Partially Completed",
+            "success-detail": "Removed {{deletedRecords}} _acme-challenge TXT record(s) across {{scannedZones}} zone(s).",
             "success-summary": "ACME Records Removed"
         },
         "loading-status": "Checking Hosttech token status...",

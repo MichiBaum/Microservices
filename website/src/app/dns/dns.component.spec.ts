@@ -24,6 +24,7 @@ describe('DnsComponent', () => {
   let userInfoServiceMock: {
     info: ReturnType<typeof vi.fn>;
     success: ReturnType<typeof vi.fn>;
+    warn: ReturnType<typeof vi.fn>;
     error: ReturnType<typeof vi.fn>;
   };
   let userConfirmationServiceMock: {
@@ -48,11 +49,14 @@ describe('DnsComponent', () => {
       saveToken: vi.fn().mockReturnValue(of(undefined)),
       removeToken: vi.fn().mockReturnValue(of(undefined)),
       getZones: vi.fn().mockReturnValue(of(sampleZones)),
-      removeAcmeChallengeRecords: vi.fn().mockReturnValue(of(undefined))
+      removeAcmeChallengeRecords: vi.fn().mockReturnValue(
+        of({ scannedZones: 1, deletedRecords: 2, failedZones: [] })
+      )
     };
     userInfoServiceMock = {
       info: vi.fn(),
       success: vi.fn(),
+      warn: vi.fn(),
       error: vi.fn()
     };
     userConfirmationServiceMock = {
@@ -88,7 +92,9 @@ describe('DnsComponent', () => {
         },
         acme: {
           'success-summary': 'ACME Records Removed',
-          'success-detail': 'Removed.'
+          'success-detail': 'Removed {{deletedRecords}} record(s) across {{scannedZones}} zone(s).',
+          'partial-summary': 'ACME Cleanup Partially Completed',
+          'partial-detail': 'Removed {{deletedRecords}} across {{scannedZones}} zone(s). Failed: {{failedZones}}.'
         }
       }
     });
@@ -151,7 +157,7 @@ describe('DnsComponent', () => {
     );
   });
 
-  it('confirms and removes ACME challenge records then refreshes zones', async () => {
+  it('confirms and removes ACME challenge records showing summary counts then refreshes zones', async () => {
     hosttechServiceMock.getTokenStatus.mockReturnValue(of({ configured: true }));
     userConfirmationServiceMock.deleteConfirm.mockImplementation((cfg: CustomConfirmation) => {
       cfg.accept?.();
@@ -162,7 +168,26 @@ describe('DnsComponent', () => {
 
     expect(hosttechServiceMock.removeAcmeChallengeRecords).toHaveBeenCalledTimes(1);
     expect(hosttechServiceMock.getZones).toHaveBeenCalledTimes(2);
-    expect(userInfoServiceMock.success).toHaveBeenCalledWith('ACME Records Removed', 'Removed.');
+    expect(userInfoServiceMock.success).toHaveBeenCalledWith(
+      'ACME Records Removed',
+      'Removed 2 record(s) across 1 zone(s).'
+    );
+  });
+
+  it('shows warning toast when ACME cleanup partially fails on one or more zones', async () => {
+    hosttechServiceMock.getTokenStatus.mockReturnValue(of({ configured: true }));
+    hosttechServiceMock.removeAcmeChallengeRecords.mockReturnValue(
+      of({ scannedZones: 3, deletedRecords: 2, failedZones: ['rate-limited.ch'] })
+    );
+
+    await createComponent();
+    component.removeAcmeRecords();
+
+    expect(userInfoServiceMock.warn).toHaveBeenCalledWith(
+      'ACME Cleanup Partially Completed',
+      'Removed 2 across 3 zone(s). Failed: rate-limited.ch.'
+    );
+    expect(userInfoServiceMock.success).not.toHaveBeenCalled();
   });
 
   it('returns to token setup state when server responds 428 Precondition Required (expired in-memory token)', async () => {
