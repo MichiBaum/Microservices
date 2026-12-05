@@ -14,24 +14,18 @@
     <name>archunittests</name>
 
     <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
         <maven.deploy.skip>true</maven.deploy.skip>
-        
-        <archunit.version>1.5.0</archunit.version>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit</artifactId>
-            <version>${archunit.version}</version>
         </dependency>
 
         <dependency>
             <groupId>com.tngtech.archunit</groupId>
             <artifactId>archunit-junit5</artifactId>
-            <version>${archunit.version}</version>
         </dependency>
         
     </dependencies>

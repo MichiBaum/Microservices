@@ -13,17 +13,14 @@
 	<name>admin-service</name>
 
 	<properties>
-		<maven.compiler.source>27</maven.compiler.source>
-		<maven.compiler.target>27</maven.compiler.target>
 		<maven.deploy.skip>true</maven.deploy.skip>
-		<xstream.version>1.4.21</xstream.version>
 	</properties>
 
 	<dependencies>
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-web</artifactId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -126,7 +123,6 @@
 		<dependency>
 			<groupId>io.mockk</groupId>
 			<artifactId>mockk-jvm</artifactId>
-			<version>${mockk.version}</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
@@ -149,7 +145,6 @@
 					<plugin>
 						<groupId>com.google.cloud.tools</groupId>
 						<artifactId>jib-maven-plugin</artifactId>
-						<version>${jib-maven-plugin.version}</version>
 						<configuration>
 							<from>
 								<image>${jib-maven-plugin.image}</image>

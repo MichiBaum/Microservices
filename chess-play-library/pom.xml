@@ -14,11 +14,6 @@
     <artifactId>chess-play-library</artifactId>
     <name>chess-play-library</name>
 
-    <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>

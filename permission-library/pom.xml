@@ -12,11 +12,6 @@
     <artifactId>permission-library</artifactId>
     <name>permission-library</name>
 
-    <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
-    </properties>
-
     <dependencies>
 
     </dependencies>

@@ -15,8 +15,8 @@ import org.springframework.util.StringUtils
 import org.springframework.web.util.UriComponentsBuilder
 
 class AdminClientServletApplicationFactory(
-    val instance: InstanceProperties,
-    val management: ManagementServerProperties,
+    private val instanceProperties: InstanceProperties,
+    private val managementProperties: ManagementServerProperties,
     server: ServerProperties,
     servletContext: ServletContext,
     pathMappedEndpoints: PathMappedEndpoints,
@@ -24,8 +24,8 @@ class AdminClientServletApplicationFactory(
     metadataContributor: MetadataContributor,
     dispatcherServletPath: DispatcherServletPath
 ) : ServletApplicationFactory(
-    instance,
-    management,
+    instanceProperties,
+    managementProperties,
     server,
     servletContext,
     pathMappedEndpoints,
@@ -37,7 +37,7 @@ class AdminClientServletApplicationFactory(
     private val logger: Logger = LoggerFactory.getLogger(AdminClientServletApplicationFactory::class.java)
 
     override fun getManagementBaseUrl(): String {
-        val baseUrl: String? = instance.managementBaseUrl
+        val baseUrl: String? = instanceProperties.managementBaseUrl
 
         if (baseUrl != null && StringUtils.hasText(baseUrl)) {
             logger.info("ManagementBaseUrl is configured to '{}'", baseUrl)
@@ -54,7 +54,7 @@ class AdminClientServletApplicationFactory(
         }
 
         logger.info("ManagementBaseUrl not configured. Trying to resolve it automatically")
-        val ssl = management.ssl
+        val ssl = managementProperties.ssl
         return UriComponentsBuilder.newInstance()
             .scheme(getScheme(ssl))
             .host(getManagementHost())

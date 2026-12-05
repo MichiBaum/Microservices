@@ -15,12 +15,6 @@
     <name>spring-boot-starter-gateway-discovery</name>
     <description>Shared starter for publishing service gateway metadata to Eureka and exposing dynamic sitemap URLs</description>
 
-    <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>com.michibaum</groupId>
@@ -70,7 +64,6 @@
         <dependency>
             <groupId>io.mockk</groupId>
             <artifactId>mockk-jvm</artifactId>
-            <version>${mockk.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

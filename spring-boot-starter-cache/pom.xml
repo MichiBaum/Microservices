@@ -14,12 +14,6 @@
     <artifactId>spring-boot-starter-cache</artifactId>
     <name>spring-boot-starter-cache</name>
 
-    <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.springframework.boot</groupId>
