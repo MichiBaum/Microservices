@@ -45,6 +45,79 @@ The Authentication Service integrates with other microservices through:
 | `authentication.jwt.public-key-base64` | *(empty)* | Base64 X.509 RSA public key (`AUTHENTICATION_JWT_PUBLIC_KEY_BASE64` in Kubernetes; must be paired with `private-key-base64` so 30-day refresh tokens survive pod restarts) |
 | `authentication.jwt.private-key-base64` | *(empty)* | Base64 PKCS#8 RSA private key (`AUTHENTICATION_JWT_PRIVATE_KEY_BASE64` in Kubernetes; if both keys are blank, an ephemeral 4096-bit keypair is generated with a startup warning) |
 
+### Generating JWT RSA Keypairs
+
+`KeysGenerator` expects a matching RSA keypair (`>= 2048` bits; `4096` bits recommended) encoded as:
+- **Public key (`public-key-base64`)**: X.509 `SubjectPublicKeyInfo` (DER, Base64-encoded)
+- **Private key (`private-key-base64`)**: PKCS#8 `PrivateKeyInfo` (DER, Base64-encoded)
+
+> Both single-line Base64 strings and multi-line PEM strings (`-----BEGIN PUBLIC KEY-----` / `-----BEGIN PRIVATE KEY-----`) are accepted. Single-line Base64 without PEM headers is recommended for YAML configuration and Kubernetes secrets. Use `openssl genpkey` rather than legacy `openssl genrsa` so the private key is emitted in PKCS#8 format.
+
+#### Option 1: OpenSSL (Linux / macOS / WSL / Git Bash)
+
+```Bash
+# 1. Generate a 4096-bit RSA PKCS#8 private key in DER format
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -outform DER -out jwt-private.der
+
+# 2. Derive the matching X.509 public key in DER format
+openssl pkey -in jwt-private.der -inform DER -pubout -outform DER -out jwt-public.der
+
+# 3. Print single-line Base64 values
+echo "AUTHENTICATION_JWT_PUBLIC_KEY_BASE64=$(base64 < jwt-public.der | tr -d '\r\n')"
+echo "AUTHENTICATION_JWT_PRIVATE_KEY_BASE64=$(base64 < jwt-private.der | tr -d '\r\n')"
+
+# 4. Remove temporary key files
+rm -f jwt-private.der jwt-public.der
+```
+
+#### Option 2: Java `jshell` (Windows PowerShell)
+
+Using the project's JDK without installing OpenSSL:
+
+```PowerShell
+@'
+var kpg = java.security.KeyPairGenerator.getInstance("RSA");
+kpg.initialize(4096);
+var kp = kpg.generateKeyPair();
+System.out.println("PUBLIC=" + java.util.Base64.getEncoder().encodeToString(kp.getPublic().getEncoded()));
+System.out.println("PRIVATE=" + java.util.Base64.getEncoder().encodeToString(kp.getPrivate().getEncoded()));
+/exit
+'@ | Out-File -Encoding ascii "$env:TEMP\gen-jwt-keys.jsh"
+jshell -q "$env:TEMP\gen-jwt-keys.jsh"
+Remove-Item "$env:TEMP\gen-jwt-keys.jsh"
+```
+
+#### Option 3: Java `jshell` (Linux / macOS / WSL)
+
+```Bash
+jshell -q <<'EOF'
+var kpg = java.security.KeyPairGenerator.getInstance("RSA");
+kpg.initialize(4096);
+var kp = kpg.generateKeyPair();
+System.out.println("PUBLIC=" + java.util.Base64.getEncoder().encodeToString(kp.getPublic().getEncoded()));
+System.out.println("PRIVATE=" + java.util.Base64.getEncoder().encodeToString(kp.getPrivate().getEncoded()));
+/exit
+EOF
+```
+
+#### Where to Configure the Generated Keys
+
+1. **Local Development** (`authentication-service/src/main/resources/application-dev.yml`):
+   ```yaml
+   authentication:
+     jwt:
+       public-key-base64: "<PUBLIC>"
+       private-key-base64: "<PRIVATE>"
+   ```
+2. **Kubernetes** (`kubernetes/secrets/secrets.yaml` in `Secret/microservices-secrets`):
+   ```yaml
+   stringData:
+     AUTHENTICATION_JWT_PUBLIC_KEY_BASE64: "<PUBLIC>"
+     AUTHENTICATION_JWT_PRIVATE_KEY_BASE64: "<PRIVATE>"
+   ```
+
+Downstream microservices fetch the active RSA public key dynamically from `authentication-service` (`GET /api/auth/public-key` via `AuthenticationClient`), so the keypair only needs to be configured on `authentication-service`. Rotating the keypair invalidates previously issued access and refresh tokens, requiring users to sign in again.
+
 ## Security Measures
 
 - Secure password storage using BCrypt hashing and SHA-256 hashing for persisted refresh tokens
