@@ -1,6 +1,5 @@
 package com.michibaum.authentication_service.app.token
 
-import com.fasterxml.jackson.databind.ObjectMapper
 import com.michibaum.authentication_service.TestcontainersConfiguration
 import com.michibaum.authentication_service.app.authentication.AuthenticationResponse
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationDto
@@ -23,6 +22,7 @@ import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
+import tools.jackson.databind.ObjectMapper
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -53,7 +53,7 @@ class TokenControllerIT {
             UserCredentials(
                 userId = userId,
                 username = username,
-                passwordHash = passwordEncoder.encode(password)!!,
+                passwordHash = requireNotNull(passwordEncoder.encode(password)),
                 enabled = true
             )
         )
@@ -164,5 +164,24 @@ class TokenControllerIT {
                 .content(objectMapper.writeValueAsString(RefreshTokenRequest(initialTokens.refreshToken)))
         )
             .andExpect(status().isUnauthorized)
+    }
+
+    @Test
+    fun `should reject oversized refresh token payload with 400 Bad Request`() {
+        val oversized = "a".repeat(4097)
+
+        mockMvc.perform(
+            post("/api/auth/refresh")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(RefreshTokenRequest(oversized)))
+        )
+            .andExpect(status().isBadRequest)
+
+        mockMvc.perform(
+            post("/api/auth/logout")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(LogoutRequest(oversized)))
+        )
+            .andExpect(status().isBadRequest)
     }
 }

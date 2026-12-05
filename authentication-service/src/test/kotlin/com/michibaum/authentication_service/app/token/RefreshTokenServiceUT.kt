@@ -207,4 +207,102 @@ class RefreshTokenServiceUT {
 
         verify(exactly = 1) { refreshTokenRepository.revokeAllByFamilyId(entity.familyId, any()) }
     }
+
+    @Test
+    fun `should execute userDetailsResolver outside active TransactionOperations block`() {
+        var inTransaction = false
+        var committedTransactionsBeforeRemoteCall = 0
+        var committedCount = 0
+        var wasInTransactionDuringRemoteCall: Boolean? = null
+
+        val txManager = mockk<org.springframework.transaction.PlatformTransactionManager> {
+            every { getTransaction(any()) } answers {
+                inTransaction = true
+                org.springframework.transaction.support.SimpleTransactionStatus()
+            }
+            every { commit(any()) } answers {
+                inTransaction = false
+                committedCount++
+            }
+            every { rollback(any()) } answers {
+                inTransaction = false
+            }
+        }
+        val trackingTxOps = org.springframework.transaction.support.TransactionTemplate(txManager)
+
+        val clock = Clock.fixed(currentInstant, ZoneOffset.UTC)
+        val serviceWithTxTracking = RefreshTokenService(
+            authenticationService = authenticationService,
+            refreshTokenRepository = refreshTokenRepository,
+            userCredentialsRepository = userCredentialsRepository,
+            userDetailsResolver = UserDetailsResolver(usermanagementClient),
+            jwtProperties = jwtProperties,
+            clock = clock,
+            transactionOperations = trackingTxOps
+        )
+
+        val savedEntities = mutableMapOf<UUID, RefreshTokenEntity>()
+        every { refreshTokenRepository.save(any()) } answers {
+            val e = firstArg<RefreshTokenEntity>()
+            savedEntities[e.id] = e
+            e
+        }
+        every { refreshTokenRepository.findByIdForUpdate(any()) } answers { savedEntities[firstArg()] }
+        every { userCredentialsRepository.findByUserId("user-1") } returns UserCredentials("user-1", "alice", "hash", enabled = true)
+        every { usermanagementClient.getUserDetailsById("user-1") } answers {
+            wasInTransactionDuringRemoteCall = inTransaction
+            committedTransactionsBeforeRemoteCall = committedCount
+            UserDetailsDto("user-1", setOf("CHESS_SERVICE"))
+        }
+
+        val token = serviceWithTxTracking.issueRefreshToken("user-1", "alice")
+        committedCount = 0
+        val result = serviceWithTxTracking.refresh(token)
+
+        assertInstanceOf(RefreshResult.Success::class.java, result)
+        assertEquals(false, wasInTransactionDuringRemoteCall)
+        assertEquals(1, committedTransactionsBeforeRemoteCall)
+        assertEquals(2, committedCount)
+    }
+
+    @Test
+    fun `should preserve strictly increasing iat_ms across separate service instances even when second pod clock lags`() {
+        val entities = mutableMapOf<UUID, RefreshTokenEntity>()
+        every { refreshTokenRepository.save(any()) } answers {
+            val e = firstArg<RefreshTokenEntity>()
+            entities[e.id] = e
+            e
+        }
+        every { refreshTokenRepository.findByIdForUpdate(any()) } answers { entities[firstArg()] }
+        every { userCredentialsRepository.findByUserId("user-1") } returns UserCredentials("user-1", "alice", "hash", enabled = true)
+        every { usermanagementClient.getUserDetailsById("user-1") } returns UserDetailsDto("user-1", setOf("CHESS_SERVICE"))
+
+        val podAClock = Clock.fixed(Instant.parse("2026-12-01T20:00:05.500Z"), ZoneOffset.UTC)
+        val podBClockLagging = Clock.fixed(Instant.parse("2026-12-01T20:00:05.200Z"), ZoneOffset.UTC)
+
+        val podAService = RefreshTokenService(
+            authenticationService, refreshTokenRepository, userCredentialsRepository,
+            UserDetailsResolver(usermanagementClient), jwtProperties, podAClock
+        )
+        val podBService = RefreshTokenService(
+            authenticationService, refreshTokenRepository, userCredentialsRepository,
+            UserDetailsResolver(usermanagementClient), jwtProperties, podBClockLagging
+        )
+
+        val token1 = RefreshTokenService(
+            authenticationService, refreshTokenRepository, userCredentialsRepository,
+            UserDetailsResolver(usermanagementClient), jwtProperties,
+            Clock.fixed(Instant.parse("2026-12-01T20:00:01.000Z"), ZoneOffset.UTC)
+        ).issueRefreshToken("user-1", "alice")
+
+        // Pod A rotates T1 -> T2 at .500Z
+        val podAResult = assertInstanceOf(RefreshResult.Success::class.java, podAService.refresh(token1))
+        // Pod B (with clock lagging at .200Z) handles grace replay of T1 -> walks T1 -> T2 and mints T3
+        val podBResult = assertInstanceOf(RefreshResult.Success::class.java, podBService.refresh(token1))
+
+        val iat2 = requireNotNull(JwsWrapper(podAResult.response.refreshToken).getIssuedAtMillisOrNull())
+        val iat3 = requireNotNull(JwsWrapper(podBResult.response.refreshToken).getIssuedAtMillisOrNull())
+
+        assertTrue(iat3 > iat2, "Expected Pod B T3 iat_ms ($iat3) > Pod A T2 iat_ms ($iat2) despite lagging clock")
+    }
 }

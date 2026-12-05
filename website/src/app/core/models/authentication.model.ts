@@ -25,8 +25,8 @@ export interface Register {
 
 export interface RegisterResponse {
   state: RegisterState,
-  username: String,
-  email: String
+  username: string,
+  email: string
 }
 export enum RegisterState {
   SUCCESS,

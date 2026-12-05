@@ -40,4 +40,39 @@ class KeysGeneratorUT {
         assertArrayEquals(generated.public.encoded, loaded.public.encoded)
         assertArrayEquals(generated.private.encoded, loaded.private.encoded)
     }
+
+    @Test
+    fun `loads PEM-wrapped multi-line RSA keypair`() {
+        val generated = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val mimeEncoder = Base64.getMimeEncoder(64, "\n".toByteArray())
+        val pemPublic = "-----BEGIN PUBLIC KEY-----\n${mimeEncoder.encodeToString(generated.public.encoded)}\n-----END PUBLIC KEY-----"
+        val pemPrivate = "-----BEGIN PRIVATE KEY-----\n${mimeEncoder.encodeToString(generated.private.encoded)}\n-----END PRIVATE KEY-----"
+
+        val loaded = keysGenerator.keyPair(AuthenticationJwtProperties(publicKeyBase64 = pemPublic, privateKeyBase64 = pemPrivate))
+
+        assertArrayEquals(generated.public.encoded, loaded.public.encoded)
+        assertArrayEquals(generated.private.encoded, loaded.private.encoded)
+    }
+
+    @Test
+    fun `throws IllegalStateException when configured key material is not valid X509 or PKCS8 DER`() {
+        val props = AuthenticationJwtProperties(publicKeyBase64 = "not-a-valid-der-key", privateKeyBase64 = "not-a-valid-der-key")
+        assertThrows(IllegalStateException::class.java) {
+            keysGenerator.keyPair(props)
+        }
+    }
+
+    @Test
+    fun `throws IllegalStateException when public and private keys belong to different keypairs`() {
+        val kp1 = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val kp2 = KeyPairGenerator.getInstance("RSA").apply { initialize(2048) }.generateKeyPair()
+        val props = AuthenticationJwtProperties(
+            publicKeyBase64 = Base64.getEncoder().encodeToString(kp1.public.encoded),
+            privateKeyBase64 = Base64.getEncoder().encodeToString(kp2.private.encoded)
+        )
+
+        assertThrows(IllegalStateException::class.java) {
+            keysGenerator.keyPair(props)
+        }
+    }
 }

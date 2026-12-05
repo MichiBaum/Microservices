@@ -10,6 +10,7 @@ export class PermissionService {
 
 
   getJwt(): JwtPayload | undefined {
+    this.authService.authStateRevision?.();
     const jwt = this.authService.getJwtTokenFromLocalStorage();
     if (jwt) {
       try {
@@ -75,6 +76,7 @@ export class PermissionService {
   }
 
   private hasActiveRefreshSession(): boolean {
+    this.authService.authStateRevision?.();
     return typeof this.authService.hasValidRefreshToken === 'function' && this.authService.hasValidRefreshToken();
   }
 
