@@ -1,4 +1,4 @@
-import {inject, Injectable, OnDestroy} from "@angular/core";
+import {inject, Injectable, OnDestroy, signal} from "@angular/core";
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {
   Authentication,
@@ -37,6 +37,9 @@ export class AuthService implements OnDestroy {
 
   private refreshInProgress$: Observable<AuthenticationResponse> | null = null;
   private proactiveRefreshTimer: ReturnType<typeof setTimeout> | null = null;
+  private readonly sessionRevision = signal(0);
+
+  readonly authStateRevision = this.sessionRevision.asReadonly();
 
   successLoginEmitter = new Subject<void>();
   logoutEmitter = new Subject<void>();
@@ -45,6 +48,7 @@ export class AuthService implements OnDestroy {
     if (event.key !== null && event.key !== this.jwtName && event.key !== this.refreshTokenName) {
       return;
     }
+    this.bumpSessionRevision();
     if (this.isAuthenticated()) {
       if (this.isAdminCookieEnabled() && this.hasValidAccessToken()) {
         this.setJwtAsCookie();
@@ -215,6 +219,7 @@ export class AuthService implements OnDestroy {
   }
 
   isAuthenticated(): boolean {
+    this.sessionRevision();
     return this.hasValidAccessToken() || this.hasValidRefreshToken();
   }
 
@@ -254,7 +259,9 @@ export class AuthService implements OnDestroy {
     const popup = window.open('about:blank', '_blank');
     this.refreshTokens().subscribe({
       next: () => {
+        this.setJwtAsCookie();
         if (popup) {
+          popup.opener = null;
           popup.location.href = url;
         } else {
           window.open(url, '_blank');
@@ -281,16 +288,16 @@ export class AuthService implements OnDestroy {
 
     // Ensure the cookie never exceeds the JWT's valid expiration
     const expires = jwtExpirationDate < maxCookieExpiration ? jwtExpirationDate : maxCookieExpiration;
-    const domain = this.getCookieDomain();
+    const domainAttribute = this.getCookieDomainAttribute();
     const secureFlag = window.location.protocol === 'https:' ? '; Secure' : '';
     localStorage.setItem(this.adminCookieEnabledKey, 'true');
-    document.cookie = `${this.jwtName}=${jwt}; expires=${expires.toUTCString()}; domain=${domain}; path=/; SameSite=Lax${secureFlag}`;
+    document.cookie = `${this.jwtName}=${jwt}; expires=${expires.toUTCString()}${domainAttribute}; path=/; SameSite=Lax${secureFlag}`;
   }
 
   removeAuthCookie() {
     localStorage.removeItem(this.adminCookieEnabledKey);
-    const domain = this.getCookieDomain();
-    document.cookie = `${this.jwtName}=; expires=Thu, 01 Jan 1970 00:00:01 GMT; domain=${domain}; path=/; SameSite=Lax`;
+    const domainAttribute = this.getCookieDomainAttribute();
+    document.cookie = `${this.jwtName}=; expires=Thu, 01 Jan 1970 00:00:01 GMT${domainAttribute}; path=/; SameSite=Lax`;
   }
 
   private executeWithCrossTabLock(
@@ -307,6 +314,12 @@ export class AuthService implements OnDestroy {
           latestAccess &&
           !this.isTokenExpired(latestAccess, 10)
         ) {
+          if (this.isAdminCookieEnabled()) {
+            this.setJwtAsCookie();
+          }
+          this.scheduleProactiveRefresh();
+          this.bumpSessionRevision();
+          this.successLoginEmitter.next();
           const decoded = this.decodeJwtSafe(latestAccess);
           subscriber.next({
             username: decoded?.sub ?? '',
@@ -379,6 +392,7 @@ export class AuthService implements OnDestroy {
           incomingIssuedAtMs < existingIssuedAtMs
         ) {
           this.scheduleProactiveRefresh();
+          this.bumpSessionRevision();
           return;
         }
       }
@@ -391,6 +405,7 @@ export class AuthService implements OnDestroy {
       this.setJwtAsCookie();
     }
     this.scheduleProactiveRefresh();
+    this.bumpSessionRevision();
   }
 
   private scheduleProactiveRefresh() {
@@ -458,11 +473,25 @@ export class AuthService implements OnDestroy {
     localStorage.removeItem(this.jwtName);
     localStorage.removeItem(this.refreshTokenName);
     this.removeAuthCookie();
+    this.bumpSessionRevision();
     this.logoutEmitter.next();
   }
 
-  private getCookieDomain(): string {
+  private bumpSessionRevision() {
+    this.sessionRevision.update(version => version + 1);
+  }
+
+  private getCookieDomainAttribute(): string {
     const hostname = window.location.hostname;
-    return hostname.startsWith('.') ? hostname : '.' + hostname;
+    if (
+      !hostname ||
+      hostname === 'localhost' ||
+      /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname) ||
+      hostname.includes(':')
+    ) {
+      return '';
+    }
+    const domain = hostname.startsWith('.') ? hostname : `.${hostname}`;
+    return `; domain=${domain}`;
   }
 }

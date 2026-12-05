@@ -26,6 +26,9 @@ class RefreshTokenEntity(
     @Column(name = "username", nullable = false)
     val username: String,
 
+    @Column(name = "issued_at_ms", nullable = false)
+    val issuedAtMillis: Long,
+
     @Column(name = "expires_at", nullable = false)
     val expiresAt: LocalDateTime,
 

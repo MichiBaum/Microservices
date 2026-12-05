@@ -1,6 +1,8 @@
 import {
     Directive,
-    inject, input, OnInit,
+    effect,
+    inject,
+    input,
     TemplateRef,
     ViewContainerRef
 } from '@angular/core';
@@ -10,27 +12,28 @@ import {Permissions} from "../config/permissions";
 @Directive({
   selector: '[hasPermissions]'
 })
-export class HasPermissionsDirective implements OnInit{
-    private readonly permissionService = inject(PermissionService)
+export class HasPermissionsDirective {
+    private readonly permissionService = inject(PermissionService);
+    private readonly templateRef = inject(TemplateRef<unknown>);
+    private readonly viewContainer = inject(ViewContainerRef);
+    private hasView = false;
 
-    hasPermissions = input<Permissions[]>([])
+    hasPermissions = input<Permissions[]>([]);
 
-    constructor(
-        private templateRef: TemplateRef<any>,
-        private viewContainer: ViewContainerRef
-    ) {
-    }
-
-    ngOnInit(): void {
-        this.updateView(this.hasPermissions())
+    constructor() {
+        effect(() => {
+            this.updateView(this.hasPermissions());
+        });
     }
 
     private updateView(permissions: Permissions[]) {
-        const hasPermissions = this.permissionService.hasAnyOf(permissions)
-        if (hasPermissions) {
+        const allowed = permissions.length > 0 && this.permissionService.hasAnyOf(permissions);
+        if (allowed && !this.hasView) {
             this.viewContainer.createEmbeddedView(this.templateRef);
-        } else {
+            this.hasView = true;
+        } else if (!allowed && this.hasView) {
             this.viewContainer.clear();
+            this.hasView = false;
         }
     }
 

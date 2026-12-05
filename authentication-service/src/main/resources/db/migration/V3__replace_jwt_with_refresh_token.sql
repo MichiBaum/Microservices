@@ -10,6 +10,7 @@ create table refresh_token (
     family_id uuid not null,
     user_id varchar(255) not null,
     username varchar(255) not null,
+    issued_at_ms bigint not null,
     expires_at datetime(6) not null,
     created_at datetime(6) not null,
     revoked_at datetime(6),
