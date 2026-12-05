@@ -235,7 +235,6 @@
     </repositories>
 
     <modules>
-        <module>microservices-bom</module>
         <module>archunittests</module>
         <module>permission-library</module>
         <module>usermanagement-library</module>
@@ -256,6 +255,7 @@
         <module>vpn-service</module>
         <module>spring-boot-starter-cache</module>
         <module>spring-boot-starter-observability</module>
+        <module>microservices-bom</module>
     </modules>
 
     <profiles>

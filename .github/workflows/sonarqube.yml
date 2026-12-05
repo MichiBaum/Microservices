@@ -62,8 +62,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         run: |
           chmod +x ./mvnw
-          ./mvnw --batch-mode --no-transfer-progress clean verify -Dmaven.test.failure.ignore=true -Psonar-report
-          ./mvnw --batch-mode --no-transfer-progress sonar:sonar -Psonar-report -Dsonar.projectKey=MichiBaum_Microservices
+          ./mvnw --batch-mode --no-transfer-progress clean verify sonar:sonar -Dmaven.test.failure.ignore=true -Psonar-report -Dsonar.projectKey=MichiBaum_Microservices
 
       - name: Clean local Maven repository before cache save
         if: always() && steps.cache-maven.outputs.cache-hit != 'true'
