@@ -110,9 +110,6 @@ jobs:
           distribution: 'temurin'
           java-version: '27'
           check-latest: true
-          server-id: 'github'
-          server-username: 'GITHUB_ACTOR'
-          server-password: 'GITHUB_TOKEN'
 
       - name: Restore Maven packages
         id: cache-maven
