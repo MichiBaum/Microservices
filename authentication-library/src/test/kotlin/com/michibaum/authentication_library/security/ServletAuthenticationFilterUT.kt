@@ -81,4 +81,40 @@ class ServletAuthenticationFilterUT {
         verify(filterChain, never()).doFilter(request, response)
         assertEquals(HttpStatus.UNAUTHORIZED.value(), response.status)
     }
+
+    @Test
+    fun `should continue filter chain unauthenticated when ignoreFailureMatcher matches request`() {
+        val authenticationManager = mock(AuthenticationManager::class.java)
+        val converter = AuthenticationConverter { throw InvalidJwtException("Stale cookie JWT") }
+
+        val filter = ServletAuthenticationFilter(
+            authenticationManager = authenticationManager,
+            converters = listOf(converter),
+            publicEndpointResolver = null,
+            ignoreFailureMatcher = { req -> !req.servletPath.startsWith("/actuator") }
+        )
+
+        val spaRequest = MockHttpServletRequest("GET", "/").apply {
+            servletPath = "/"
+        }
+        val spaResponse = MockHttpServletResponse()
+        val filterChain = mock(FilterChain::class.java)
+
+        filter.doFilter(spaRequest, spaResponse, filterChain)
+
+        verify(filterChain).doFilter(spaRequest, spaResponse)
+        assertEquals(HttpStatus.OK.value(), spaResponse.status)
+        assertNull(SecurityContextHolder.getContext().authentication)
+
+        val actuatorRequest = MockHttpServletRequest("GET", "/actuator/info").apply {
+            servletPath = "/actuator/info"
+        }
+        val actuatorResponse = MockHttpServletResponse()
+        val actuatorChain = mock(FilterChain::class.java)
+
+        filter.doFilter(actuatorRequest, actuatorResponse, actuatorChain)
+
+        verify(actuatorChain, never()).doFilter(actuatorRequest, actuatorResponse)
+        assertEquals(HttpStatus.UNAUTHORIZED.value(), actuatorResponse.status)
+    }
 }

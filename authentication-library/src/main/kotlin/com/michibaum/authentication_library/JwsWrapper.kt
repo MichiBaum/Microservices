@@ -14,7 +14,7 @@ class JwsWrapper(payload: String) {
 
     fun getUserIdOrNull(): String? {
         return jws
-            .getClaim("userId")
+            .getClaim(JwtClaimConstants.USER_ID_CLAIM)
             .asString()
     }
 
@@ -24,7 +24,7 @@ class JwsWrapper(payload: String) {
 
     fun getPermissions(): List<Permissions> {
         return jws
-            .getClaim("permissions")
+            .getClaim(JwtClaimConstants.PERMISSIONS_CLAIM)
             .asArray(String::class.java)
             ?.map { Permissions.valueOf(it) }
             ?: emptyList()
@@ -32,12 +32,19 @@ class JwsWrapper(payload: String) {
 
     fun getTokenTypeOrNull(): String? {
         return jws
-            .getClaim("token_type")
+            .getClaim(JwtClaimConstants.TOKEN_TYPE_CLAIM)
             .asString()
     }
 
     fun getJwtIdOrNull(): String? {
         return jws.id
+    }
+
+    fun getIssuedAtMillisOrNull(): Long? {
+        return jws
+            .getClaim(JwtClaimConstants.ISSUED_AT_MS_CLAIM)
+            .asLong()
+            ?: jws.issuedAtAsInstant?.toEpochMilli()
     }
 
 }

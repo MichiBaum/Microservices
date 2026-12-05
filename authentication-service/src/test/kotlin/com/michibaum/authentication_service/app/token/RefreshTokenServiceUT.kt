@@ -1,7 +1,9 @@
 package com.michibaum.authentication_service.app.token
 
 import com.auth0.jwt.algorithms.Algorithm
+import com.michibaum.authentication_library.JwsWrapper
 import com.michibaum.authentication_service.app.authentication.AuthenticationService
+import com.michibaum.authentication_service.app.authentication.UserDetailsResolver
 import com.michibaum.authentication_service.config.AuthenticationJwtProperties
 import com.michibaum.authentication_service.database.RefreshTokenEntity
 import com.michibaum.authentication_service.database.RefreshTokenRepository
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertInstanceOf
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import java.security.KeyPairGenerator
@@ -67,7 +70,7 @@ class RefreshTokenServiceUT {
             authenticationService = authenticationService,
             refreshTokenRepository = refreshTokenRepository,
             userCredentialsRepository = userCredentialsRepository,
-            usermanagementClient = usermanagementClient,
+            userDetailsResolver = UserDetailsResolver(usermanagementClient),
             jwtProperties = jwtProperties,
             clock = clock
         )
@@ -139,7 +142,7 @@ class RefreshTokenServiceUT {
     }
 
     @Test
-    fun `should allow recovery within 10s grace period without revoking family`() {
+    fun `should allow recovery across 3 concurrent tabs within 10s grace period with strictly monotonic iat_ms`() {
         val entities = mutableMapOf<UUID, RefreshTokenEntity>()
         every { refreshTokenRepository.save(any()) } answers {
             val e = firstArg<RefreshTokenEntity>()
@@ -152,13 +155,23 @@ class RefreshTokenServiceUT {
 
         val token1 = refreshTokenService.issueRefreshToken("user-1", "alice")
         currentInstant = currentInstant.plusSeconds(30)
-        val firstRefresh = refreshTokenService.refresh(token1)
-        assertInstanceOf(RefreshResult.Success::class.java, firstRefresh)
 
-        // Second tab replays token1 2 seconds later (within 10s grace window)
-        currentInstant = currentInstant.plusSeconds(2)
-        val secondRefresh = refreshTokenService.refresh(token1)
-        assertInstanceOf(RefreshResult.Success::class.java, secondRefresh)
+        // Tab A rotates T1 -> T2
+        val firstRefresh = assertInstanceOf(RefreshResult.Success::class.java, refreshTokenService.refresh(token1))
+        // Tab B replays T1 in the exact same millisecond -> walks T1 -> T2 and rotates T2 -> T3
+        val secondRefresh = assertInstanceOf(RefreshResult.Success::class.java, refreshTokenService.refresh(token1))
+        // Tab C replays T1 200ms later (within 10s grace) -> walks T1 -> T2 -> T3 and rotates T3 -> T4
+        currentInstant = currentInstant.plusMillis(200)
+        val thirdRefresh = assertInstanceOf(RefreshResult.Success::class.java, refreshTokenService.refresh(token1))
+
+        val iat1 = JwsWrapper(token1).getIssuedAtMillisOrNull()!!
+        val iat2 = JwsWrapper(firstRefresh.response.refreshToken).getIssuedAtMillisOrNull()!!
+        val iat3 = JwsWrapper(secondRefresh.response.refreshToken).getIssuedAtMillisOrNull()!!
+        val iat4 = JwsWrapper(thirdRefresh.response.refreshToken).getIssuedAtMillisOrNull()!!
+
+        assertTrue(iat1 < iat2, "Expected T2 iat_ms ($iat2) > T1 iat_ms ($iat1)")
+        assertTrue(iat2 < iat3, "Expected T3 iat_ms ($iat3) > T2 iat_ms ($iat2) even in same clock millisecond")
+        assertTrue(iat3 < iat4, "Expected T4 iat_ms ($iat4) > T3 iat_ms ($iat3)")
         verify(exactly = 0) { refreshTokenRepository.revokeAllByFamilyId(any(), any()) }
     }
 

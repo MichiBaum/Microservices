@@ -25,7 +25,8 @@ import java.io.IOException
 open class ServletAuthenticationFilter(
     private val authenticationManager: AuthenticationManager,
     private val converters: List<AuthenticationConverter>,
-    private val publicEndpointResolver: PublicEndpointResolver? = null
+    private val publicEndpointResolver: PublicEndpointResolver? = null,
+    private val ignoreFailureMatcher: RequestMatcher? = null
 ): OncePerRequestFilter() {
 
     private val securityContextHolderStrategy: SecurityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy()
@@ -55,7 +56,7 @@ open class ServletAuthenticationFilter(
 
             successfulAuthentication(request, response, filterChain, authenticationResult)
         } catch (ex: AuthenticationException) {
-            if (isPublicEndpoint(request)) {
+            if (shouldIgnoreAuthenticationFailure(request)) {
                 this.securityContextHolderStrategy.clearContext()
                 filterChain.doFilter(request, response)
             } else {
@@ -64,8 +65,9 @@ open class ServletAuthenticationFilter(
         }
     }
 
-    private fun isPublicEndpoint(request: HttpServletRequest): Boolean {
-        return publicMatchers.any { matcher -> matcher.matches(request) }
+    private fun shouldIgnoreAuthenticationFailure(request: HttpServletRequest): Boolean {
+        return publicMatchers.any { matcher -> matcher.matches(request) } ||
+            ignoreFailureMatcher?.matches(request) == true
     }
 
     open fun getAuthentication(request: HttpServletRequest): Authentication? {

@@ -60,6 +60,16 @@ spec:
             secretKeyRef:
               name: microservices-secrets
               key: ADMIN_SERVICE_PASSWORD
+        - name: AUTHENTICATION_JWT_PUBLIC_KEY_BASE64
+          valueFrom:
+            secretKeyRef:
+              name: microservices-secrets
+              key: AUTHENTICATION_JWT_PUBLIC_KEY_BASE64
+        - name: AUTHENTICATION_JWT_PRIVATE_KEY_BASE64
+          valueFrom:
+            secretKeyRef:
+              name: microservices-secrets
+              key: AUTHENTICATION_JWT_PRIVATE_KEY_BASE64
         - name: DISCORD_AUTHENTICATION_SERVICE_LOG_CHANNEL
           valueFrom:
             secretKeyRef:

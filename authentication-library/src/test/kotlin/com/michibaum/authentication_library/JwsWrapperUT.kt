@@ -51,6 +51,21 @@ class JwsWrapperUT{
     }
 
     @Test
+    fun `getIssuedAtMillisOrNull prefers iat_ms claim and falls back to iat`() {
+        val explicitMillisToken = com.auth0.jwt.JWT.create()
+            .withIssuedAt(java.time.Instant.ofEpochSecond(1_700_000_000L))
+            .withClaim(JwtClaimConstants.ISSUED_AT_MS_CLAIM, 1_700_000_000_456L)
+            .sign(com.auth0.jwt.algorithms.Algorithm.none())
+
+        val fallbackToken = com.auth0.jwt.JWT.create()
+            .withIssuedAt(java.time.Instant.ofEpochSecond(1_700_000_000L))
+            .sign(com.auth0.jwt.algorithms.Algorithm.none())
+
+        assertEquals(1_700_000_000_456L, JwsWrapper(explicitMillisToken).getIssuedAtMillisOrNull())
+        assertEquals(1_700_000_000_000L, JwsWrapper(fallbackToken).getIssuedAtMillisOrNull())
+    }
+
+    @Test
     fun `getPermissions ignores unknown or removed permissions`() {
         // GIVEN
         val token = com.auth0.jwt.JWT.create()

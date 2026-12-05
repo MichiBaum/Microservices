@@ -1,4 +1,4 @@
-package com.michibaum.authentication_service.app.basic_authentication
+package com.michibaum.authentication_service.app.authentication
 
 data class AuthenticationResponse(
     val username: String,

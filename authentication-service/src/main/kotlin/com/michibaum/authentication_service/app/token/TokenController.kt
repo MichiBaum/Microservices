@@ -1,7 +1,7 @@
 package com.michibaum.authentication_service.app.token
 
 import com.michibaum.authentication_library.public_endpoints.PublicEndpoint
-import com.michibaum.authentication_service.app.basic_authentication.AuthenticationResponse
+import com.michibaum.authentication_service.app.authentication.AuthenticationResponse
 import io.micrometer.observation.annotation.Observed
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus

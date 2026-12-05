@@ -174,7 +174,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
                             this.sidebarVisible.set(false);
-                            this.authService.setJwtAsCookie();
+                            this.authService.enableAdminCookie();
                             this.routerNavigationService.microservices();
                         }
                     } as MenuItem,
@@ -193,8 +193,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
                             this.sidebarVisible.set(false);
-                            this.authService.setJwtAsCookie();
-                            this.routerNavigationService.admin();
+                            this.authService.openExternalWithAuthCookie(this.routerNavigationService.adminUrl());
                         },
                     } as MenuItem,
                     {
@@ -202,9 +201,8 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         customIcon: faMap,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
-                            this.sidebarVisible.set(false)
-                            this.authService.setJwtAsCookie();
-                            this.routerNavigationService.jaeger();
+                            this.sidebarVisible.set(false);
+                            this.authService.openExternalWithAuthCookie(this.routerNavigationService.jaegerUrl());
                         },
                     } as MenuItem,
                     {
@@ -212,9 +210,8 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         customIcon: faChartLine,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
-                            this.sidebarVisible.set(false)
-                            this.authService.setJwtAsCookie();
-                            this.routerNavigationService.grafana();
+                            this.sidebarVisible.set(false);
+                            this.authService.openExternalWithAuthCookie(this.routerNavigationService.grafanaUrl());
                         },
                     } as MenuItem,
                     {
@@ -222,9 +219,8 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         customIcon: faMap,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
-                            this.sidebarVisible.set(false)
-                            this.authService.setJwtAsCookie();
-                            this.routerNavigationService.prometheus();
+                            this.sidebarVisible.set(false);
+                            this.authService.openExternalWithAuthCookie(this.routerNavigationService.prometheusUrl());
                         },
                     } as MenuItem,
                 ]

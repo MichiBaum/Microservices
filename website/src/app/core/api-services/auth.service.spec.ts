@@ -2,18 +2,23 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { firstValueFrom } from 'rxjs';
 import { ADMIN_COOKIE_ENABLED_KEY, AUTH_JWT_KEY, AuthService, REFRESH_TOKEN_KEY } from './auth.service';
 import { RouterNavigationService } from '../services/router-navigation.service';
 import { EnvironmentConfig } from '../config/environment.config';
 import { HttpErrorHandler } from '../config/http-error-handler.service';
 import { UserInfoService } from '../services/user-info.service';
 
-function createJwt(expiresInSeconds = 900, tokenType = 'access'): string {
+function createJwt(expiresInSeconds = 900, tokenType = 'access', iatMs?: number): string {
   const encode = (value: object) =>
     btoa(JSON.stringify(value)).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
   const now = Math.floor(Date.now() / 1000);
   const exp = now + expiresInSeconds;
-  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode({ sub: 'user', iat: now, exp, token_type: tokenType })}.signature`;
+  const payload: Record<string, unknown> = { sub: 'user', iat: now, exp, token_type: tokenType };
+  if (iatMs !== undefined) {
+    payload['iat_ms'] = iatMs;
+  }
+  return `${encode({ alg: 'none', typ: 'JWT' })}.${encode(payload)}.signature`;
 }
 
 describe('AuthService', () => {
@@ -92,9 +97,9 @@ describe('AuthService', () => {
 
   describe('refreshTokens', () => {
     it('should deduplicate concurrent refresh calls into a single HTTP request and rotate stored tokens', () => {
-      const initialRefresh = createJwt(86400, 'refresh');
+      const initialRefresh = createJwt(86400, 'refresh', 1000);
       const rotatedAccess = createJwt(900, 'access');
-      const rotatedRefresh = createJwt(86400, 'refresh');
+      const rotatedRefresh = createJwt(86400, 'refresh', 2000);
       localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
 
       const results: string[] = [];
@@ -111,11 +116,64 @@ describe('AuthService', () => {
       expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(rotatedRefresh);
     });
 
+    it('should never overwrite a newer sibling-tab refresh token with an out-of-order older response', () => {
+      const initialRefresh = createJwt(86400, 'refresh', 1000);
+      const newerSiblingAccess = createJwt(900, 'access');
+      const newerSiblingRefresh = createJwt(86400, 'refresh', 3000);
+      const delayedStaleAccess = createJwt(900, 'access');
+      const delayedStaleRefresh = createJwt(86400, 'refresh', 2000);
+
+      localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
+
+      let emittedAccess = '';
+      service.refreshTokens().subscribe(res => (emittedAccess = res.accessToken));
+
+      const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+      // Simulate sibling tab completing a newer rotation while this HTTP response was in flight
+      localStorage.setItem(AUTH_JWT_KEY, newerSiblingAccess);
+      localStorage.setItem(REFRESH_TOKEN_KEY, newerSiblingRefresh);
+
+      req.flush({ username: 'user', accessToken: delayedStaleAccess, refreshToken: delayedStaleRefresh });
+
+      expect(localStorage.getItem(REFRESH_TOKEN_KEY)).toBe(newerSiblingRefresh);
+      expect(localStorage.getItem(AUTH_JWT_KEY)).toBe(newerSiblingAccess);
+      expect(emittedAccess).toBe(newerSiblingAccess);
+    });
+
+    it('should reuse tokens rotated by a sibling tab while waiting for Web Lock without firing a second HTTP request', async () => {
+      const initialRefresh = createJwt(86400, 'refresh', 1000);
+      const siblingAccess = createJwt(900, 'access');
+      const siblingRefresh = createJwt(86400, 'refresh', 2000);
+      localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
+
+      const originalLocks = navigator.locks;
+      Object.defineProperty(navigator, 'locks', {
+        configurable: true,
+        value: {
+          request: (_name: string, callback: () => Promise<unknown>) => {
+            // Simulate sibling tab rotating tokens before this tab acquires the lock
+            localStorage.setItem(AUTH_JWT_KEY, siblingAccess);
+            localStorage.setItem(REFRESH_TOKEN_KEY, siblingRefresh);
+            return callback();
+          }
+        }
+      });
+
+      try {
+        const result = await firstValueFrom(service.refreshTokens());
+        httpMock.expectNone('http://auth.test/api/auth/refresh');
+        expect(result.accessToken).toBe(siblingAccess);
+        expect(result.refreshToken).toBe(siblingRefresh);
+      } finally {
+        Object.defineProperty(navigator, 'locks', { configurable: true, value: originalLocks });
+      }
+    });
+
     it('should update the admin Authentication cookie automatically when admin cookie mode was enabled', () => {
       const initialAccess = createJwt(900, 'access');
-      const initialRefresh = createJwt(86400, 'refresh');
+      const initialRefresh = createJwt(86400, 'refresh', 1000);
       const rotatedAccess = createJwt(900, 'access');
-      const rotatedRefresh = createJwt(86400, 'refresh');
+      const rotatedRefresh = createJwt(86400, 'refresh', 2000);
 
       localStorage.setItem(AUTH_JWT_KEY, initialAccess);
       localStorage.setItem(REFRESH_TOKEN_KEY, initialRefresh);
@@ -164,16 +222,16 @@ describe('AuthService', () => {
     });
   });
 
-  describe('logoutIfTokenExpired', () => {
+  describe('initializeSession', () => {
     it('should silently refresh tokens instead of logging out when access token is expired and refresh token is valid', () => {
-      const validRefresh = createJwt(86400, 'refresh');
+      const validRefresh = createJwt(86400, 'refresh', 1000);
       const freshAccess = createJwt(900, 'access');
-      const freshRefresh = createJwt(86400, 'refresh');
+      const freshRefresh = createJwt(86400, 'refresh', 2000);
 
       localStorage.setItem(AUTH_JWT_KEY, createJwt(-30, 'access'));
       localStorage.setItem(REFRESH_TOKEN_KEY, validRefresh);
 
-      service.logoutIfTokenExpired();
+      service.initializeSession();
 
       const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
       req.flush({ username: 'user', accessToken: freshAccess, refreshToken: freshRefresh });
@@ -185,10 +243,36 @@ describe('AuthService', () => {
     it('should clear expired session when access token is expired and no valid refresh token exists', () => {
       localStorage.setItem(AUTH_JWT_KEY, createJwt(-30, 'access'));
 
-      service.logoutIfTokenExpired();
+      service.initializeSession();
 
       expect(localStorage.getItem(AUTH_JWT_KEY)).toBeNull();
       expect(service.isAuthenticated()).toBe(false);
+    });
+  });
+
+  describe('openExternalWithAuthCookie', () => {
+    it('should open tab synchronously during click, refresh expired access token, set cookie, and assign location.href', () => {
+      const validRefresh = createJwt(86400, 'refresh', 1000);
+      const freshAccess = createJwt(900, 'access');
+      const freshRefresh = createJwt(86400, 'refresh', 2000);
+      localStorage.setItem(AUTH_JWT_KEY, createJwt(-30, 'access'));
+      localStorage.setItem(REFRESH_TOKEN_KEY, validRefresh);
+
+      const fakePopup = { location: { href: 'about:blank' }, close: vi.fn() } as unknown as Window;
+      const openSpy = vi.spyOn(window, 'open').mockReturnValue(fakePopup);
+
+      try {
+        service.openExternalWithAuthCookie('https://grafana.michibaum.ch');
+        expect(openSpy).toHaveBeenCalledWith('about:blank', '_blank');
+
+        const req = httpMock.expectOne('http://auth.test/api/auth/refresh');
+        req.flush({ username: 'user', accessToken: freshAccess, refreshToken: freshRefresh });
+
+        expect(document.cookie).toContain(`${AUTH_JWT_KEY}=${freshAccess}`);
+        expect(fakePopup.location.href).toBe('https://grafana.michibaum.ch');
+      } finally {
+        openSpy.mockRestore();
+      }
     });
   });
 
