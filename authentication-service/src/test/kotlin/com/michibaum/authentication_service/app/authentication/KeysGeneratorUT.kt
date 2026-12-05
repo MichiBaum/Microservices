@@ -75,4 +75,20 @@ class KeysGeneratorUT {
             keysGenerator.keyPair(props)
         }
     }
+
+    @Test
+    fun `loads valid 4096-bit RSA keypair from application-dev yml`() {
+        val sources = org.springframework.boot.env.YamlPropertySourceLoader()
+            .load("application-dev", org.springframework.core.io.ClassPathResource("application-dev.yml"))
+        val env = org.springframework.core.env.StandardEnvironment().apply {
+            sources.forEach { propertySources.addFirst(it) }
+        }
+        val props = org.springframework.boot.context.properties.bind.Binder.get(env)
+            .bind("authentication.jwt", AuthenticationJwtProperties::class.java)
+            .get()
+
+        val loaded = keysGenerator.keyPair(props)
+        val rsaPub = loaded.public as java.security.interfaces.RSAPublicKey
+        org.junit.jupiter.api.Assertions.assertEquals(4096, rsaPub.modulus.bitLength())
+    }
 }
