@@ -66,13 +66,6 @@ export const Sides = {
     canActivate: (service: PermissionService) => service.hasAnyOf([Permissions.CHESS_SERVICE]),
     neededPermissions: [Permissions.CHESS_SERVICE]
   } as Side,
-  chess_settings: {
-    name: "chess-settings",
-    translationKey: "chess-settings.title",
-    navigation: "chess-settings",
-    canActivate: (service: PermissionService) => service.hasAnyOf([Permissions.CHESS_SERVICE]),
-    neededPermissions: [Permissions.CHESS_SERVICE_ADMIN]
-  } as Side,
   default: {
     name: "default",
     translationKey: "",

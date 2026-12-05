@@ -59,13 +59,7 @@
         "title": "微服务"
     },
     "chess": {
-        "account": {
-            "name": "名称",
-            "platform": "平台",
-            "size": "大小"
-        },
         "event": {
-            "account": "账户",
             "birthday": "生日",
             "date-from": "从",
             "date-to": "至",
@@ -74,13 +68,8 @@
             "games": "对局",
             "location": "地点",
             "meta-description": "深入了解{{title}}的精彩细节，该活动从{{from}}持续到{{to}}，在{{location}}举行，展示顶级比赛和竞赛。查看日程安排、参与者和亮点，获得真正引人入胜的体验。",
-            "open-account": "打开账户",
             "open-official-website": "打开官方网站",
             "organizer": "组织者",
-            "participant": {
-                "firstname": "名",
-                "lastname": "姓"
-            },
             "participants": "参与者",
             "sort": {
                 "birthday": "生日",
@@ -92,38 +81,33 @@
             "title": "{{title}}"
         },
         "events": {
-            "meta-description": "探索即将到来的国际象棋锦标赛、俱乐部聚会¹和向各级爱好者开放的展览。与志同道合的爱好者交流，学习新策略，沉浸在竞技游戏中。",
+            "meta-description": "探索即将到来的国际象棋锦标赛、俱乐部聚会和向各级爱好者开放的展览。与志同道合的爱好者交流，学习新策略，沉浸在竞技游戏中。",
             "tab-title": "国际象棋赛事",
             "title": "国际象棋赛事",
             "select-year": "选择年份"
         },
         "game": {
-          "opening": "开局",
-          "playedAt": "对弈于",
-          "termination": "终局方式",
-          "timeControl": "时间控制",
-          "result": {
-            "title": "结果",
-            "BLACK_WIN": "黑方胜",
-            "DRAW": "和棋",
-            "NOT_STARTED": "未开始",
-            "ONGOING": "进行中",
-            "WHITE_WIN": "白方胜"
-          },
-          "terminationType": {
-            "CHECKMATE": "杀棋 (将死)",
-            "RESIGNATION": "认输",
-            "TIMEOUT": "超时",
-            "STALEMATE": "逼和 (僵局)",
-            "DRAW_AGREEMENT": "协议和棋",
-            "REPETITION": "三次重复局面",
-            "FIFTY_MOVE_RULE": "50步规则",
-            "INSUFFICIENT_MATERIAL": "子力不足",
-            "ABANDONMENT": "放弃比赛",
-            "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "超时但对手子力不足"
-          },
-          "black": "黑方",
-          "white": "白方"
+            "opening": "开局",
+            "termination": "终局方式",
+            "result": {
+                "BLACK_WIN": "黑方胜",
+                "DRAW": "和棋",
+                "NOT_STARTED": "未开始",
+                "ONGOING": "进行中",
+                "WHITE_WIN": "白方胜"
+            },
+            "terminationType": {
+                "CHECKMATE": "杀棋 (将死)",
+                "RESIGNATION": "认输",
+                "TIMEOUT": "超时",
+                "STALEMATE": "逼和 (僵局)",
+                "DRAW_AGREEMENT": "协议和棋",
+                "REPETITION": "三次重复局面",
+                "FIFTY_MOVE_RULE": "50步规则",
+                "INSUFFICIENT_MATERIAL": "子力不足",
+                "ABANDONMENT": "放弃比赛",
+                "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "超时但对手子力不足"
+            }
         },
         "home": {
             "popular-openings": "流行开局",
@@ -138,11 +122,19 @@
             "home": "首页",
             "news": "新闻",
             "openings": "开局",
-            "person": "个人",
             "persons": "棋手",
-            "player-analysis": "棋手分析",
             "popular-openings": "流行开局",
             "settings": "设置",
+            "settings-items": {
+                "accounts": "更新账号",
+                "engines": "更新引擎",
+                "event-categories": "更新赛事类别",
+                "events": "更新赛事",
+                "fide-import": "FIDE 导入",
+                "games": "更新对局",
+                "openings": "更新开局",
+                "persons": "更新棋手"
+            },
             "start-openings": "开始开局"
         },
         "news": {
@@ -195,14 +187,10 @@
         "player": {
             "firstname": "名",
             "gender": "性别",
-            "lastname": "姓",
-            "search-person": "搜索人员"
+            "lastname": "姓"
         },
         "tab-title": "国际象棋 - MichiBaum",
         "title": "国际象棋"
-    },
-    "chess-settings": {
-        "title": "国际象棋设置"
     },
     "confirm_dialog": {
         "confirm": {
@@ -384,6 +372,13 @@
         "title": "微服务"
     },
     "music": {
+        "library": {
+            "artists": {
+                "title": "已保存的艺术家",
+                "sync": "与 Spotify 同步",
+                "empty": "您的资料库中未找到艺术家。"
+            }
+        },
         "navigation": {
             "albums": "专辑",
             "artists": "艺术家",
@@ -405,13 +400,17 @@
         }
     },
     "navigation": {
+        "admin": "管理",
+        "admin-service": "管理服务",
         "apps": "应用",
         "developer-and-project": "开发者与项目",
         "else": "其他",
         "github": "Github",
+        "grafana": "Grafana",
+        "jaeger": "Jaeger",
         "light-dark-mode": "明/暗模式",
         "navigation": "导航",
-        "settings": "设置"
+        "prometheus": "Prometheus"
     },
     "owner": {
         "address": "Birchli 14",
@@ -419,6 +418,31 @@
         "country": "瑞士",
         "email": "admin@michibaum.ch",
         "name": "Michael Baumberger"
+    },
+    "primeng": {
+        "accept": "是",
+        "apply": "应用",
+        "cancel": "取消",
+        "choose": "选择",
+        "clear": "清除",
+        "dayNames": ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"],
+        "dayNamesMin": ["日", "一", "二", "三", "四", "五", "六"],
+        "dayNamesShort": ["周日", "周一", "周二", "周三", "周四", "周五", "周六"],
+        "emptyFilterMessage": "未找到结果",
+        "emptyMessage": "无可用选项",
+        "emptySearchMessage": "未找到结果",
+        "emptySelectionMessage": "未选择任何项",
+        "firstDayOfWeek": 1,
+        "medium": "中等",
+        "monthNames": ["一月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"],
+        "monthNamesShort": ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"],
+        "passwordPrompt": "请输入密码",
+        "reject": "否",
+        "strong": "强",
+        "today": "今天",
+        "upload": "上传",
+        "weak": "弱",
+        "weekHeader": "周"
     },
     "register": {
         "email": "电子邮件",
@@ -439,7 +463,6 @@
         "username": "用户名"
     },
     "sw-update": {
-        "later": "稍后",
         "update": "更新",
         "update-available": "更新可用！",
         "update-available-message": "新版本可用！"
@@ -461,12 +484,8 @@
             "error": "删除 WireGuard 服务失败"
         },
         "config": {
-            "button": "获取配置",
             "title": "WireGuard 配置",
-            "copy": "复制配置",
-            "copied": "配置已复制到剪贴板",
-            "download": "下载配置文件",
-            "error": "获取 WireGuard 配置失败"
+            "download": "下载配置文件"
         },
         "deployment": {
             "title": "部署状态",

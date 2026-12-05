@@ -176,7 +176,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                 ]
             },
             {
-                label: "Admin",
+                label: 'navigation.admin',
                 items: [
                     {
                         label: Sides.microservices.translationKey,
@@ -198,7 +198,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                     }
                   } as MenuItem,
                     {
-                        label: "Admin Service",
+                        label: 'navigation.admin-service',
                         customIcon: faMicrochip,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
@@ -208,7 +208,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         },
                     } as MenuItem,
                     {
-                        label: "Jaeger",
+                        label: 'navigation.jaeger',
                         customIcon: faMap,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
@@ -218,7 +218,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         },
                     } as MenuItem,
                     {
-                        label: "Grafana",
+                        label: 'navigation.grafana',
                         customIcon: faChartLine,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {
@@ -228,7 +228,7 @@ export class NavigationComponent implements OnInit, OnDestroy {
                         },
                     } as MenuItem,
                     {
-                        label: "Prometheus",
+                        label: 'navigation.prometheus',
                         customIcon: faMap,
                         visible: Sides.microservices.canActivate(this.permissionService),
                         command: () => {

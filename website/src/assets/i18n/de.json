@@ -59,13 +59,7 @@
         "title": "Microservices"
     },
     "chess": {
-        "account": {
-            "name": "Name",
-            "platform": "Plattform",
-            "size": "Anz."
-        },
         "event": {
-            "account": "Account",
             "birthday": "Geburtstag",
             "date-from": "Von",
             "date-to": "Bis",
@@ -73,14 +67,9 @@
             "federation": "Verband",
             "games": "Partien",
             "location": "Standort",
-            "meta-description": "Tauchen Sie in die spannenden Details von {eventName} ein, welches vom {{from}} bis am {{to}} in {{location}} stattfindet, bei dem erstklassige Partien und Wettkämpfe präsentiert werden. Informieren Sie sich über Zeitpläne, Teilnehmer und Highlights für ein fesselndes Schacherlebnis.",
-            "open-account": "Account öffnen",
+            "meta-description": "Tauchen Sie in die spannenden Details von {{title}} ein, welches vom {{from}} bis am {{to}} in {{location}} stattfindet, bei dem erstklassige Partien und Wettkämpfe präsentiert werden. Informieren Sie sich über Zeitpläne, Teilnehmer und Highlights für ein fesselndes Schacherlebnis.",
             "open-official-website": "Offizielle Webseite öffnen",
             "organizer": "Veranstalter",
-            "participant": {
-                "firstname": "Vorname",
-                "lastname": "Nachname"
-            },
             "participants": "Teilnehmer",
             "sort": {
                 "birthday": "Geburtstag",
@@ -99,11 +88,8 @@
         },
         "game": {
             "opening": "Eröffnung",
-            "playedAt": "Gespielt am",
             "termination": "Beendigung",
-            "timeControl": "Zeitkontrolle",
             "result": {
-                "title": "Resultat",
                 "BLACK_WIN": "Schwarz hat gewonnen",
                 "DRAW": "Remis",
                 "NOT_STARTED": "Noch nicht begonnen",
@@ -121,9 +107,7 @@
                 "INSUFFICIENT_MATERIAL": "Unzureichendes Material",
                 "ABANDONMENT": "Verlassen der Partie",
                 "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "Zeit abgelaufen gegen unzureichendes Material"
-            },
-            "black": "Schwarz",
-            "white": "Weiß"
+            }
         },
         "home": {
             "popular-openings": "Beliebte Eröffnungen",
@@ -138,11 +122,19 @@
             "home": "Startseite",
             "news": "News",
             "openings": "Eröffnungen",
-            "person": "Person",
             "persons": "Personen",
-            "player-analysis": "Player Analysis",
             "popular-openings": "Beliebte Eröffnungen",
             "settings": "Einstellungen",
+            "settings-items": {
+                "accounts": "Konten bearbeiten",
+                "engines": "Engines bearbeiten",
+                "event-categories": "Veranstaltungskategorien bearbeiten",
+                "events": "Veranstaltungen bearbeiten",
+                "fide-import": "FIDE-Import",
+                "games": "Partien bearbeiten",
+                "openings": "Eröffnungen bearbeiten",
+                "persons": "Personen bearbeiten"
+            },
             "start-openings": "Start Eröffnungen"
         },
         "news": {
@@ -195,14 +187,10 @@
         "player": {
             "firstname": "Vorname",
             "gender": "Geschlecht",
-            "lastname": "Nachname",
-            "search-person": "Person suchen"
+            "lastname": "Nachname"
         },
         "tab-title": "Schach - MichiBaum",
         "title": "Schach"
-    },
-    "chess-settings": {
-        "title": "Schach Einstellungen"
     },
     "confirm_dialog": {
         "confirm": {
@@ -302,7 +290,7 @@
         "about-me": {
             "button": "Zu über mich",
             "content": "Wer ist der Entwickler dieser Plattform? Lerne mehr über mich!",
-            "title": "About me"
+            "title": "Über mich"
         },
         "chess": {
             "button": "Zu Schach",
@@ -412,13 +400,17 @@
         }
     },
     "navigation": {
+        "admin": "Admin",
+        "admin-service": "Admin Service",
         "apps": "Apps",
         "developer-and-project": "Entwickler & Projekt",
         "else": "Anderes",
         "github": "Github",
+        "grafana": "Grafana",
+        "jaeger": "Jaeger",
         "light-dark-mode": "Hell-/Dunkelmodus",
         "navigation": "Navigation",
-        "settings": "Einstellungen"
+        "prometheus": "Prometheus"
     },
     "owner": {
         "address": "Birchli 14",
@@ -426,6 +418,31 @@
         "country": "Schweiz",
         "email": "admin@michibaum.ch",
         "name": "Michael Baumberger"
+    },
+    "primeng": {
+        "accept": "Ja",
+        "apply": "Übernehmen",
+        "cancel": "Abbrechen",
+        "choose": "Auswählen",
+        "clear": "Löschen",
+        "dayNames": ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
+        "dayNamesMin": ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"],
+        "dayNamesShort": ["Son", "Mon", "Die", "Mit", "Don", "Fre", "Sam"],
+        "emptyFilterMessage": "Keine Ergebnisse gefunden",
+        "emptyMessage": "Keine Einträge verfügbar",
+        "emptySearchMessage": "Keine Ergebnisse gefunden",
+        "emptySelectionMessage": "Kein Element ausgewählt",
+        "firstDayOfWeek": 1,
+        "medium": "Mittel",
+        "monthNames": ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
+        "monthNamesShort": ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"],
+        "passwordPrompt": "Passwort eingeben",
+        "reject": "Nein",
+        "strong": "Stark",
+        "today": "Heute",
+        "upload": "Hochladen",
+        "weak": "Schwach",
+        "weekHeader": "KW"
     },
     "register": {
         "email": "E-Mail",
@@ -446,7 +463,6 @@
         "username": "Benutzername"
     },
     "sw-update": {
-        "later": "Später",
         "update": "Update",
         "update-available": "Update verfügbar!",
         "update-available-message": "Eine neue Version ist verfügbar!"
@@ -468,12 +484,8 @@
             "error": "Fehler beim Löschen des WireGuard Dienstes"
         },
         "config": {
-            "button": "Konfiguration Abrufen",
             "title": "WireGuard Konfiguration",
-            "copy": "Konfiguration Kopieren",
-            "copied": "Konfiguration in Zwischenablage kopiert",
-            "download": "Konfigurationsdatei Herunterladen",
-            "error": "Fehler beim Abrufen der WireGuard Konfiguration"
+            "download": "Konfigurationsdatei Herunterladen"
         },
         "deployment": {
             "title": "Deployment Status",

@@ -59,13 +59,7 @@
         "title": "Microservices"
     },
     "chess": {
-        "account": {
-            "name": "Name",
-            "platform": "Platform",
-            "size": "Size"
-        },
         "event": {
-            "account": "Account",
             "birthday": "Birthday",
             "date-from": "From",
             "date-to": "Until",
@@ -74,13 +68,8 @@
             "games": "Games",
             "location": "Location",
             "meta-description": "Dive into the exciting details of {{title}} running from {{from}} until {{to}} in {{location}}, a chess event showcasing top-tier matches and competitions. Check out schedules, participants, and highlights for a truly captivating experience.",
-            "open-account": "Open account",
             "open-official-website": "Open official website",
             "organizer": "Organizer",
-            "participant": {
-                "firstname": "Firstname",
-                "lastname": "Lastname"
-            },
             "participants": "Participants",
             "sort": {
                 "birthday": "Birthday",
@@ -99,11 +88,8 @@
         },
         "game": {
             "opening": "Opening",
-            "playedAt": "Played at",
             "termination": "Termination",
-            "timeControl": "Time control",
             "result": {
-                "title": "Result",
                 "BLACK_WIN": "Black won",
                 "DRAW": "Draw",
                 "NOT_STARTED": "Not started",
@@ -121,9 +107,7 @@
                 "INSUFFICIENT_MATERIAL": "Insufficient material",
                 "ABANDONMENT": "Abandonment",
                 "TIME_EXPIRED_VS_INSUFFICIENT_MATERIAL": "Time expired vs. insufficient material"
-            },
-            "black": "Black",
-            "white": "White"
+            }
         },
         "home": {
             "popular-openings": "Popular Openings",
@@ -138,11 +122,19 @@
             "home": "Home",
             "news": "News",
             "openings": "Openings",
-            "person": "Person",
             "persons": "Persons",
-            "player-analysis": "Player Analysis",
             "popular-openings": "Popular Openings",
             "settings": "Settings",
+            "settings-items": {
+                "accounts": "Update Accounts",
+                "engines": "Update Engines",
+                "event-categories": "Update Event Categories",
+                "events": "Update Events",
+                "fide-import": "FIDE Import",
+                "games": "Update Games",
+                "openings": "Update Openings",
+                "persons": "Update Persons"
+            },
             "start-openings": "Start Openings"
         },
         "news": {
@@ -195,14 +187,10 @@
         "player": {
             "firstname": "Firstname",
             "gender": "Gender",
-            "lastname": "Lastname",
-            "search-person": "Search Person"
+            "lastname": "Lastname"
         },
         "tab-title": "Chess - MichiBaum",
         "title": "Chess"
-    },
-    "chess-settings": {
-        "title": "Chess Settings"
     },
     "confirm_dialog": {
         "confirm": {
@@ -412,13 +400,17 @@
         }
     },
     "navigation": {
+        "admin": "Admin",
+        "admin-service": "Admin Service",
         "apps": "Apps",
         "developer-and-project": "Developer & Project",
         "else": "Else",
         "github": "Github",
+        "grafana": "Grafana",
+        "jaeger": "Jaeger",
         "light-dark-mode": "Light/dark mode",
         "navigation": "Navigation",
-        "settings": "Settings"
+        "prometheus": "Prometheus"
     },
     "owner": {
         "address": "Birchli 14",
@@ -426,6 +418,31 @@
         "country": "Switzerland",
         "email": "admin@michibaum.ch",
         "name": "Michael Baumberger"
+    },
+    "primeng": {
+        "accept": "Yes",
+        "apply": "Apply",
+        "cancel": "Cancel",
+        "choose": "Choose",
+        "clear": "Clear",
+        "dayNames": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "dayNamesMin": ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
+        "dayNamesShort": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        "emptyFilterMessage": "No results found",
+        "emptyMessage": "No available options",
+        "emptySearchMessage": "No results found",
+        "emptySelectionMessage": "No selected item",
+        "firstDayOfWeek": 0,
+        "medium": "Medium",
+        "monthNames": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        "monthNamesShort": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        "passwordPrompt": "Enter a password",
+        "reject": "No",
+        "strong": "Strong",
+        "today": "Today",
+        "upload": "Upload",
+        "weak": "Weak",
+        "weekHeader": "Wk"
     },
     "register": {
         "email": "E-mail",
@@ -446,7 +463,6 @@
         "username": "Username"
     },
     "sw-update": {
-        "later": "Later",
         "update": "Update",
         "update-available": "Update available!",
         "update-available-message": "A new version is available!"
@@ -468,12 +484,8 @@
             "error": "Failed to delete WireGuard service"
         },
         "config": {
-            "button": "Get Config",
             "title": "WireGuard Configuration",
-            "copy": "Copy Config",
-            "copied": "Configuration copied to clipboard",
-            "download": "Download Config File",
-            "error": "Failed to fetch WireGuard configuration"
+            "download": "Download Config File"
         },
         "deployment": {
             "title": "Deployment Status",
