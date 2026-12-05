@@ -2,7 +2,6 @@ package com.michibaum.chess_service.apis.config
 
 import com.michibaum.chess_service.database.ChessPlatform
 import org.springframework.boot.context.properties.ConfigurationProperties
-import org.springframework.context.annotation.Configuration
 import org.springframework.web.client.RestClient
 
 data class ApisConfigProperties(
@@ -18,7 +17,6 @@ data class ApisConfigProperties(
 
 }
 
-@Configuration
 @ConfigurationProperties(value = "chess-apis")
 data class ChessConfigProperties(
     var properties: Map<ChessPlatform, ApisConfigProperties> = emptyMap()
