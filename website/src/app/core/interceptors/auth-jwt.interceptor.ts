@@ -10,11 +10,21 @@ const BYPASSED_AUTH_PATHS = [
     '/auth/logout',
 ];
 
+function extractPathname(url: string): string {
+    try {
+        const base = typeof window !== 'undefined' ? window.location.origin : 'http://localhost';
+        return new URL(url, base).pathname;
+    } catch {
+        return url.split('?')[0].split('#')[0];
+    }
+}
+
 function isBypassedRequest(url: string): boolean {
     if (url.startsWith('./assets/') || url.startsWith('/assets/') || url.startsWith('assets/')) {
         return true;
     }
-    return BYPASSED_AUTH_PATHS.some(path => url.endsWith(path));
+    const pathname = extractPathname(url);
+    return BYPASSED_AUTH_PATHS.some(path => pathname.endsWith(path));
 }
 
 function withBearerToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
@@ -42,7 +52,12 @@ export function authJwtInterceptor(req: HttpRequest<unknown>, next: HttpHandlerF
             attemptedRefresh = true;
             return authService.refreshTokens().pipe(
                 switchMap(res => next(withBearerToken(req, res.accessToken))),
-                catchError(() => next(req))
+                catchError((err: unknown) => {
+                    if (err instanceof HttpErrorResponse && (err.status === 401 || err.status === 403)) {
+                        return next(req);
+                    }
+                    return throwError(() => err);
+                })
             );
         })()
         : next(withBearerToken(req, accessToken && !authService.isTokenExpired(accessToken) ? accessToken : null));

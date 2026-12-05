@@ -18,5 +18,6 @@ export interface JwtPayload {
   iat: number;
   jti?: string;
   token_type?: string;
+  iat_ms?: number;
   permissions?: string[];
 }

@@ -2,6 +2,7 @@ package com.michibaum.authentication_service.basic_authentication
 
 import com.michibaum.authentication_library.PublicKeyDto
 import com.michibaum.authentication_service.app.authentication.AuthenticationService
+import com.michibaum.authentication_service.app.authentication.UserDetailsResolver
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationAttemptService
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationController
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationDto
@@ -44,7 +45,7 @@ class AuthenticationControllerUT {
     private val authenticationController: AuthenticationController = AuthenticationController(
         authenticationService,
         refreshTokenService,
-        usermanagementClient,
+        UserDetailsResolver(usermanagementClient),
         authenticationAttemptService,
         userCredentialsRepository,
         passwordEncoder

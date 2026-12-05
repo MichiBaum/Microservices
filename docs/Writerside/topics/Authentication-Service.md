@@ -28,11 +28,11 @@ The Authentication Service integrates with other microservices through:
   - Only the SHA-256 hash (`token_hash`) of each refresh token is stored in the `refresh_token` table (`authentication-db`); raw JWT strings are never persisted in the database.
 - **Refresh Rotation & Reuse Detection**:
   - `POST /api/auth/refresh` validates the refresh token signature, expiration, `token_type`, and database hash, rotates the refresh token within its `family_id`, and returns a fresh `{ username, accessToken, refreshToken }` pair.
-  - Replay of an already-rotated refresh token outside the `10s` multi-tab grace window (`authentication.jwt.reuse-grace-period`) revokes the entire token family immediately.
+  - Replay of an already-rotated refresh token outside the `10s` multi-tab grace window (`authentication.jwt.refresh-reuse-grace-period`) revokes the entire token family immediately; concurrent requests within the grace window walk the `replaced_by_id` chain up to 5 hops and emit strictly monotonic `iat_ms` claims.
 - **Session Revocation**:
   - `POST /api/auth/logout` revokes the token family associated with the submitted `refreshToken` (`204 No Content`).
   - `POST /api/basic-authentication/change-password` revokes all active refresh tokens belonging to the user upon password update.
-  - A scheduled cleanup job (`RefreshTokenService.purgeExpiredTokens`) purges expired `refresh_token` rows daily.
+  - A scheduled cleanup job (`RefreshTokenService.cleanupExpiredTokens`) purges expired `refresh_token` rows hourly.
 
 ## Configuration (`authentication.jwt.*`)
 
@@ -41,9 +41,9 @@ The Authentication Service integrates with other microservices through:
 | `authentication.jwt.access-token-expiration` | `15m` | Lifetime of user access tokens |
 | `authentication.jwt.refresh-token-expiration` | `30d` | Lifetime of rotating refresh tokens |
 | `authentication.jwt.internal-token-expiration` | `5m` | Lifetime of internal service tokens |
-| `authentication.jwt.reuse-grace-period` | `10s` | Multi-tab rotation grace period before reuse triggers family revocation |
-| `authentication.jwt.public-key-base64` | *(empty)* | Optional Base64 X.509 RSA public key (generates 4096-bit keypair on startup when omitted) |
-| `authentication.jwt.private-key-base64` | *(empty)* | Optional Base64 PKCS#8 RSA private key |
+| `authentication.jwt.refresh-reuse-grace-period` | `10s` | Multi-tab rotation grace period before reuse triggers family revocation |
+| `authentication.jwt.public-key-base64` | *(empty)* | Base64 X.509 RSA public key (`AUTHENTICATION_JWT_PUBLIC_KEY_BASE64` in Kubernetes; must be paired with `private-key-base64` so 30-day refresh tokens survive pod restarts) |
+| `authentication.jwt.private-key-base64` | *(empty)* | Base64 PKCS#8 RSA private key (`AUTHENTICATION_JWT_PRIVATE_KEY_BASE64` in Kubernetes; if both keys are blank, an ephemeral 4096-bit keypair is generated with a startup warning) |
 
 ## Security Measures
 

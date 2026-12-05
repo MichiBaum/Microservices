@@ -1,28 +1,27 @@
 package com.michibaum.authentication_service.app.token
 
+import com.michibaum.authentication_library.JwtClaimConstants
+import com.michibaum.authentication_service.app.authentication.AuthenticationResponse
 import com.michibaum.authentication_service.app.authentication.AuthenticationService
-import com.michibaum.authentication_service.app.basic_authentication.AuthenticationResponse
+import com.michibaum.authentication_service.app.authentication.UserDetailsLookupResult
+import com.michibaum.authentication_service.app.authentication.UserDetailsResolver
 import com.michibaum.authentication_service.config.AuthenticationJwtProperties
 import com.michibaum.authentication_service.database.RefreshTokenEntity
 import com.michibaum.authentication_service.database.RefreshTokenRepository
 import com.michibaum.authentication_service.database.UserCredentialsRepository
-import com.michibaum.usermanagement_library.UserDetailsDto
-import com.michibaum.usermanagement_library.UsermanagementClient
-import feign.FeignException
 import io.micrometer.observation.annotation.Observed
 import org.slf4j.LoggerFactory
-import org.springframework.context.annotation.Lazy
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.util.HexFormat
 import java.util.UUID
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicLong
 
 sealed interface RefreshResult {
     data class Success(val response: AuthenticationResponse) : RefreshResult
@@ -35,14 +34,17 @@ class RefreshTokenService(
     private val authenticationService: AuthenticationService,
     private val refreshTokenRepository: RefreshTokenRepository,
     private val userCredentialsRepository: UserCredentialsRepository,
-    @Lazy private val usermanagementClient: UsermanagementClient,
+    private val userDetailsResolver: UserDetailsResolver,
     private val jwtProperties: AuthenticationJwtProperties = AuthenticationJwtProperties(),
     private val clock: Clock = Clock.systemUTC()
 ) {
 
     companion object {
         private val logger = LoggerFactory.getLogger(RefreshTokenService::class.java)
+        private const val MAX_GRACE_HOPS = 5
     }
+
+    private val lastIssuedAtMillis = AtomicLong(0L)
 
     @Transactional
     @Observed(name = "refresh-token.issue")
@@ -54,13 +56,15 @@ class RefreshTokenService(
         val nowInstant = clock.instant()
         val expiresAtInstant = nowInstant.plus(jwtProperties.refreshTokenExpiration)
         val jti = UUID.randomUUID()
+        val issuedAtMillis = nextMonotonicIssuedAtMillis(nowInstant.toEpochMilli(), 0L)
 
         val rawRefreshToken = authenticationService.generateRefreshToken(
             userId = userId,
             username = username,
             jti = jti,
             issuedAt = nowInstant,
-            expiresAt = expiresAtInstant
+            expiresAt = expiresAtInstant,
+            issuedAtMillis = issuedAtMillis
         )
 
         val entity = RefreshTokenEntity(
@@ -102,27 +106,8 @@ class RefreshTokenService(
             return RefreshResult.Unauthorized
         }
 
-        val activeEntityToRotate: RefreshTokenEntity = if (entity.revokedAt != null) {
-            val replacementId = entity.replacedById
-            val withinGraceWindow = replacementId != null &&
-                nowUtc.isBefore(entity.revokedAt!!.plus(jwtProperties.refreshReuseGracePeriod))
-
-            if (!withinGraceWindow) {
-                if (replacementId != null) {
-                    logger.warn("Detected refresh token replay outside grace period for familyId={}; revoking family", entity.familyId)
-                    refreshTokenRepository.revokeAllByFamilyId(entity.familyId, nowUtc)
-                }
-                return RefreshResult.Unauthorized
-            }
-
-            val currentHead = refreshTokenRepository.findByIdForUpdate(replacementId)
-            if (currentHead == null || currentHead.revokedAt != null || !currentHead.expiresAt.isAfter(nowUtc)) {
-                return RefreshResult.Unauthorized
-            }
-            currentHead
-        } else {
-            entity
-        }
+        val activeEntityToRotate = resolveActiveHeadForRotation(entity, nowUtc)
+            ?: return RefreshResult.Unauthorized
 
         val credentials = userCredentialsRepository.findByUserId(activeEntityToRotate.userId)
         if (credentials == null || !credentials.enabled) {
@@ -131,24 +116,20 @@ class RefreshTokenService(
             return RefreshResult.Unauthorized
         }
 
-        val userDetailsDto: UserDetailsDto? = try {
-            usermanagementClient.getUserDetailsById(credentials.userId)
-        } catch (ex: FeignException.NotFound) {
-            logger.warn("User profile not found in usermanagement-service during token refresh")
-            null
-        } catch (ex: FeignException) {
-            logger.error("Error communicating with usermanagement-service during refresh: ${ex.message}")
-            return RefreshResult.ServiceUnavailable
-        } catch (ex: Exception) {
-            logger.error("Unexpected error retrieving user details during refresh: ${ex.message}")
-            return RefreshResult.ServiceUnavailable
+        val userDetailsDto = when (val lookup = userDetailsResolver.resolve(credentials.userId)) {
+            is UserDetailsLookupResult.Found -> lookup.userDetails
+            UserDetailsLookupResult.NotFound -> {
+                activeEntityToRotate.revokedAt = nowUtc
+                refreshTokenRepository.save(activeEntityToRotate)
+                return RefreshResult.Unauthorized
+            }
+            UserDetailsLookupResult.ServiceUnavailable -> return RefreshResult.ServiceUnavailable
         }
 
-        if (userDetailsDto == null) {
-            activeEntityToRotate.revokedAt = nowUtc
-            refreshTokenRepository.save(activeEntityToRotate)
-            return RefreshResult.Unauthorized
-        }
+        val previousIssuedAtMillis = verifiedJwt.getClaim(JwtClaimConstants.ISSUED_AT_MS_CLAIM).asLong()
+            ?: verifiedJwt.issuedAtAsInstant?.toEpochMilli()
+            ?: 0L
+        val nextIssuedAtMillis = nextMonotonicIssuedAtMillis(nowInstant.toEpochMilli(), previousIssuedAtMillis)
 
         val nextJti = UUID.randomUUID()
         val expiresAtInstant = nowInstant.plus(jwtProperties.refreshTokenExpiration)
@@ -157,7 +138,8 @@ class RefreshTokenService(
             username = credentials.username,
             jti = nextJti,
             issuedAt = nowInstant,
-            expiresAt = expiresAtInstant
+            expiresAt = expiresAtInstant,
+            issuedAtMillis = nextIssuedAtMillis
         )
 
         activeEntityToRotate.revokedAt = nowUtc
@@ -183,6 +165,41 @@ class RefreshTokenService(
                 refreshToken = newRefreshToken
             )
         )
+    }
+
+    private fun resolveActiveHeadForRotation(entity: RefreshTokenEntity, nowUtc: LocalDateTime): RefreshTokenEntity? {
+        val initialRevokedAt = entity.revokedAt ?: return entity
+        val initialReplacementId = entity.replacedById ?: return null
+
+        if (!nowUtc.isBefore(initialRevokedAt.plus(jwtProperties.refreshReuseGracePeriod))) {
+            logger.warn("Detected refresh token replay outside grace period for familyId={}; revoking family", entity.familyId)
+            refreshTokenRepository.revokeAllByFamilyId(entity.familyId, nowUtc)
+            return null
+        }
+
+        var nextId: UUID? = initialReplacementId
+        var hops = 0
+        while (nextId != null && hops < MAX_GRACE_HOPS) {
+            hops++
+            val candidate = refreshTokenRepository.findByIdForUpdate(nextId) ?: return null
+            if (candidate.familyId != entity.familyId || !candidate.expiresAt.isAfter(nowUtc)) {
+                return null
+            }
+            val candidateRevokedAt = candidate.revokedAt ?: return candidate
+            val candidateReplacedBy = candidate.replacedById
+            if (candidateReplacedBy == null ||
+                !nowUtc.isBefore(candidateRevokedAt.plus(jwtProperties.refreshReuseGracePeriod))
+            ) {
+                return null
+            }
+            nextId = candidateReplacedBy
+        }
+        return null
+    }
+
+    private fun nextMonotonicIssuedAtMillis(nowMillis: Long, previousMillis: Long): Long {
+        val minTarget = maxOf(nowMillis, previousMillis + 1L)
+        return lastIssuedAtMillis.updateAndGet { prev -> maxOf(minTarget, prev + 1L) }
     }
 
     @Transactional

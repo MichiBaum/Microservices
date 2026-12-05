@@ -1,4 +1,4 @@
-import {ActivatedRouteSnapshot, CanActivateFn, Router, RouterStateSnapshot, UrlTree} from '@angular/router';
+import {ActivatedRouteSnapshot, CanActivateFn, Router, UrlTree} from '@angular/router';
 import {inject} from "@angular/core";
 import {catchError, map, Observable, of} from "rxjs";
 import {AuthService} from "../api-services/auth.service";
@@ -40,7 +40,7 @@ export const isAuthenticatedGuard: CanActivateFn = (
 
   if (authService.hasValidRefreshToken()) {
     return authService.refreshTokens().pipe(
-      map(() => true),
+      map(res => !!res.accessToken || resolveUnauthenticatedRedirect(route, authService, router)),
       catchError(() => of(resolveUnauthenticatedRedirect(route, authService, router)))
     );
   }
@@ -53,8 +53,7 @@ export const isAuthenticatedGuard: CanActivateFn = (
  * and required permissions, refreshing an expired access token first if a valid refresh token is available.
  */
 export const isPermittedGuard: CanActivateFn = (
-  route: ActivatedRouteSnapshot,
-  _state: RouterStateSnapshot
+  route: ActivatedRouteSnapshot
 ): boolean | Observable<boolean> => {
   const authService = inject(AuthService);
   const permissionService = inject(PermissionService);
@@ -66,7 +65,7 @@ export const isPermittedGuard: CanActivateFn = (
 
   if (authService.hasValidRefreshToken()) {
     return authService.refreshTokens().pipe(
-      map(() => permissionService.hasAnyOf(requiredPermissions)),
+      map(res => !!res.accessToken && permissionService.hasAnyOf(requiredPermissions)),
       catchError(() => of(false))
     );
   }

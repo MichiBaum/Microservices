@@ -22,22 +22,25 @@ export class PermissionService {
   }
 
   getPermissions(jwt: JwtPayload): Permissions[] {
-    const permissions = jwt.permissions || [];
-    // @ts-ignore
-    return permissions.map(permission => Permissions[permission]);
+    const permissions = jwt.permissions ?? [];
+    return permissions
+      .filter((permission): permission is keyof typeof Permissions =>
+        Object.prototype.hasOwnProperty.call(Permissions, permission)
+      )
+      .map(permission => Permissions[permission]);
   }
 
-  hasAnyOf(permissions: Permissions[]) {
-    if (permissions.length == 0) {
+  hasAnyOf(permissions: Permissions[]): boolean {
+    if (permissions.length === 0) {
       throw new Error("Permissions list is empty");
     }
 
     const jwt = this.getJwt();
-    if (jwt == undefined) {
+    if (jwt === undefined || !this.isIssuedBeforeNow(jwt)) {
       return false;
     }
 
-    if (!this.isValid(jwt)) {
+    if (!this.isValid(jwt) && !this.hasActiveRefreshSession()) {
       return false;
     }
 
@@ -45,24 +48,34 @@ export class PermissionService {
     return permissions.some(permission => userPermissions.includes(permission));
   }
 
-  isAuthenticated() {
+  isAuthenticated(): boolean {
     const jwt = this.getJwt();
-    if (jwt == undefined) {
-      return false;
+    if (jwt !== undefined) {
+      if (!this.isIssuedBeforeNow(jwt)) {
+        return false;
+      }
+      if (this.isValid(jwt)) {
+        return true;
+      }
     }
-    return this.isValid(jwt);
+    return this.hasActiveRefreshSession();
   }
 
-  isValid(jwt: JwtPayload) {
+  isValid(jwt: JwtPayload): boolean {
     const now = Date.now();
-
     const expiration = jwt.exp * 1000;
     const isExpired = now >= expiration;
+    return !isExpired && this.isIssuedBeforeNow(jwt);
+  }
 
+  private isIssuedBeforeNow(jwt: JwtPayload): boolean {
+    const now = Date.now();
     const issued = (jwt.iat ?? 0) * 1000;
-    const isIssuedBeforeNow = issued <= now + 60_000;
+    return issued <= now + 60_000;
+  }
 
-    return !isExpired && isIssuedBeforeNow;
+  private hasActiveRefreshSession(): boolean {
+    return typeof this.authService.hasValidRefreshToken === 'function' && this.authService.hasValidRefreshToken();
   }
 
 }

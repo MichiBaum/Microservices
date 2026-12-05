@@ -131,4 +131,30 @@ describe('authJwtInterceptor', () => {
     expect(assetReq.request.headers.has('Authorization')).toBe(false);
     assetReq.flush({});
   });
+
+  it('should propagate 503 Service Unavailable from pre-flight refresh instead of masking it with an unauthenticated request', () => {
+    localStorage.setItem(AUTH_JWT_KEY, createJwt(-60, 'access'));
+    localStorage.setItem(REFRESH_TOKEN_KEY, createJwt(86400, 'refresh'));
+
+    let status: number | undefined;
+    http.get('http://api.test/protected-resource').subscribe({
+      error: err => (status = err.status)
+    });
+
+    const refreshReq = httpMock.expectOne('http://auth.test/api/auth/refresh');
+    refreshReq.flush(null, { status: 503, statusText: 'Service Unavailable' });
+
+    httpMock.expectNone('http://api.test/protected-resource');
+    expect(status).toBe(503);
+  });
+
+  it('should bypass refresh and Authorization logic for auth endpoints even when query parameters are present', () => {
+    localStorage.setItem(AUTH_JWT_KEY, createJwt(900, 'access'));
+
+    http.post('http://auth.test/api/auth/logout?source=manual', { refreshToken: 'rt' }).subscribe();
+
+    const logoutReq = httpMock.expectOne('http://auth.test/api/auth/logout?source=manual');
+    expect(logoutReq.request.headers.has('Authorization')).toBe(false);
+    logoutReq.flush(null, { status: 204, statusText: 'No Content' });
+  });
 });

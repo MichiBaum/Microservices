@@ -12,11 +12,15 @@ function encodeJwt(payload: object): string {
 
 describe('PermissionService', () => {
   let service: PermissionService;
-  let authServiceMock: { getJwtTokenFromLocalStorage: ReturnType<typeof vi.fn> };
+  let authServiceMock: {
+    getJwtTokenFromLocalStorage: ReturnType<typeof vi.fn>;
+    hasValidRefreshToken: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     authServiceMock = {
-      getJwtTokenFromLocalStorage: vi.fn()
+      getJwtTokenFromLocalStorage: vi.fn(),
+      hasValidRefreshToken: vi.fn().mockReturnValue(false)
     };
 
     TestBed.configureTestingModule({
@@ -32,12 +36,23 @@ describe('PermissionService', () => {
   it('should consider a token valid when exp is in the future and iat is in the past', () => {
     const now = Math.floor(Date.now() / 1000);
     authServiceMock.getJwtTokenFromLocalStorage.mockReturnValue(
-      encodeJwt({ sub: 'alice', iat: now - 10, exp: now + 900, permissions: ['CHESS_SERVICE'] })
+      encodeJwt({ sub: 'alice', iat: now - 10, exp: now + 900, permissions: ['CHESS_SERVICE', 'UNKNOWN_FUTURE_PERM'] })
     );
 
     expect(service.isAuthenticated()).toBe(true);
     expect(service.hasAnyOf([Permissions.CHESS_SERVICE])).toBe(true);
     expect(service.hasAnyOf([Permissions.ADMIN_SERVICE])).toBe(false);
+  });
+
+  it('should stay authenticated and preserve cached menu permissions when access token expired but refresh token is valid', () => {
+    const now = Math.floor(Date.now() / 1000);
+    authServiceMock.getJwtTokenFromLocalStorage.mockReturnValue(
+      encodeJwt({ sub: 'alice', iat: now - 1000, exp: now - 30, permissions: ['ADMIN_SERVICE'] })
+    );
+    authServiceMock.hasValidRefreshToken.mockReturnValue(true);
+
+    expect(service.isAuthenticated()).toBe(true);
+    expect(service.hasAnyOf([Permissions.ADMIN_SERVICE])).toBe(true);
   });
 
   it('should reject a token whose iat is far in the future beyond clock-skew leeway', () => {

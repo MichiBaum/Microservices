@@ -17,8 +17,6 @@ interface RefreshTokenRepository : JpaRepository<RefreshTokenEntity, UUID> {
     @Query("SELECT r FROM RefreshTokenEntity r WHERE r.id = :id")
     fun findByIdForUpdate(@Param("id") id: UUID): RefreshTokenEntity?
 
-    fun findByTokenHash(tokenHash: String): RefreshTokenEntity?
-
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("UPDATE RefreshTokenEntity r SET r.revokedAt = :revokedAt WHERE r.familyId = :familyId AND r.revokedAt IS NULL")
     fun revokeAllByFamilyId(@Param("familyId") familyId: UUID, @Param("revokedAt") revokedAt: LocalDateTime): Int

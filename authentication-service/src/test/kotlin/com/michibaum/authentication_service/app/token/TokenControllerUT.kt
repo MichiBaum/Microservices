@@ -1,6 +1,6 @@
 package com.michibaum.authentication_service.app.token
 
-import com.michibaum.authentication_service.app.basic_authentication.AuthenticationResponse
+import com.michibaum.authentication_service.app.authentication.AuthenticationResponse
 import io.mockk.every
 import io.mockk.justRun
 import io.mockk.mockk

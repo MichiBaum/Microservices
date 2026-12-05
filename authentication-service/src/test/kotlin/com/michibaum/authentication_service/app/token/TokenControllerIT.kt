@@ -2,8 +2,8 @@ package com.michibaum.authentication_service.app.token
 
 import com.fasterxml.jackson.databind.ObjectMapper
 import com.michibaum.authentication_service.TestcontainersConfiguration
+import com.michibaum.authentication_service.app.authentication.AuthenticationResponse
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationDto
-import com.michibaum.authentication_service.app.basic_authentication.AuthenticationResponse
 import com.michibaum.authentication_service.app.basic_authentication.ChangePasswordDto
 import com.michibaum.authentication_service.database.UserCredentials
 import com.michibaum.authentication_service.database.UserCredentialsRepository
@@ -93,6 +93,25 @@ class TokenControllerIT {
         val rotated = objectMapper.readValue(refreshResult.response.contentAsString, AuthenticationResponse::class.java)
         assertNotEquals(initialTokens.accessToken, rotated.accessToken)
         assertNotEquals(initialTokens.refreshToken, rotated.refreshToken)
+    }
+
+    @Test
+    fun `should allow 3 concurrent tabs replaying initial refresh token within grace window`() {
+        val initialTokens = seedUserAndLogin()
+        val payload = objectMapper.writeValueAsString(RefreshTokenRequest(initialTokens.refreshToken))
+
+        repeat(3) {
+            mockMvc.perform(
+                post("/api/auth/refresh")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(payload)
+            )
+                .andExpectAll(
+                    status().isOk,
+                    jsonPath("$.accessToken").isNotEmpty,
+                    jsonPath("$.refreshToken").isNotEmpty
+                )
+        }
     }
 
     @Test
