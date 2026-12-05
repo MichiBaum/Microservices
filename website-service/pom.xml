@@ -15,8 +15,6 @@
     <name>website-service</name>
 
     <properties>
-        <maven.compiler.source>27</maven.compiler.source>
-        <maven.compiler.target>27</maven.compiler.target>
         <maven.deploy.skip>true</maven.deploy.skip>
     </properties>
 
@@ -104,7 +102,6 @@
         <dependency>
             <groupId>io.mockk</groupId>
             <artifactId>mockk-jvm</artifactId>
-            <version>${mockk.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -128,7 +125,6 @@
                     <plugin>
                         <groupId>com.google.cloud.tools</groupId>
                         <artifactId>jib-maven-plugin</artifactId>
-                        <version>${jib-maven-plugin.version}</version>
                         <configuration>
                             <from>
                                 <image>${jib-maven-plugin.image}</image>
@@ -183,7 +179,6 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-resources-plugin</artifactId>
-                <version>3.3.1</version>
                 <!-- Add the following exclusions here. -->
                 <configuration>
                     <nonFilteredFileExtensions>
