@@ -1,6 +1,7 @@
 package com.michibaum.authentication_library.security.jwt
 
 import com.michibaum.authentication_library.JwsWrapper
+import com.michibaum.authentication_library.JwtClaimConstants
 import jakarta.servlet.http.HttpServletRequest
 import org.springframework.http.HttpHeaders
 import org.springframework.security.core.Authentication
@@ -14,7 +15,11 @@ class JwtAuthenticationConverter: AuthenticationConverter {
     override fun convert(request: HttpServletRequest): Authentication? {
         val token = getToken(request) ?: return null
         return try {
-            JwtAuthentication(token, createUserDetails(token))
+            val jws = JwsWrapper(token)
+            if (jws.getTokenTypeOrNull() == JwtClaimConstants.TOKEN_TYPE_REFRESH) {
+                throw InvalidJwtException("Refresh token cannot be used for authentication")
+            }
+            JwtAuthentication(token, createUserDetails(jws))
         } catch (ex: AuthenticationException) {
             throw ex
         } catch (ex: Exception) {
@@ -37,21 +42,20 @@ class JwtAuthenticationConverter: AuthenticationConverter {
         return null
     }
 
-    private fun createUserDetails(token: String): UserDetails {
-        val username: String = JwsWrapper(token).getUsername() ?: ""
+    private fun createUserDetails(jws: JwsWrapper): UserDetails {
+        val username: String = jws.getUsername() ?: ""
         return User.builder()
             .username(username)
-            .authorities(createAuthorities(token))
+            .authorities(createAuthorities(jws))
             .password("")
             .build()
     }
 
-    private fun createAuthorities(token: String): List<SimpleGrantedAuthority> {
-        return JwsWrapper(token).getPermissions().stream()
+    private fun createAuthorities(jws: JwsWrapper): List<SimpleGrantedAuthority> {
+        return jws.getPermissions()
             .map { permission -> "$permission" }
             .distinct()
             .map { permission: String -> SimpleGrantedAuthority(permission) }
-            .toList()
     }
 
 }

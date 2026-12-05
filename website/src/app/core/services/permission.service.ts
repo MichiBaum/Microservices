@@ -10,57 +10,74 @@ export class PermissionService {
 
 
   getJwt(): JwtPayload | undefined {
-    let jwt = this.authService.getJwtTokenFromLocalStorage();
-    if(jwt) {
-      return jwtDecode<JwtPayload>(jwt);
+    this.authService.authStateRevision?.();
+    const jwt = this.authService.getJwtTokenFromLocalStorage();
+    if (jwt) {
+      try {
+        return jwtDecode<JwtPayload>(jwt);
+      } catch {
+        return undefined;
+      }
     }
-    return undefined
+    return undefined;
   }
 
-  getPermissions(jwt: JwtPayload): Permissions[]{
-      const permissions = jwt.permissions || [];
-      // @ts-ignore
-      return permissions.map(permission => Permissions[permission]);
+  getPermissions(jwt: JwtPayload): Permissions[] {
+    const permissions = jwt.permissions ?? [];
+    return permissions
+      .filter((permission): permission is keyof typeof Permissions =>
+        Object.prototype.hasOwnProperty.call(Permissions, permission)
+      )
+      .map(permission => Permissions[permission]);
   }
 
-  hasAnyOf(permissions: Permissions[]) {
-    if(permissions.length == 0){
-      throw new Error("Permissions list is empty")
+  hasAnyOf(permissions: Permissions[]): boolean {
+    if (permissions.length === 0) {
+      throw new Error("Permissions list is empty");
     }
 
-    const jwt = this.getJwt()
-    if(jwt == undefined){
+    const jwt = this.getJwt();
+    if (jwt === undefined || !this.isIssuedBeforeNow(jwt)) {
       return false;
     }
 
-    if(!this.isValid(jwt)){
-      return false
+    if (!this.isValid(jwt) && !this.hasActiveRefreshSession()) {
+      return false;
     }
 
-    const userPermissions = this.getPermissions(jwt)
+    const userPermissions = this.getPermissions(jwt);
     return permissions.some(permission => userPermissions.includes(permission));
   }
 
-  isAuthenticated(){
-    let jwt = this.getJwt();
-    if(jwt == undefined){
-      return false;
+  isAuthenticated(): boolean {
+    const jwt = this.getJwt();
+    if (jwt !== undefined) {
+      if (!this.isIssuedBeforeNow(jwt)) {
+        return false;
+      }
+      if (this.isValid(jwt)) {
+        return true;
+      }
     }
-    return this.isValid(jwt);
+    return this.hasActiveRefreshSession();
   }
 
-  isValid(jwt: JwtPayload) { // TODO implement time zones
-    let now = Date.now();
+  isValid(jwt: JwtPayload): boolean {
+    const now = Date.now();
+    const expiration = jwt.exp * 1000;
+    const isExpired = now >= expiration;
+    return !isExpired && this.isIssuedBeforeNow(jwt);
+  }
 
-    const exp = jwt.exp
-    const expiration = exp * 1000;
-    let isExpired = now >= expiration;
+  private isIssuedBeforeNow(jwt: JwtPayload): boolean {
+    const now = Date.now();
+    const issued = (jwt.iat ?? 0) * 1000;
+    return issued <= now + 60_000;
+  }
 
-    const iat = jwt.iat
-    const issued = exp * 1000;
-    let isIssuedBeforeNow = now <= issued;
-
-    return !isExpired && isIssuedBeforeNow;
+  private hasActiveRefreshSession(): boolean {
+    this.authService.authStateRevision?.();
+    return typeof this.authService.hasValidRefreshToken === 'function' && this.authService.hasValidRefreshToken();
   }
 
 }

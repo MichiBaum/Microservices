@@ -3,6 +3,7 @@ package com.michibaum.authentication_library.public_endpoints
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import org.springframework.context.annotation.ClassPathScanningCandidateComponentProvider
+import org.springframework.core.annotation.AnnotatedElementUtils
 import org.springframework.core.type.filter.AnnotationTypeFilter
 import org.springframework.web.bind.annotation.*
 import java.lang.reflect.Method
@@ -48,7 +49,7 @@ class PublicEndpointResolver(
         logger.debug("Found {} methods", methods.size)
         val annotatedMethods: MutableList<Method> = ArrayList(methods.size)
         for (method in methods) {
-            if (method.isAnnotationPresent(publicAnnotation)) {
+            if (!method.isBridge && AnnotatedElementUtils.hasAnnotation(method, publicAnnotation)) {
                 annotatedMethods.add(method)
             }
         }
@@ -65,51 +66,12 @@ class PublicEndpointResolver(
     private fun getMappingValue(method: Method): List<PublicEndpointDetails> {
         logger.debug("Searching for mapping annotation on method: {}", method.name)
 
-        val mappings = ArrayList<PublicEndpointDetails>()
-
-        // Extract pattern type from PublicEndpoint annotation
-        val patternType = if (method.isAnnotationPresent(PublicEndpoint::class.java)) {
-            method.getAnnotation(PublicEndpoint::class.java).pattern
-        } else {
-            PublicPattern.ANT
-        }
+        val patternType = AnnotatedElementUtils.findMergedAnnotation(method, PublicEndpoint::class.java)?.pattern
+            ?: PublicPattern.ANT
 
         logger.debug("Using pattern type: {} for method: {}", patternType, method.name)
 
-        getEndpointsFromRequestMapping(method, patternType).also {
-            mappings.addAll(it)
-        }
-
-        if(method.isAnnotationPresent(GetMapping::class.java)){
-            val paths = method.getAnnotation(GetMapping::class.java).value
-            val result = paths.map { PublicEndpointDetails(it, RequestMethod.GET, patternType) }
-            mappings.addAll(result)
-        }
-
-        if(method.isAnnotationPresent(PostMapping::class.java)){
-            val paths = method.getAnnotation(PostMapping::class.java).value
-            val result = paths.map { PublicEndpointDetails(it, RequestMethod.POST, patternType) }
-            mappings.addAll(result)
-        }
-
-        if(method.isAnnotationPresent(PutMapping::class.java)){
-            val paths = method.getAnnotation(PutMapping::class.java).value
-            val result = paths.map { PublicEndpointDetails(it, RequestMethod.PUT, patternType) }
-            mappings.addAll(result)
-        }
-
-        if(method.isAnnotationPresent(PatchMapping::class.java)){
-            val paths = method.getAnnotation(PatchMapping::class.java).value
-            val result = paths.map { PublicEndpointDetails(it, RequestMethod.PATCH, patternType) }
-            mappings.addAll(result)
-        }
-
-        if (method.isAnnotationPresent(DeleteMapping::class.java)) {
-            val paths = method.getAnnotation(DeleteMapping::class.java).value
-            val result = paths.map { PublicEndpointDetails(it, RequestMethod.DELETE, patternType) }
-            mappings.addAll(result)
-        }
-
+        val mappings = getEndpointsFromRequestMapping(method, patternType)
         logger.debug("Found mapping: {}", mappings)
         return mappings
     }
@@ -118,17 +80,15 @@ class PublicEndpointResolver(
         method: Method,
         patternType: PublicPattern
     ): List<PublicEndpointDetails> {
-        if (method.isAnnotationPresent(RequestMapping::class.java)) {
-            val paths = method.getAnnotation(RequestMapping::class.java).value
-            val methods = method.getAnnotation(RequestMapping::class.java).method
-            val result = paths.map { path ->
-                methods.map { method ->
-                    PublicEndpointDetails(path, method, patternType)
-                }
-            }.flatten()
-            return result
+        val requestMapping = AnnotatedElementUtils.findMergedAnnotation(method, RequestMapping::class.java)
+            ?: return emptyList()
+        val paths = requestMapping.path.takeIf { it.isNotEmpty() } ?: requestMapping.value
+        val methods = requestMapping.method
+        return paths.flatMap { path ->
+            methods.map { reqMethod ->
+                PublicEndpointDetails(path, reqMethod, patternType)
+            }
         }
-        return emptyList()
     }
 
     private fun getAllRestController(): List<Class<*>> {

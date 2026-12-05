@@ -83,4 +83,38 @@ class GatewayServiceApplicationIT {
         assertEquals(HttpStatus.FORBIDDEN, vpnResponse.statusCode)
         assertNull(vpnResponse.headers.accessControlAllowOrigin)
     }
+
+    @Test
+    fun `stale Authentication cookie or Bearer token does not return 401 on public gateway routes`() {
+        val headers = HttpHeaders().apply {
+            add(HttpHeaders.COOKIE, "Authentication=not-a-valid-jwt")
+            setBearerAuth("also-not-a-valid-jwt")
+        }
+
+        val response = testRestTemplate.exchange(
+            "/robots.txt",
+            HttpMethod.GET,
+            HttpEntity<Void>(headers),
+            String::class.java
+        )
+
+        assertEquals(HttpStatus.OK, response.statusCode)
+    }
+
+    @Test
+    fun `stale Authentication cookie returns 401 on permission-gated external routes`() {
+        val headers = HttpHeaders().apply {
+            add("Host", "grafana.michibaum.ch")
+            add(HttpHeaders.COOKIE, "Authentication=not-a-valid-jwt")
+        }
+
+        val response = testRestTemplate.exchange(
+            "/",
+            HttpMethod.GET,
+            HttpEntity<Void>(headers),
+            String::class.java
+        )
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.statusCode)
+    }
 }

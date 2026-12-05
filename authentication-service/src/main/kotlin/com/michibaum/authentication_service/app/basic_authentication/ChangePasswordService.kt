@@ -1,5 +1,6 @@
 package com.michibaum.authentication_service.app.basic_authentication
 
+import com.michibaum.authentication_service.app.token.RefreshTokenService
 import com.michibaum.authentication_service.database.UserCredentialsRepository
 import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
@@ -9,7 +10,8 @@ import org.springframework.transaction.annotation.Transactional
 @Transactional
 class ChangePasswordService(
     private val userCredentialsRepository: UserCredentialsRepository,
-    private val passwordEncoder: PasswordEncoder
+    private val passwordEncoder: PasswordEncoder,
+    private val refreshTokenService: RefreshTokenService
 ) {
 
     fun changePassword(userId: String, dto: ChangePasswordDto) {
@@ -30,5 +32,6 @@ class ChangePasswordService(
 
         credentials.passwordHash = requireNotNull(passwordEncoder.encode(dto.newPassword)) { "Encoded password must not be null" }
         userCredentialsRepository.save(credentials)
+        refreshTokenService.revokeAllForUser(userId)
     }
 }

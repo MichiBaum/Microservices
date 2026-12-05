@@ -34,9 +34,9 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withInMemoryScrolling({scrollPositionRestoration: 'enabled'}), withViewTransitions()), // TODO preload strategy, but with linking routes? Possible? https://medium.com/@adrianfaciu/custom-preloading-strategy-for-angular-modules-b3b5c873681a
     provideHttpClient(
         withInterceptors([
-            authJwtInterceptor,
             languageInterceptor,
-            httpErrorInterceptor
+            httpErrorInterceptor,
+            authJwtInterceptor
         ])
     ),
     provideAnimationsAsync(),

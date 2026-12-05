@@ -64,8 +64,6 @@ export class LoginComponent {
     if(username == "" || password == "")
       return;
 
-    this.authService.logout(false);
-
     const customErrorMatching: CustomErrorMatching =  {
       matcher: (error: HttpErrorResponse) => error.status == 401,
       summary: this.translate.instant("login.error.summary"),
