@@ -19,10 +19,19 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '27'
-          cache: 'maven'
-          cache-dependency-path: |
-            **/pom.xml
           check-latest: true
+
+      - name: Restore Maven packages
+        id: cache-maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}-partial-
+            ${{ runner.os }}-maven-
 
       - name: Cache Jib layers
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -60,6 +69,32 @@ jobs:
           chmod +x ./mvnw
           ./mvnw --batch-mode --no-transfer-progress package -Ppublish-image -DskipTests -DdockerHub.username=${{secrets.DOCKER_USERNAME}} -DdockerHub.password=${{secrets.DOCKER_PASSWORD}} -Djib.to.tags=${{ env.DOCKER_TAG }}
 
+      - name: Clean local Maven repository before cache save
+        if: always() && steps.cache-maven.outputs.cache-hit != 'true'
+        run: |
+          rm -rf ~/.m2/repository/com/michibaum
+          if [ -d ~/.m2/repository ]; then
+            find ~/.m2/repository -name "*.lastUpdated" -delete
+          fi
+
+      - name: Save Maven packages
+        if: success() && steps.cache-maven.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.cache-maven.outputs.cache-primary-key }}
+
+      - name: Save partial Maven packages on failure
+        if: failure() && steps.cache-maven.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.cache-maven.outputs.cache-primary-key }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
+
   publish-packages:
     name: 'Build and publish Maven packages'
     runs-on: ubuntu-latest
@@ -74,13 +109,22 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '27'
-          cache: 'maven'
-          cache-dependency-path: |
-            **/pom.xml
           check-latest: true
           server-id: 'github'
           server-username: 'GITHUB_ACTOR'
           server-password: 'GITHUB_TOKEN'
+
+      - name: Restore Maven packages
+        id: cache-maven
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml', '.mvn/wrapper/maven-wrapper.properties') }}-partial-
+            ${{ runner.os }}-maven-
 
       - name: Verify tag matches Maven version
         run: |
@@ -97,3 +141,29 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ./mvnw --batch-mode --no-transfer-progress deploy -Ppublish-packages -Dmaven.test.skip=true -am -pl .,microservices-bom,permission-library,usermanagement-library,authentication-library,chess-play-library,spring-boot-starter-authentication,spring-boot-starter-discord,spring-boot-starter-gateway-discovery,spring-boot-starter-cache,spring-boot-starter-observability
+
+      - name: Clean local Maven repository before cache save
+        if: always() && steps.cache-maven.outputs.cache-hit != 'true'
+        run: |
+          rm -rf ~/.m2/repository/com/michibaum
+          if [ -d ~/.m2/repository ]; then
+            find ~/.m2/repository -name "*.lastUpdated" -delete
+          fi
+
+      - name: Save Maven packages
+        if: success() && steps.cache-maven.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.cache-maven.outputs.cache-primary-key }}
+
+      - name: Save partial Maven packages on failure
+        if: failure() && steps.cache-maven.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ steps.cache-maven.outputs.cache-primary-key }}-partial-${{ github.run_id }}-${{ github.run_attempt }}
