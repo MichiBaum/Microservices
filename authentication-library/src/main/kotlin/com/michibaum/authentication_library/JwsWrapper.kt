@@ -26,7 +26,8 @@ class JwsWrapper(payload: String) {
         return jws
             .getClaim("permissions")
             .asArray(String::class.java)
-            .map { Permissions.valueOf(it) }
+            ?.mapNotNull { runCatching { Permissions.valueOf(it) }.getOrNull() }
+            ?: emptyList()
     }
 
 }

@@ -1,0 +1,2 @@
+DELETE FROM user_permission_mapping WHERE permission_id IN ('VPN_SERVICE_OWN_USER', 'VPN_SERVICE_ALL_USERS');
+DELETE FROM permission WHERE permission IN ('VPN_SERVICE_OWN_USER', 'VPN_SERVICE_ALL_USERS');

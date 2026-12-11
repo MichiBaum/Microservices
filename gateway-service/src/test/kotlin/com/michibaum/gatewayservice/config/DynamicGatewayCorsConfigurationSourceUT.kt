@@ -26,9 +26,9 @@ class DynamicGatewayCorsConfigurationSourceUT {
                 allowedMethods = listOf("GET", "POST", "OPTIONS")
             )
         )
-        val vpnMeta = GatewayServiceMetadata(
-            serviceId = "vpn-service",
-            routes = listOf(RouteDefinitionMetadata(hosts = listOf("vpn.michibaum.*"), order = 0))
+        val musicMeta = GatewayServiceMetadata(
+            serviceId = "music-service",
+            routes = listOf(RouteDefinitionMetadata(hosts = listOf("music.michibaum.*"), order = 0))
         )
         val websiteMeta = GatewayServiceMetadata(
             serviceId = "website-service",
@@ -38,12 +38,12 @@ class DynamicGatewayCorsConfigurationSourceUT {
             )
         )
 
-        every { discoveryClient.services } returns listOf("chess-service", "vpn-service", "website-service")
+        every { discoveryClient.services } returns listOf("chess-service", "music-service", "website-service")
         every { discoveryClient.getInstances("chess-service") } returns listOf(
             DefaultServiceInstance("c1", "chess-service", "10.0.0.1", 8080, false, GatewayMetadataCodec.encodeToMap(chessMeta))
         )
-        every { discoveryClient.getInstances("vpn-service") } returns listOf(
-            DefaultServiceInstance("v1", "vpn-service", "10.0.0.2", 8080, false, GatewayMetadataCodec.encodeToMap(vpnMeta))
+        every { discoveryClient.getInstances("music-service") } returns listOf(
+            DefaultServiceInstance("m1", "music-service", "10.0.0.2", 8080, false, GatewayMetadataCodec.encodeToMap(musicMeta))
         )
         every { discoveryClient.getInstances("website-service") } returns listOf(
             DefaultServiceInstance("w1", "website-service", "10.0.0.3", 8080, false, GatewayMetadataCodec.encodeToMap(websiteMeta))
@@ -67,13 +67,13 @@ class DynamicGatewayCorsConfigurationSourceUT {
         assertThat(chessCors.checkOrigin("https://website-preview.example.com")).isNull()
         assertThat(chessCors.allowedMethods).containsExactly("GET", "POST", "OPTIONS")
 
-        // vpn.michibaum.ch allows baseline origins ONLY and rejects chess-service's extra origin
-        val vpnRequest = MockHttpServletRequest("OPTIONS", "/api/peers").apply {
-            addHeader("Host", "vpn.michibaum.ch:443")
+        // music.michibaum.ch allows baseline origins ONLY and rejects chess-service's extra origin
+        val musicRequest = MockHttpServletRequest("OPTIONS", "/api/tracks").apply {
+            addHeader("Host", "music.michibaum.ch:443")
         }
-        val vpnCors = corsSource.getCorsConfiguration(vpnRequest)
-        assertThat(vpnCors.checkOrigin("https://vpn.michibaum.ch")).isEqualTo("https://vpn.michibaum.ch")
-        assertThat(vpnCors.checkOrigin("https://partner-chess.example.com")).isNull()
+        val musicCors = corsSource.getCorsConfiguration(musicRequest)
+        assertThat(musicCors.checkOrigin("https://music.michibaum.ch")).isEqualTo("https://music.michibaum.ch")
+        assertThat(musicCors.checkOrigin("https://partner-chess.example.com")).isNull()
 
         // michibaum.ch matches website-service catch-all
         val webRequest = MockHttpServletRequest("OPTIONS", "/").apply {

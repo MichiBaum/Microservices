@@ -370,18 +370,6 @@ export const routes: Routes = [
         ]
     },
     {
-        path: 'vpn',
-        loadComponent: () => import("./vpn/vpn.component").then((c) => c.VpnComponent),
-        canActivate: [isAuthenticatedGuard, isPermittedGuard],
-        title: titleResolver,
-        data: {
-            "tabTitle": (translate: TranslateService) => translate.get("vpn.tab-title"),
-            "headerTitle": (headerService: HeaderService) => headerService.changeTitle("vpn.title"),
-            "metaDescription": (translate: TranslateService) => translate.get("vpn.meta-description"),
-            "permissions": [Permissions.VPN_SERVICE_OWN_USER, Permissions.VPN_SERVICE_ALL_USERS]
-        }
-    },
-    {
         path: 'settings',
         loadComponent: () => import("./settings/settings.component").then((c) => c.SettingsComponent),
         canActivate: [isAuthenticatedGuard],
