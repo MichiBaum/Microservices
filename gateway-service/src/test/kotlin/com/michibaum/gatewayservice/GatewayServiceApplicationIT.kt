@@ -46,8 +46,8 @@ class GatewayServiceApplicationIT {
                     cors = CorsMetadata(allowedOriginPatterns = listOf("https://chess-widget.example.com"))
                 ),
                 GatewayServiceMetadata(
-                    serviceId = "vpn-service",
-                    routes = listOf(RouteDefinitionMetadata(hosts = listOf("vpn.michibaum.*"), order = 0))
+                    serviceId = "music-service",
+                    routes = listOf(RouteDefinitionMetadata(hosts = listOf("music.michibaum.*"), order = 0))
                 )
             )
         )
@@ -69,18 +69,18 @@ class GatewayServiceApplicationIT {
             chessResponse.headers.accessControlAllowOrigin
         )
 
-        val vpnPreflightHeaders = HttpHeaders().apply {
-            add("Host", "vpn.michibaum.ch")
+        val musicPreflightHeaders = HttpHeaders().apply {
+            add("Host", "music.michibaum.ch")
             add("Origin", "https://chess-widget.example.com")
             add("Access-Control-Request-Method", "GET")
         }
-        val vpnResponse = testRestTemplate.exchange(
+        val musicResponse = testRestTemplate.exchange(
             "/robots.txt",
             HttpMethod.OPTIONS,
-            HttpEntity<Void>(vpnPreflightHeaders),
+            HttpEntity<Void>(musicPreflightHeaders),
             String::class.java
         )
-        assertEquals(HttpStatus.FORBIDDEN, vpnResponse.statusCode)
-        assertNull(vpnResponse.headers.accessControlAllowOrigin)
+        assertEquals(HttpStatus.FORBIDDEN, musicResponse.statusCode)
+        assertNull(musicResponse.headers.accessControlAllowOrigin)
     }
 }

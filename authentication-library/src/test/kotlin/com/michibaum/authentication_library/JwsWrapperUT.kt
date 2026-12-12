@@ -50,4 +50,20 @@ class JwsWrapperUT{
         assertTrue(jwsWrapper.getPermissions().containsAll(permissions))
     }
 
+    @Test
+    fun `getPermissions ignores unknown or removed permissions`() {
+        // GIVEN
+        val token = com.auth0.jwt.JWT.create()
+            .withSubject("SomeUsername")
+            .withClaim("userId", "0f37c192-4c58-4d2e-b3e9-9c432e98ed31")
+            .withArrayClaim("permissions", arrayOf(Permissions.CHESS_SERVICE.name, "REMOVED_LEGACY_PERMISSION"))
+            .sign(com.auth0.jwt.algorithms.Algorithm.none())
+
+        // WHEN
+        val jwsWrapper = JwsWrapper(token)
+
+        // THEN
+        assertEquals(listOf(Permissions.CHESS_SERVICE), jwsWrapper.getPermissions())
+    }
+
 }

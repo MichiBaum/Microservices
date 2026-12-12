@@ -97,10 +97,6 @@ export class RouterNavigationService {
         this.router.navigate(['/music']);
     }
 
-    vpn() {
-        this.router.navigate(['/vpn']);
-    }
-
     settings() {
         this.router.navigate(['/settings']);
     }
