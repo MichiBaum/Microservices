@@ -27,10 +27,6 @@ class AuthenticationController(
     private val passwordEncoder: PasswordEncoder
 ) : AuthenticationEndpoints {
 
-    companion object {
-        const val DUMMY_PASSWORD_HASH = "\$2a\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy"
-    }
-
     @Observed(name = "basic-authentication")
     @PublicEndpoint
     @PostMapping(value = ["/api/basic-authentication/authenticate"])
@@ -43,7 +39,6 @@ class AuthenticationController(
 
         val credentials = userCredentialsRepository.findByUsername(authenticationDto.username)
         if (credentials == null) {
-            passwordEncoder.matches(authenticationDto.password, DUMMY_PASSWORD_HASH)
             authenticationAttemptService.attemptFailed(authenticationAttempt)
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build()
         }

@@ -22,7 +22,6 @@ The Authentication Service integrates with other microservices through:
 
 - **Local Authority**: User credentials (`username` and `password_hash`) are stored and verified exclusively within `authentication-service` (`user_credentials` table).
 - **Decoupled Permissions**: Upon successful local password verification or refresh token rotation, user permissions are fetched from `usermanagement-service` via `UsermanagementClient.getUserDetailsById`. If the user profile is missing in `usermanagement-service`, authentication safely returns HTTP 401 Unauthorized.
-- **Timing Attack Mitigation**: When no user credentials exist for a requested username, a dummy BCrypt comparison is executed against a constant precomputed hash to prevent username enumeration timing oracles.
 - **Dual-Token Issuance**:
   - `POST /api/basic-authentication/authenticate` issues a short-lived **access token** (`token_type = "access"`, default `15m`) containing resolved permissions, and a long-lived **refresh token** (`token_type = "refresh"`, default `30d`) identified by `jti` without embedded permissions.
   - Only the SHA-256 hash (`token_hash`) of each refresh token is stored in the `refresh_token` table (`authentication-db`); raw JWT strings are never persisted in the database.
@@ -123,7 +122,7 @@ Downstream microservices fetch the active RSA public key dynamically from `authe
 - Secure password storage using BCrypt hashing and SHA-256 hashing for persisted refresh tokens
 - Token-type confusion prevention (`token_type` claim enforcement across all services)
 - Refresh token rotation with family-wide compromise revocation
-- Protection against common security threats (CSRF, XSS, timing attacks)
+- Protection against common security threats (CSRF, XSS)
 
 ## Technologies
 

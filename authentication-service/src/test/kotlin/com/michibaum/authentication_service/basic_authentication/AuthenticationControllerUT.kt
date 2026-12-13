@@ -24,12 +24,10 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.junit.jupiter.MockitoExtension
 import org.springframework.http.HttpStatus
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 
 @ExtendWith(MockitoExtension::class)
@@ -90,7 +88,6 @@ class AuthenticationControllerUT {
     fun `Authentication fails when username not found in credentials repository without remote call`() {
         // GIVEN
         every { userCredentialsRepository.findByUsername("UName") } returns null
-        every { passwordEncoder.matches("Passwört", AuthenticationController.DUMMY_PASSWORD_HASH) } returns false
         every { authenticationAttemptService.createAttempt(any()) } answers { BasicAuthenticationAttempt(AuthenticationAttempt(), firstArg()) }
         every { authenticationAttemptService.attemptFailed(any()) } answers { BasicAuthenticationFailure(firstArg(), firstArg<BasicAuthenticationAttempt>().username) }
         val authenticationDto = AuthenticationDto("UName", "Passwört")
@@ -100,7 +97,7 @@ class AuthenticationControllerUT {
 
         // THEN
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
-        verify(exactly = 1) { passwordEncoder.matches("Passwört", AuthenticationController.DUMMY_PASSWORD_HASH) }
+        verify(exactly = 0) { passwordEncoder.matches(any(), any()) }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
         verify(exactly = 0) { usermanagementClient.getUserDetailsById(any()) }
         verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
@@ -238,13 +235,6 @@ class AuthenticationControllerUT {
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
         verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
         verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
-    }
-
-    @Test
-    fun `dummy password hash is valid bcrypt hash compatible with BCryptPasswordEncoder`() {
-        val encoder = BCryptPasswordEncoder(BCryptPasswordEncoder.BCryptVersion.`$2A`, 10, null)
-        val matches = encoder.matches("randomPassword123", "\$2a\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy")
-        assertFalse(matches)
     }
 
     @Test
