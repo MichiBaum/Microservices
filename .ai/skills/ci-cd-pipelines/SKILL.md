@@ -14,7 +14,6 @@ description: "Expertise in GitHub Actions workflows, Jib container publishing, Q
 - `.github/workflows/sonarqube.yml`: Code quality and coverage analysis.
 - `.github/workflows/osv-scanner.yml`: Dependency vulnerability scanning.
 - `.github/workflows/writerside.yml`: Automated documentation build/check for `docs/Writerside/`.
-- `.github/workflows/junie.yml`, `labeler.yml`, `contributors.yml`: Repository automation.
 
 ## Pipeline Standards
 - **Pin Action Versions by Commit SHA**: Always reference third-party GitHub Actions by full commit SHA with a version comment (e.g., `actions/checkout@<sha> # v7.0.1`).
