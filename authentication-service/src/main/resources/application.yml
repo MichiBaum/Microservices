@@ -134,3 +134,10 @@ gateway:
       - hosts:
           - "authentication.michibaum.*"
         order: 0
+
+authentication:
+  jwt:
+    access-token-expiration: 15m
+    refresh-token-expiration: 30d
+    internal-token-expiration: 5m
+    refresh-reuse-grace-period: 10s

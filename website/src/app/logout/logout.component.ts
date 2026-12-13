@@ -36,7 +36,7 @@ export class LogoutComponent implements OnDestroy{
   }
 
   logout() {
-    this.authService.logout()
+    this.authService.logout(false)
     this.routerNavigation.login()
   }
 }

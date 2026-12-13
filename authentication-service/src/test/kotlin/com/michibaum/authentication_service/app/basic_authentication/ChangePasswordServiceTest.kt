@@ -1,8 +1,10 @@
 package com.michibaum.authentication_service.app.basic_authentication
 
+import com.michibaum.authentication_service.app.token.RefreshTokenService
 import com.michibaum.authentication_service.database.UserCredentials
 import com.michibaum.authentication_service.database.UserCredentialsRepository
 import io.mockk.every
+import io.mockk.justRun
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -15,6 +17,7 @@ class ChangePasswordServiceTest {
 
     private val userCredentialsRepository: UserCredentialsRepository = mockk()
     private val passwordEncoder: PasswordEncoder = mockk()
+    private val refreshTokenService: RefreshTokenService = mockk()
 
     private lateinit var changePasswordService: ChangePasswordService
 
@@ -22,11 +25,11 @@ class ChangePasswordServiceTest {
 
     @BeforeEach
     fun setUp() {
-        changePasswordService = ChangePasswordService(userCredentialsRepository, passwordEncoder)
+        changePasswordService = ChangePasswordService(userCredentialsRepository, passwordEncoder, refreshTokenService)
     }
 
     @Test
-    fun `changePassword updates password hash and saves credentials on happy path`() {
+    fun `changePassword updates password hash, saves credentials, and revokes refresh tokens on happy path`() {
         val oldHash = "encodedOldPassword"
         val newHash = "encodedNewPassword"
         val credentials = UserCredentials(
@@ -41,6 +44,7 @@ class ChangePasswordServiceTest {
         every { passwordEncoder.matches("NewSecurePassword456!", oldHash) } returns false
         every { passwordEncoder.encode("NewSecurePassword456!") } returns newHash
         every { userCredentialsRepository.save(credentials) } returns credentials
+        justRun { refreshTokenService.revokeAllForUser(userId) }
 
         val dto = ChangePasswordDto(
             currentPassword = "OldPassword123!",
@@ -51,6 +55,7 @@ class ChangePasswordServiceTest {
 
         assertEquals(newHash, credentials.passwordHash)
         verify(exactly = 1) { userCredentialsRepository.save(credentials) }
+        verify(exactly = 1) { refreshTokenService.revokeAllForUser(userId) }
     }
 
     @Test

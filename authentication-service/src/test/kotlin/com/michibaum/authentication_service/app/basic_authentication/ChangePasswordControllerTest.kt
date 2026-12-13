@@ -12,6 +12,7 @@ import com.michibaum.authentication_library.security.jwt.JwsValidator
 import com.michibaum.authentication_library.security.jwt.JwtAuthentication
 import com.michibaum.authentication_library.security.jwt.JwtAuthenticationConverter
 import com.michibaum.authentication_library.security.jwt.JwtAuthenticationManager
+import com.michibaum.authentication_service.app.authentication.ValidationControllerAdvice
 import com.michibaum.authentication_service.config.SecurityConfiguration
 import com.michibaum.permission_library.Permissions
 import io.micrometer.observation.ObservationRegistry
@@ -38,7 +39,7 @@ import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 
 @WebMvcTest(controllers = [ChangePasswordController::class])
-@Import(SecurityConfiguration::class, BasicAuthenticationControllerAdvice::class, ChangePasswordControllerTest.TestConfig::class)
+@Import(SecurityConfiguration::class, BasicAuthenticationControllerAdvice::class, ValidationControllerAdvice::class, ChangePasswordControllerTest.TestConfig::class)
 class ChangePasswordControllerTest {
 
     companion object {

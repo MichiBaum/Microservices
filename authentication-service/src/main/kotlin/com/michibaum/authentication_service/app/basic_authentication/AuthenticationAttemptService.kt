@@ -2,8 +2,6 @@ package com.michibaum.authentication_service.app.basic_authentication
 
 import com.michibaum.authentication_service.database.AuthenticationAttempt
 import com.michibaum.authentication_service.database.AuthenticationAttemptRepository
-import com.michibaum.authentication_service.database.JwtEntity
-import com.michibaum.authentication_service.database.JwtRepository
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationAttempt
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationFailure
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationRepository
@@ -15,8 +13,7 @@ import org.springframework.stereotype.Service
 @Service
 class AuthenticationAttemptService(
     private val basicAuthenticationRepository: BasicAuthenticationRepository,
-    private val authenticationAttemptRepository: AuthenticationAttemptRepository,
-    private val jwtRepository: JwtRepository
+    private val authenticationAttemptRepository: AuthenticationAttemptRepository
 ) {
 
     @Transactional
@@ -41,13 +38,11 @@ class AuthenticationAttemptService(
 
     @Transactional
     @Observed(name = "basic-authentication-successful")
-    fun attemptSuccessful(authenticationAttempt: BasicAuthenticationAttempt, username: String, jws: String): BasicAuthenticationSuccess {
-        val jwt = jwtRepository.save(JwtEntity(jwt = jws))
-        val newAuthenticationAttempt = BasicAuthenticationSuccess.from(authenticationAttempt, username,jwt)
+    fun attemptSuccessful(authenticationAttempt: BasicAuthenticationAttempt, userId: String): BasicAuthenticationSuccess {
+        val newAuthenticationAttempt = BasicAuthenticationSuccess.from(authenticationAttempt, userId)
         basicAuthenticationRepository.delete(authenticationAttempt)
         val savedNewAuthenticationAttempt = basicAuthenticationRepository.save(newAuthenticationAttempt)
         return savedNewAuthenticationAttempt
     }
-
 
 }

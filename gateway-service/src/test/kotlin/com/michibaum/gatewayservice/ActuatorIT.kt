@@ -108,4 +108,21 @@ class ActuatorIT {
         assertEquals(HttpStatus.OK, response.statusCode)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["/actuator", "/actuator/health", "/actuator/info"])
+    fun `actuator endpoints with malformed bearer token return 401`(endpoint: String) {
+        val headers = HttpHeaders().apply {
+            setBearerAuth("malformed-jwt-token")
+        }
+
+        val response = testRestTemplate.exchange(
+            endpoint,
+            HttpMethod.GET,
+            HttpEntity<Void>(headers),
+            String::class.java
+        )
+
+        assertEquals(HttpStatus.UNAUTHORIZED, response.statusCode)
+    }
+
 }

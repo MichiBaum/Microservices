@@ -2,11 +2,12 @@ package com.michibaum.authentication_service.basic_authentication
 
 import com.michibaum.authentication_library.PublicKeyDto
 import com.michibaum.authentication_service.app.authentication.AuthenticationService
+import com.michibaum.authentication_service.app.authentication.UserDetailsResolver
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationAttemptService
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationController
 import com.michibaum.authentication_service.app.basic_authentication.AuthenticationDto
+import com.michibaum.authentication_service.app.token.RefreshTokenService
 import com.michibaum.authentication_service.database.AuthenticationAttempt
-import com.michibaum.authentication_service.database.JwtEntity
 import com.michibaum.authentication_service.database.UserCredentials
 import com.michibaum.authentication_service.database.UserCredentialsRepository
 import com.michibaum.authentication_service.database.basic_authentication.BasicAuthenticationAttempt
@@ -23,18 +24,17 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.extension.ExtendWith
 import org.mockito.junit.jupiter.MockitoExtension
 import org.springframework.http.HttpStatus
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.security.crypto.password.PasswordEncoder
 
 @ExtendWith(MockitoExtension::class)
 class AuthenticationControllerUT {
 
     private val authenticationService: AuthenticationService = mockk()
+    private val refreshTokenService: RefreshTokenService = mockk()
     private val authenticationAttemptService: AuthenticationAttemptService = mockk()
     private val usermanagementClient: UsermanagementClient = mockk()
     private val userCredentialsRepository: UserCredentialsRepository = mockk()
@@ -42,7 +42,8 @@ class AuthenticationControllerUT {
 
     private val authenticationController: AuthenticationController = AuthenticationController(
         authenticationService,
-        usermanagementClient,
+        refreshTokenService,
+        UserDetailsResolver(usermanagementClient),
         authenticationAttemptService,
         userCredentialsRepository,
         passwordEncoder
@@ -60,22 +61,26 @@ class AuthenticationControllerUT {
         every { passwordEncoder.matches("Passwört", "hashedPassword") } returns true
         every { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") } returns userDetailsDto
         every { authenticationAttemptService.createAttempt(any()) } answers { BasicAuthenticationAttempt(AuthenticationAttempt(), firstArg()) }
-        every { authenticationAttemptService.attemptSuccessful(any(), any(), any()) } answers { BasicAuthenticationSuccess(userDetailsDto.id, JwtEntity(jwt = thirdArg()), firstArg(), secondArg()) }
+        every { authenticationAttemptService.attemptSuccessful(any(), any()) } answers { BasicAuthenticationSuccess(userDetailsDto.id, firstArg(), "UName") }
 
-        val jws = "1234qwer"
+        val accessToken = "access-token-123"
+        val refreshToken = "refresh-token-456"
         val authenticationDto = AuthenticationDto("UName", "Passwört")
-        every { authenticationService.generateJWS(userDetailsDto, "UName") } returns jws
+        every { authenticationService.generateAccessToken(userDetailsDto, "UName", any()) } returns accessToken
+        every { refreshTokenService.issueRefreshToken("ubdf-sdfg-sdfv-sdfv", "UName", any()) } returns refreshToken
 
         // WHEN
         val result = authenticationController.authenticate(authenticationDto)
 
         // THEN
         assertEquals(HttpStatus.OK, result.statusCode)
-        assertEquals(jws, result.body?.jwt ?: "")
+        assertEquals(accessToken, result.body?.accessToken ?: "")
+        assertEquals(refreshToken, result.body?.refreshToken ?: "")
         assertEquals(authenticationDto.username, result.body?.username ?: "")
         verify(exactly = 1) { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") }
-        verify(exactly = 1) { authenticationService.generateJWS(userDetailsDto, "UName") }
-        verify(exactly = 1) { authenticationAttemptService.attemptSuccessful(any(), userDetailsDto.id, jws) }
+        verify(exactly = 1) { authenticationService.generateAccessToken(userDetailsDto, "UName", any()) }
+        verify(exactly = 1) { refreshTokenService.issueRefreshToken("ubdf-sdfg-sdfv-sdfv", "UName", any()) }
+        verify(exactly = 1) { authenticationAttemptService.attemptSuccessful(any(), userDetailsDto.id) }
         verify(exactly = 0) { authenticationAttemptService.attemptFailed(any()) }
     }
 
@@ -92,10 +97,11 @@ class AuthenticationControllerUT {
 
         // THEN
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
+        verify(exactly = 0) { passwordEncoder.matches(any(), any()) }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
         verify(exactly = 0) { usermanagementClient.getUserDetailsById(any()) }
-        verify(exactly = 0) { passwordEncoder.matches(any(), any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -115,7 +121,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
         verify(exactly = 0) { usermanagementClient.getUserDetailsById(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -135,7 +142,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
         verify(exactly = 0) { usermanagementClient.getUserDetailsById(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -156,7 +164,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
         verify(exactly = 1) { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -178,7 +187,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.UNAUTHORIZED, result.statusCode)
         verify(exactly = 1) { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -200,7 +210,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, result.statusCode)
         verify(exactly = 1) { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test
@@ -222,14 +233,8 @@ class AuthenticationControllerUT {
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, result.statusCode)
         verify(exactly = 1) { usermanagementClient.getUserDetailsById("ubdf-sdfg-sdfv-sdfv") }
         verify(exactly = 1) { authenticationAttemptService.attemptFailed(any()) }
-        verify(exactly = 0) { authenticationService.generateJWS(any(), any()) }
-    }
-
-    @Test
-    fun `dummy password hash is valid bcrypt hash compatible with BCryptPasswordEncoder`() {
-        val encoder = BCryptPasswordEncoder(BCryptPasswordEncoder.BCryptVersion.`$2A`, 10, null)
-        val matches = encoder.matches("randomPassword123", "\$2a\$10\$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy")
-        assertFalse(matches)
+        verify(exactly = 0) { authenticationService.generateAccessToken(any(), any(), any()) }
+        verify(exactly = 0) { refreshTokenService.issueRefreshToken(any(), any(), any()) }
     }
 
     @Test

@@ -41,7 +41,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private confirmSubscription: Subscription = this.userConfirmationService.confirmEmitter.subscribe(confirmation => this.confirmationService.confirm(confirmation));
 
   ngOnInit(): void {
-    this.authService.logoutIfTokenExpired()
+    this.authService.initializeSession()
     this.lightDarkModeService.init(document)
 
     if(this.swUpdate.isEnabled){

@@ -45,20 +45,36 @@ export class RouterNavigationService {
     this.router.navigate(['/dns'])
   }
 
+    jaegerUrl(): string {
+        return this.environment.jaeger();
+    }
+
     jaeger() {
-        open(this.environment.jaeger())
+        open(this.jaegerUrl())
+    }
+
+    adminUrl(): string {
+        return this.environment.adminService();
     }
 
     admin() {
-        open(this.environment.adminService())
+        open(this.adminUrl())
+    }
+
+    grafanaUrl(): string {
+        return this.environment.grafana();
     }
 
     grafana() {
-        open(this.environment.grafana())
+        open(this.grafanaUrl())
+    }
+
+    prometheusUrl(): string {
+        return this.environment.prometheus();
     }
 
     prometheus() {
-        open(this.environment.prometheus())
+        open(this.prometheusUrl())
     }
 
     login() {
