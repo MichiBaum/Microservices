@@ -48,12 +48,14 @@ The configuration file defines:
 
 ## Deploying a k0s Cluster with k0sctl
 
-1. Create a k0sctl configuration file (as shown above) and save it as `k0sctl.yaml`.
-
-2. Apply the configuration to create or update the cluster:
+The cluster manifest is tracked at `kubernetes/k0sctl.yaml`. You can run `k0sctl` either natively or inside the containerized [IaC toolbox](IaC.md) (which automatically stages `~/.ssh` permissions and unlocks passphrase-protected keys in `ssh-agent` on Windows):
 
 ```bash
-k0sctl apply --config k0sctl.yaml
+# Via containerized IaC toolbox (recommended on Windows):
+docker compose -f iac/docker-compose.yml run --rm iac k0sctl apply --config ../kubernetes/k0sctl.yaml
+
+# Or with a locally installed k0sctl binary:
+k0sctl apply --config kubernetes/k0sctl.yaml
 ```
 
 3. Verify the cluster status:

@@ -1,0 +1,227 @@
+---
+# Idempotent OS security & storage baseline for the 3 Ubuntu 24.04 k0s nodes
+# (35591.hostserv.eu, nbs1, nbs2).
+#
+# Full baseline check / apply:
+#   ansible-playbook ansible/playbooks/bootstrap-nodes.yml --check --diff
+#   ansible-playbook ansible/playbooks/bootstrap-nodes.yml
+#
+# Targeted sections:
+#   ansible-playbook ansible/playbooks/bootstrap-nodes.yml --tags fail2ban
+#   ansible-playbook ansible/playbooks/bootstrap-nodes.yml --tags unattended-upgrades
+#   ansible-playbook ansible/playbooks/bootstrap-nodes.yml --tags ssh,storage
+
+- name: Harden and configure Ubuntu 24.04 k0s cluster nodes
+  hosts: all
+  serial: 1
+  gather_facts: true
+
+  vars:
+    data_root_dir: "/data"
+    data_subdirs:
+      - { path: "/data/db-backup", mode: "0750" }
+      - { path: "/data/ssl", mode: "0700" }
+    fail2ban_bantime: "2h"
+    fail2ban_findtime: "1d"
+    fail2ban_maxretry: 3
+    fail2ban_maxtime: "4w"
+    fail2ban_recidive_bantime: "1w"
+    unattended_auto_reboot: false
+
+  tasks:
+    # ==========================================================================
+    # 1. Persistent Host Storage Directories (/data)
+    # ==========================================================================
+    - name: Ensure /data root directory exists
+      ansible.builtin.file:
+        path: "{{ data_root_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [storage]
+
+    - name: Ensure persistent /data subdirectories exist
+      ansible.builtin.file:
+        path: "{{ item.path }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "{{ item.mode }}"
+      loop: "{{ data_subdirs }}"
+      tags: [storage]
+
+    # ==========================================================================
+    # 2. SSH Daemon Key-Only Hardening (/etc/ssh/sshd_config.d/99-key-only.conf)
+    # ==========================================================================
+    - name: Ensure /etc/ssh/sshd_config.d directory exists
+      ansible.builtin.file:
+        path: /etc/ssh/sshd_config.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      tags: [ssh]
+
+    - name: Enforce key-only SSH authentication drop-in
+      ansible.builtin.copy:
+        dest: /etc/ssh/sshd_config.d/99-key-only.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by Ansible (iac/ansible/playbooks/bootstrap-nodes.yml)
+          PubkeyAuthentication yes
+          PasswordAuthentication no
+          KbdInteractiveAuthentication no
+          PermitEmptyPasswords no
+          PermitRootLogin prohibit-password
+      notify: Validate and reload sshd
+      tags: [ssh]
+
+    # ==========================================================================
+    # 3. Fail2Ban SSH & Recidive Protection (/etc/fail2ban/jail.local)
+    # ==========================================================================
+    - name: Install Fail2Ban
+      ansible.builtin.apt:
+        name: fail2ban
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 120
+      tags: [fail2ban]
+
+    - name: Deploy /etc/fail2ban/jail.local with k0s cluster IP whitelist
+      ansible.builtin.copy:
+        dest: /etc/fail2ban/jail.local
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          # Managed by Ansible (iac/ansible/playbooks/bootstrap-nodes.yml)
+          [DEFAULT]
+          # Whitelist localhost and all k0s cluster nodes (35591, nbs1, nbs2)
+          ignoreip = 127.0.0.1/8 ::1 {{ cluster_node_ips | join(' ') }}
+
+          # Initial ban duration, detection window, and retry limit
+          bantime  = {{ fail2ban_bantime }}
+          findtime = {{ fail2ban_findtime }}
+          maxretry = {{ fail2ban_maxretry }}
+
+          # Exponentially increase ban time for repeat offenders
+          bantime.increment = true
+          bantime.factor    = 2
+          bantime.maxtime   = {{ fail2ban_maxtime }}
+
+          backend             = auto
+          banaction           = iptables-multiport
+          banaction_allports  = iptables-allports
+
+          [sshd]
+          enabled  = true
+          port     = ssh
+          mode     = aggressive
+          maxretry = {{ fail2ban_maxretry }}
+
+          [recidive]
+          enabled  = true
+          bantime  = {{ fail2ban_recidive_bantime }}
+          findtime = {{ fail2ban_findtime }}
+          maxretry = {{ fail2ban_maxretry }}
+      register: fail2ban_jail_cfg
+      tags: [fail2ban]
+
+    - name: Validate Fail2Ban configuration syntax
+      ansible.builtin.command:
+        cmd: fail2ban-client -t
+      changed_when: false
+      when: fail2ban_jail_cfg.changed
+      tags: [fail2ban]
+
+    - name: Ensure Fail2Ban service is enabled and running
+      ansible.builtin.systemd:
+        name: fail2ban
+        enabled: true
+        state: "{{ 'restarted' if fail2ban_jail_cfg.changed else 'started' }}"
+      tags: [fail2ban]
+
+    # ==========================================================================
+    # 4. Automatic Security Updates (unattended-upgrades)
+    # ==========================================================================
+    - name: Install unattended-upgrades and apt-listchanges
+      ansible.builtin.apt:
+        name:
+          - unattended-upgrades
+          - apt-listchanges
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 120
+      tags: [unattended-upgrades]
+
+    - name: Configure /etc/apt/apt.conf.d/20auto-upgrades
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/20auto-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          APT::Periodic::Update-Package-Lists "1";
+          APT::Periodic::Download-Upgradeable-Packages "1";
+          APT::Periodic::AutocleanInterval "7";
+          APT::Periodic::Unattended-Upgrade "1";
+      tags: [unattended-upgrades]
+
+    - name: Configure /etc/apt/apt.conf.d/50unattended-upgrades (quorum-safe reboot policy)
+      ansible.builtin.copy:
+        dest: /etc/apt/apt.conf.d/50unattended-upgrades
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          // Managed by Ansible (iac/ansible/playbooks/bootstrap-nodes.yml)
+          Unattended-Upgrade::Allowed-Origins {
+              "${distro_id}:${distro_codename}";
+              "${distro_id}:${distro_codename}-security";
+              "${distro_id}ESMApps:${distro_codename}-apps-security";
+              "${distro_id}ESM:${distro_codename}-infra-security";
+          };
+
+          Unattended-Upgrade::Package-Blacklist {
+          };
+
+          Unattended-Upgrade::DevRelease "auto";
+          Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+          Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+          Unattended-Upgrade::Remove-Unused-Dependencies "true";
+
+          // Keep Automatic-Reboot false by default to protect 3-node k0s etcd quorum;
+          // if enabled explicitly, nodes use staggered windows ({{ unattended_reboot_time | default('03:00') }}).
+          Unattended-Upgrade::Automatic-Reboot "{{ 'true' if (unattended_auto_reboot | bool) else 'false' }}";
+          Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+          Unattended-Upgrade::Automatic-Reboot-Time "{{ unattended_reboot_time | default('03:00') }}";
+      tags: [unattended-upgrades]
+
+    - name: Ensure unattended-upgrades service and daily APT timers are enabled
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop:
+        - unattended-upgrades.service
+        - apt-daily.timer
+        - apt-daily-upgrade.timer
+      tags: [unattended-upgrades]
+
+  handlers:
+    - name: Validate and reload sshd
+      ansible.builtin.shell:
+        executable: /bin/bash
+        cmd: |
+          set -euo pipefail
+          sshd -t
+          if systemctl is-active --quiet ssh; then
+            systemctl reload ssh
+          elif systemctl is-active --quiet sshd; then
+            systemctl reload sshd
+          fi

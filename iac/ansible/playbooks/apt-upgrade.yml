@@ -1,0 +1,29 @@
+---
+# apt update and apt upgrade
+#
+# ansible-playbook playbooks/apt-upgrade.yml
+#
+
+- name: Update and upgrade apt packages
+  hosts: all
+  serial: 1
+  become: false
+  tasks:
+    - name: Update apt cache and upgrade packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+        upgrade: safe
+        autoremove: true
+        autoclean: true
+        lock_timeout: 120
+
+    - name: Check if a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_required_file
+
+    - name: Notify if node requires a reboot
+      ansible.builtin.debug:
+        msg: "Reboot required on {{ inventory_hostname }}"
+      when: reboot_required_file.stat.exists

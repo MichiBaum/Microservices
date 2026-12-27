@@ -2,7 +2,15 @@
 
 `unattended-upgrades` automatically downloads and installs security patches on Ubuntu 24.04 LTS so kernel, OpenSSL, and system vulnerabilities are patched promptly across all cluster nodes (`35591`, `nbs1`, `nbs2`).
 
-## Installation
+## Automated Provisioning via Ansible (`iac/`)
+
+Installation and quorum-safe configuration of `/etc/apt/apt.conf.d/20auto-upgrades` and `/etc/apt/apt.conf.d/50unattended-upgrades` across all three cluster nodes are automated in `iac/ansible/playbooks/bootstrap-nodes.yml` (see [IaC](IaC.md)):
+
+```bash
+docker compose -f iac/docker-compose.yml run --rm iac ansible-playbook ansible/playbooks/bootstrap-nodes.yml --tags unattended-upgrades
+```
+
+## Manual Installation
 
 ```Bash
 apt update && apt install -y unattended-upgrades apt-listchanges
@@ -30,7 +38,23 @@ APT::Periodic::Unattended-Upgrade "1";
 Configure `/etc/apt/apt.conf.d/50unattended-upgrades` to install security updates automatically, clean up unused kernel packages, and manage reboot behavior safely for the multi-node `k0s` cluster:
 
 ```Ini
-TBD
+Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}";
+    "${distro_id}:${distro_codename}-security";
+    "${distro_id}ESMApps:${distro_codename}-apps-security";
+    "${distro_id}ESM:${distro_codename}-infra-security";
+};
+
+Unattended-Upgrade::Package-Blacklist {
+};
+
+Unattended-Upgrade::DevRelease "auto";
+Unattended-Upgrade::Remove-Unused-Kernel-Packages "true";
+Unattended-Upgrade::Remove-New-Unused-Dependencies "true";
+Unattended-Upgrade::Remove-Unused-Dependencies "true";
+Unattended-Upgrade::Automatic-Reboot "false";
+Unattended-Upgrade::Automatic-Reboot-WithUsers "true";
+Unattended-Upgrade::Automatic-Reboot-Time "03:00";
 ```
 
 > **Important for `k0s` / `etcd` Quorum**:

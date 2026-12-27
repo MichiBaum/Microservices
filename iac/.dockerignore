@@ -1,0 +1,6 @@
+# Only send container build inputs to the Docker daemon.
+# Excludes gitignored .env, terraform.tfvars, terraform.tfstate*, and .terraform/ caches.
+*
+!Dockerfile
+!entrypoint.sh
+!ssh-unlock.sh

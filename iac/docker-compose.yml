@@ -1,0 +1,28 @@
+name: microservices-iac
+
+services:
+  iac:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: microservices-iac:local
+    working_dir: /workspace/iac
+    init: true
+    stdin_open: true
+    tty: true
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - ANSIBLE_CONFIG=/workspace/iac/ansible/ansible.cfg
+      - SSH_AUTH_SOCK=/home/iac/.ssh/agent.sock
+      - AUTO_SSH_ADD
+      - SSH_KEYS
+      # Optional: leave TF_PLUGIN_CACHE_DIR unset on Windows NTFS bind mounts without Developer Mode
+      # (Terraform symlinks cached providers into .terraform/providers, which fails with EPERM on NTFS)
+      - TF_PLUGIN_CACHE_DIR
+      - HCLOUD_TOKEN
+      - HOSTTECH_API_KEY
+    volumes:
+      - ..:/workspace
+      - ${SSH_DIR:-~/.ssh}:/tmp/host-ssh:ro
