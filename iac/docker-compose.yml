@@ -1,3 +1,5 @@
+name: microservices-iac
+
 services:
   iac:
     build:
