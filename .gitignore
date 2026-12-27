@@ -33,6 +33,9 @@ build/
 .local-env
 
 ### Env Files ###
+.env
+.env.*
+!.env.example
 discord.env
 
 ### AI Assistants (Local / Ephemeral State) ###
@@ -46,12 +49,14 @@ discord.env
 
 ### IaC (Terraform & Ansible) ###
 **/.terraform/*
+.ansible/
 *.tfstate
 *.tfstate.*
 crash.log
 crash.*.log
 *.tfvars
 *.tfvars.json
+!*.tfvars.example
 override.tf
 override.tf.json
 *_override.tf
@@ -59,3 +64,4 @@ override.tf.json
 .terraformrc
 terraform.rc
 *.retry
+*vault_pass*

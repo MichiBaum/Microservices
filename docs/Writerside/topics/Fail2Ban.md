@@ -1,6 +1,14 @@
 # Fail2Ban
 
-## Installation
+## Automated Provisioning via Ansible (`iac/`)
+
+Fail2Ban installation, `/etc/fail2ban/jail.local` templating (with automatic cluster IP whitelisting from `iac/ansible/inventory/hosts.yml`), syntax validation (`fail2ban-client -t`), and service activation are codified in `iac/ansible/playbooks/bootstrap-nodes.yml` (see [IaC](IaC.md)):
+
+```bash
+docker compose -f iac/docker-compose.yml run --rm iac ansible-playbook ansible/playbooks/bootstrap-nodes.yml --tags fail2ban
+```
+
+## Manual Installation
 ```Bash
 apt install fail2ban
 ```
